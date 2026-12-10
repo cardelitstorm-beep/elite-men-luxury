@@ -6,4 +6,6 @@ data_referencia,indicador,valor,meta,observacao
 2026-12-10,vendedores_principais_aprovados,0,3,"Estratégia de três vendedores principais após auditoria."
 2026-12-10,preco_minimo_brl,60,60,"Piso comercial atualizado conforme orientação mais recente do usuário."
 2026-12-10,comissao_minima_percentual,12,12,"Somente comissão confirmada no painel de afiliados."
-2026-12-10,links_com_auditoria_completa,0,,"Aguardando avaliações detalhadas, comprovação de material/banho, reclamações e validação do painel."
+2026-12-10,links_com_auditoria_completa,0,,"Aguardando avaliações detalhadas, comprovação de material/banho, reclamações e validação do painel."2026-12-10,produtos_com_titulo_identificado,21,,"Links com título de produto registrado no inventário; identificação ainda não significa aprovação."
+2026-12-10,candidatos_descobertos_fora_dos_links_originais,5,,"Nino Abravanel 5,5mm e 18mm; Nino 12mm (Shopee); Esteira 16mm e 4mm. Mantidos separados dos links afiliados originais."
+2026-12-10,referencias_pendentes_de_recuperacao,12,,"Fila com modelos sem URL original, Shopee sem identificação e links Henry18K ainda não identificados."
