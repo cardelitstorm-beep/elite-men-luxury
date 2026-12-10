@@ -7,7 +7,7 @@
 - **reprovado**: falha eliminatória ou padrão relevante de reclamações.
 
 ## Critérios eliminatórios
-1. Preço anunciado de pelo menos R$ 100.
+1. Preço anunciado de pelo menos R$ 60 (piso comercial atualizado em 10/12/2026).
 2. Comissão de pelo menos 12%, confirmada no painel de afiliados do usuário.
 3. Identidade do produto, vendedor e destino do link conferidos.
 4. Leitura qualitativa das avaliações, com foco em recorrência de banho descascando/escurecendo, fechos, material divergente, entrega e atendimento.
