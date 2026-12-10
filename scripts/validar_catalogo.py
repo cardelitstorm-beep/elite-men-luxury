@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLICATION_STATUSES = {"aprovado", "liberado para teste"}
-BLOCKED_STATUSES = {"bloqueado", "reprovado"}
+EXCLUDED_STATUSES = {"excluido comercial"}
 SALES_PATTERN = re.compile(r"(\d[\d.]*)\s*\+?\s*(?:vendidos?|vendas?)", re.I)
 
 
@@ -77,15 +77,17 @@ for item in publication:
     if not item.get("vendedor"):
         warnings.append(f"Link {link_id}: vendedor a acompanhar")
 
-# Fila operacional: não altera status nem libera produtos automaticamente.
-# Primeiro a faixa >=32%; dentro de cada faixa, mais vendidos primeiro.
+# Fila operacional: inclui também itens bloqueados/em análise para investigação.
+# Apenas exclusões comerciais objetivas saem da fila; nenhum status é liberado automaticamente.
 audit_queue = [
     item for item in inventory
-    if (item.get("status") or "").strip().lower() not in BLOCKED_STATUSES
+    if (item.get("status") or "").strip().lower() not in EXCLUDED_STATUSES
 ]
+# Prioridade principal: vendas decrescentes. Comissão >=32% desempata/ganha prioridade
+# entre itens com volume de vendas equivalente; nunca é requisito de publicação.
 audit_queue.sort(key=lambda item: (
-    0 if (number(item.get("comissao_percentual")) or 0) >= 32 else 1,
     -(sales_count(item) if sales_count(item) is not None else -1),
+    0 if (number(item.get("comissao_percentual")) or 0) >= 32 else 1,
     item.get("id_link", ""),
 ))
 
@@ -98,7 +100,8 @@ unknown_sales = sum(1 for item in audit_queue if sales_count(item) is None)
 
 print(f"Inventário total: {len(inventory)} registros")
 print(f"Produtos em validação de publicação: {len(publication)}")
-print(f"Fila de auditoria: {len(audit_queue)} produtos não bloqueados")
+print(f"Fila de auditoria: {len(audit_queue)} produtos elegíveis (inclui bloqueados para investigação)")
+print(f"Excluídos comercialmente: {len(inventory) - len(audit_queue)} registros preservados no histórico")
 print(f"Fila prioritária (comissão >=32%): {high_commission}")
 print(f"Fila seguinte (comissão <32% ou não confirmada): {lower_commission}")
 print(f"Produtos sem número de vendas identificável: {unknown_sales}")
