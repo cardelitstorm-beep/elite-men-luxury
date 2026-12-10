@@ -5,14 +5,17 @@ on:
     paths:
       - 'inventario.csv'
       - 'auditoria.csv'
+      - 'index.html'
       - 'scripts/validar_catalogo.py'
       - '.github/workflows/catalogo-auditoria.yml'
   pull_request:
     paths:
       - 'inventario.csv'
       - 'auditoria.csv'
+      - 'index.html'
       - 'scripts/validar_catalogo.py'
       - '.github/workflows/catalogo-auditoria.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,5 +30,17 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Validar critérios de aprovação
+      - name: Validar critérios comerciais
         run: python scripts/validar_catalogo.py
+      - name: Verificar integração da vitrine com o inventário
+        shell: bash
+        run: |
+          grep -q 'raw.githubusercontent.com/cardelitstorm-beep/elite-men-luxury/main/inventario.csv' index.html
+          grep -q 'id="product-search"' index.html
+          grep -q 'id="category-filter"' index.html
+          grep -q 'id="product-sort"' index.html
+          if grep -q 'href="https://meli.la/' index.html; then
+            echo "Erro: há ofertas hardcoded no HTML; a vitrine deve consumir o inventário."
+            exit 1
+          fi
+          echo "Vitrine conectada ao inventário oficial; busca, filtros e ordenação presentes."
