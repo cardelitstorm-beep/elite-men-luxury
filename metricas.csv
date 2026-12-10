@@ -1,19 +1,19 @@
 data_referencia,indicador,valor,meta,observacao
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+2026-12-10,produtos_no_inventario,130,130,Inventário reconciliado; Link 160 recuperado de observação quebrada; Link 043 segue sem URL original.
+2026-12-10,urls_explicitas_no_inventario,129,130,129 URLs meli.la únicas; Link 043 sem URL; Link 059/124 permanece em registro único.
+2026-12-10,produtos_com_auditoria_registrada,130,130,Auditoria.csv cobre os 130 registros; pendências monitoráveis permanecem explícitas.
+2026-12-10,links_sem_dados_essenciais,2,0,Link 043 sem URL/produto/preço; um registro SEM-ID com URL 1Mr1VVi sem produto/preço identificados.
+2026-12-10,liberados_para_teste,25,,Status liberado para teste; não significa garantia de desempenho.
+2026-12-10,triagem_comercial_positiva,3,,Aguardam confirmação de pontos comerciais essenciais antes da publicação.
+2026-12-10,em_analise,92,,Inclui dados incompletos que devem permanecer como pendências monitoráveis.
+2026-12-10,bloqueados,10,,8 abaixo do piso de R$80 e 2 com origem internacional incompatível (Links 026 e 128; Link 175 já contabilizado abaixo do piso e também internacional).
+2026-12-10,reprovados,0,,Nenhum produto reprovado automaticamente apenas por falta de documentação complementar.
+2026-12-10,produtos_abaixo_de_R$80,8,,"Links 112, 114, 116, 162, 166, 170, 175 e 182."
+2026-12-10,categorias_aneis,40,,Classificação por título do inventário.
+2026-12-10,categorias_pingentes,32,,Classificação por título do inventário.
+2026-12-10,categorias_pulseiras_braceletes,25,,Classificação por título do inventário.
+2026-12-10,categorias_kits_conjuntos,13,,Inclui Link 160 recuperado.
+2026-12-10,categorias_correntes_colares,17,,Classificação por título do inventário.
+2026-12-10,categorias_outros,3,,Classificação por título do inventário.
+2026-12-10,duplicidades_de_url_confirmadas,0,,O registro 059/124 é um único URL já consolidado; não foram encontradas URLs repetidas no inventário.
+2026-12-10,comissoes_pendentes_ou_a_confirmar,,,"Comissões precisam ser confirmadas no painel quando não houver confirmação explícita; ausência de informação é pendência, não reprovação automática."
