@@ -11,7 +11,7 @@ Vitrine digital de curadoria masculina e operação de afiliados.
 
 ## Critérios mínimos de entrada no catálogo
 
-1. Produto com preço mínimo de R$ 100.
+1. Produto com preço mínimo de R$ 60 (piso comercial atualizado em 10/12/2026).
 2. Comissão mínima de 12%, confirmada no painel de afiliados.
 3. Auditoria de reputação do vendedor, avaliações e reclamações recorrentes.
 4. Conferência da descrição, materiais, acabamento e destino do link.
