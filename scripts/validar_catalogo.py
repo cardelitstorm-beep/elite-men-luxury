@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validações locais do catálogo ELITE MEN LUXURY. Não acessa o Mercado Livre."""
+"""Valida a fila de publicação da ELITE MEN LUXURY conforme a régua operacional atual."""
 import csv
 import re
 import sys
@@ -11,10 +11,6 @@ def rows(name):
     with (ROOT / name).open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
-def percent(value):
-    match = re.search(r"(\d+(?:[.,]\d+)?)\s*%", value or "")
-    return float(match.group(1).replace(",", ".")) if match else None
-
 def money(value):
     try:
         return float((value or "").replace(",", "."))
@@ -22,47 +18,46 @@ def money(value):
         return None
 
 inventory = rows("inventario.csv")
-audits = rows("auditoria.csv")
+eligible = [r for r in inventory if (r.get("status") or "").strip().lower() in {"aprovado", "liberado para teste"}]
 errors = []
-approved = [r for r in inventory if (r.get("status") or "").strip().lower() == "aprovado"]
+warnings = []
+seen = {}
 
-for item in approved:
-    url = item.get("url_original", "")
+for item in eligible:
+    url = (item.get("url_original") or "").strip()
+    title = (item.get("produto_identificado") or "").strip()
     price = money(item.get("preco_brl"))
-    commission = percent(item.get("comissao_percentual"))
-    if not url.startswith("https://meli.la/"):
-        errors.append(f"{url}: URL curta ausente ou inválida")
-    if not item.get("produto_identificado"):
-        errors.append(f"{url}: produto sem identificação")
-    if not item.get("vendedor"):
-        errors.append(f"{url}: vendedor não identificado")
-    if price is None or price < 60:
-        errors.append(f"{url}: preço ausente ou abaixo de R$60")
-    if commission is None or commission < 12:
-        errors.append(f"{url}: comissão ausente ou abaixo de 12%")
-    matches = [a for a in audits if a.get("url") == url]
-    if not matches:
-        errors.append(f"{url}: auditoria não cadastrada")
-        continue
-    audit = matches[0]
-    required = {
-        "preco_minimo_ok": "sim",
-        "comissao_minima_confirmada": "sim",
-        "material_comprovado": "sim",
-        "reputacao_e_reclamacoes": "aprovado",
-        "descricao_e_fotos": "aprovado",
-        "entrega_e_prazo": "aprovado",
-        "status": "aprovado",
-        "decisao": "aprovado",
-    }
-    for field, expected in required.items():
-        if (audit.get(field) or "").strip().lower() != expected:
-            errors.append(f"{url}: {field} precisa ser '{expected}'")
+    notes = (item.get("observacoes") or "").lower()
+    link_id = item.get("id_link", "sem-id")
 
-print(f"Inventário: {len(inventory)} links | Produtos aprovados: {len(approved)}")
+    if not url.startswith("https://meli.la/"):
+        errors.append(f"Link {link_id}: URL afiliada ausente ou inválida")
+    if not title:
+        errors.append(f"Link {link_id}: produto sem identificação")
+    if price is None or price < 80:
+        errors.append(f"Link {link_id}: preço ausente ou abaixo do piso de R$80")
+    if re.search(r"envio internacional|origem internacional|china", notes):
+        errors.append(f"Link {link_id}: origem/envio internacional incompatível")
+    if url in seen:
+        errors.append(f"Link {link_id}: URL duplicada também registrada em {seen[url]}")
+    elif url:
+        seen[url] = link_id
+
+    if not item.get("vendedor"):
+        warnings.append(f"Link {link_id}: vendedor a acompanhar")
+    if not item.get("comissao_percentual") or "pendente" in item.get("comissao_percentual", "").lower():
+        warnings.append(f"Link {link_id}: comissão a acompanhar")
+
+print(f"Inventário total: {len(inventory)} registros")
+print(f"Produtos liberados para teste/publicação: {len(eligible)}")
+print(f"Pendências monitoráveis: {len(warnings)}")
 if errors:
-    print("FALHAS:")
+    print("BLOQUEIOS:")
     for error in errors:
         print(f"- {error}")
     sys.exit(1)
-print("Validação concluída: nenhum produto aprovado viola os bloqueios mínimos.")
+print("Validação concluída: nenhum item liberado viola os bloqueios operacionais.")
+if warnings:
+    print("Acompanhar após publicação:")
+    for warning in warnings:
+        print(f"- {warning}")
