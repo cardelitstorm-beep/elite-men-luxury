@@ -13,6 +13,10 @@ A fila de auditoria e exposição deve seguir esta ordem, sem inverter os crité
 
 Dados ausentes devem ser marcados como pendência e não presumidos. Não inventar vendas, estoque ou reputação. Se houver risco grave comprovado, aplicar bloqueio mesmo que o volume de vendas seja alto.
 
+## Regra de comissão para publicação
+
+A vitrine pública só exibe produtos com comissão de afiliado de **32% ou mais**, registrada para o link/anúncio específico. Produtos com comissão menor, vazia ou pendente permanecem fora do site, mesmo que tenham alto volume de vendas. A ordem de priorização da auditoria continua sendo vendas, estoque e reputação versus reclamações; a comissão funciona como requisito adicional de entrada na publicação.
+
 ## Fila de prioridade
 
 ### Prioridade A — validar primeiro
@@ -46,4 +50,4 @@ Links 106, 167, 173, 176, 177, 178, 179, 180, 183, 184, 185, 186, 188, 189 e 190
 Um item da Prioridade A só recebe destaque comercial permanente após comissão confirmada, vendedor/origem identificados e checagem mínima de reclamações e prazo. Pendência técnica não comprovada deve permanecer explicitamente sinalizada, sem alegação de material/banho.
 
 ## Limite desta decisão
-Os dados de preço, nota e vendas são sinais observados em vitrines/listagens públicas na coleta de 10/12/2026; podem mudar. As comissões dos 25 links ainda não constam confirmadas no inventário. Não há acesso comprovado ao painel de afiliados nesta etapa, portanto essa confirmação não foi inventada nem presumida.
+Os dados de preço, nota e vendas são sinais observados em vitrines/listagens públicas na coleta de 10/12/2026; podem mudar. Na auditoria anterior, as comissões de muitos dos 25 links não constavam confirmadas; pela nova regra, somente links com comissão registrada de pelo menos 32% poderão aparecer no site. Não há acesso comprovado ao painel de afiliados nesta etapa, portanto essa confirmação não foi inventada nem presumida.
