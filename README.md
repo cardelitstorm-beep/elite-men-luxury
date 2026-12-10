@@ -13,9 +13,9 @@ Vitrine digital de curadoria masculina e operação de afiliados.
 
 A operação usa dois níveis: **liberação comercial rápida** e **auditoria aprofundada**. A meta é colocar no ar antes do Natal os produtos que já demonstram qualidade e reputação suficientes, sem esperar detalhes complementares que não indiquem risco.
 
-Para liberar comercialmente: preço mínimo de R$ 60; comissão mínima de 12% confirmada no painel; link, produto e vendedor identificados; reputação sem alertas relevantes; ausência de reclamações graves/recorrentes; fotos e descrição coerentes; entrega prevista antes do Natal. Anéis e braceletes anunciados como dourados exigem comprovação do banho/folheação a ouro.
+Para liberar/testar comercialmente: não existe piso universal fixo de preço; avaliar competitividade, comissão em reais e potencial de conversão. Comissão de referência mínima de 12% confirmada no painel, com exceções estratégicas documentadas; link, produto e vendedor identificados; reputação sem alertas relevantes; ausência de reclamações graves/recorrentes; fotos e descrição coerentes; entrega prevista antes do Natal. Anéis e braceletes anunciados como dourados exigem comprovação do banho/folheação a ouro.
 
-Peso, medidas complementares, documentação adicional de garantia e leitura ampliada de avaliações podem seguir na auditoria aprofundada, desde que não haja sinal de risco ou contradição. Comissão, preço, identidade, reputação e segurança de qualidade não são flexibilizados. Nota e volume de vendas isoladamente não aprovam um produto.
+Peso, medidas complementares, documentação adicional de garantia e leitura ampliada de avaliações podem seguir na auditoria aprofundada, desde que não haja sinal de risco ou contradição. Comissão, identidade, reputação e segurança de qualidade seguem controles essenciais; preço é variável comercial e será ajustado conforme concorrência, comissão em reais e métricas. Nota e volume de vendas isoladamente não aprovam um produto.
 
 ## Site
 
@@ -58,4 +58,8 @@ A API é uma etapa de escala, não uma dependência para organizar e ampliar o c
 - [Pendências de recuperação](catalogo/pendencias_de_recuperacao.csv)
 - [Candidatos descobertos (separados dos links originais)](catalogo/candidatos_descobertos.csv)
 
-Os produtos exibidos na prévia do `index.html` permanecem marcados como **em auditoria** e não têm links de compra ativos até a aprovação.
+O catálogo deve distinguir **em triagem**, **teste comercial**, **liberado**, **pausado** e **reprovado**. Produtos que passem pelos controles essenciais podem entrar em teste sem esperar a auditoria complementar; não publicar links sem destino, vendedor e oferta identificados.
+
+
+## Otimização por métricas
+Preço não é barreira fixa. Testar faixas competitivas e acompanhar cliques, conversão, pedidos atribuídos, comissão em reais, cancelamentos/devoluções e reclamações. Ajustar preços e prioridades com base no desempenho observado, sem relaxar os controles essenciais de qualidade, reputação e transparência.
