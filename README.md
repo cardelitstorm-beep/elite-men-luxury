@@ -50,3 +50,14 @@ Cada produto pode receber tags de nicho (grumet, lacraia, cadeado, tijolinho, pi
 6. Integrar a API oficial do Mercado Livre para automação avançada de reputação, estoque e reclamações.
 
 A API é uma etapa de escala, não uma dependência para organizar e ampliar o catálogo inicial.
+
+
+## Recuperação e pré-cadastro
+
+- [Inventário de links afiliados](inventario.csv)
+- [Matriz de auditoria](auditoria.csv)
+- [Indicadores da operação](metricas.csv)
+- [Pendências de recuperação](catalogo/pendencias_de_recuperacao.csv)
+- [Candidatos descobertos (separados dos links originais)](catalogo/candidatos_descobertos.csv)
+
+Os produtos exibidos na prévia do `index.html` permanecem marcados como **em auditoria** e não têm links de compra ativos até a aprovação.
