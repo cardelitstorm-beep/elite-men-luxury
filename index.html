@@ -55,6 +55,14 @@
     footer{padding:25px 0;border-top:1px solid var(--line);text-align:center;color:#898579;font-size:12px}
     footer strong{display:block;margin-bottom:5px;color:var(--gold);letter-spacing:2px}
     :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+    .catalog-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:0 0 12px}
+    .catalog-tools input,.catalog-tools select{width:100%;min-width:0;padding:13px 12px;border:1px solid var(--line);border-radius:3px;background:#191917;color:var(--white);font:inherit;font-size:13px}
+    .catalog-tools input:focus,.catalog-tools select:focus{outline:2px solid var(--gold);outline-offset:2px}
+    .catalog-status{margin:0 0 18px;color:var(--muted);font-size:12px;text-align:center}
+    .catalog-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:760px){.catalog-tools{grid-template-columns:1fr}.catalog-tools input,.catalog-tools select{font-size:16px}}
     @media(max-width:760px){.nav{padding:16px 0;flex-direction:column}.navlinks{gap:18px}.hero{padding:70px 0 62px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.auditgrid{grid-template-columns:1fr}.trustgrid{gap:8px}.trust span{font-size:11px}}
     @media(max-width:390px){.wrap{width:min(100% - 28px,1120px)}.brand{font-size:16px;letter-spacing:2px}.navlinks{gap:12px}.navlinks a{font-size:12px}.grid{gap:10px}.product{padding:16px 13px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -97,33 +105,30 @@
           <h2>Joias e acessórios masculinos</h2>
           <p>25 produtos liberados para teste comercial. Preços e disponibilidade são referências observadas e podem mudar no Mercado Livre. Os links são de afiliado; podemos receber comissão sem custo adicional ao comprador.</p>
         </div>
-        <div class="grid">
-          <article class="product"><span class="number">ANÉIS · 106</span><h3>Anel Maçom Maçônico Masculino Aço 316L Banhado a Ouro 18k</h3><div class="price">R$ 117,88</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1H98oTH" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">KITS E CONJUNTOS · 163</span><h3>Kit com 4 pulseiras Riviera de zircônia 4 mm — preto, branco, verde e azul</h3><div class="price">R$ 153,00</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2cBo7dk" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">KITS E CONJUNTOS · 164</span><h3>Kit 2 pulseiras Riviera zircônia 4 mm preta e verde — 20 cm</h3><div class="price">R$ 102,94</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1159uY4" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">PULSEIRAS · 165</span><h3>Pulseira Riviera masculina preta com zircônias — ródio negro</h3><div class="price">R$ 229,00</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2RYKQKe" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">KITS E CONJUNTOS · 167</span><h3>Kit pulseira Riviera azul 4 mm + colar — Jeffrey</h3><div class="price">R$ 105,16</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2aQXvxz" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">PULSEIRAS · 168</span><h3>Pulseira bracelete Riviera com zircônias pretas 3 mm — semijoia</h3><div class="price">R$ 109,90</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2fSxcPo" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">PULSEIRAS · 169</span><h3>Pulseira Riviera em prata 925 revestida com zircônia preta, 3 mm</h3><div class="price">R$ 99,99</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1FGgp51" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">KITS E CONJUNTOS · 171</span><h3>Kit pulseira Riviera verde + colar com zircônias — Clarke</h3><div class="price">R$ 102,01</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2fU12Xw" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">PULSEIRAS · 172</span><h3>Pulseira bracelete fechado 10 mm banhado</h3><div class="price">R$ 126,40</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/33rqQzn" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 173</span><h3>Anel maçônico dourado cravejado — símbolo da Maçonaria, tamanhos 23/24</h3><div class="price">R$ 86,43</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2qhGTLD" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 174</span><h3>Anel masculino maçônico banhado a ouro 18K — aço 316, 16 mm</h3><div class="price">R$ 109,09</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1KucMzc" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 176</span><h3>Anel Maçom em aço com pedra ágata banhado a ouro 18K</h3><div class="price">R$ 112,80</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2wn8hxs" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 177</span><h3>Anel caveira em titânio folheado — estilo Harley/rock</h3><div class="price">R$ 105,73</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1oCFsEb" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 178</span><h3>Anel Master Maçom Maçônico banhado a ouro 18K</h3><div class="price">R$ 112,80</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1AxFpuw" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 179</span><h3>Anel masculino sinete Estrela de Davi folheado a ouro 18K</h3><div class="price">R$ 101,29</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2ERRiK5" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 180</span><h3>Anel Estrela de Davi em aço inox folheado a ouro 18K</h3><div class="price">R$ 85,40</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1xNCQe5" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 181</span><h3>Anel preto de titânio maçom maçônico</h3><div class="price">R$ 117,63</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/2eV7pgi" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 183</span><h3>Anel maçônico Comendador banhado a ouro 18K</h3><div class="price">R$ 108,99</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1kCEG3k" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 184</span><h3>Anel maçônico Olho de Hórus Illuminati banhado</h3><div class="price">R$ 108,99</div><p class="product-note">Acabamento informado de forma limitada no anúncio; confira os detalhes antes da compra.</p><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1Q7uKtJ" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 185</span><h3>Anel Maçonaria em aço masculino banhado a ouro 18K Premium</h3><div class="price">R$ 114,99</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1zY41dr" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 186</span><h3>Anel Maçonaria Masculino Banhado a Ouro 18K Maçom Comendador Dourado 26</h3><div class="price">R$ 114,99</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/26dVK36" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 187</span><h3>Anel Banhado a Ouro 18K Masculino Maçônico, Maçom, Maçonaria</h3><div class="price">R$ 130,99</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1QAURPv" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 188</span><h3>Anel Maçom Mestre Dourado Ordem dos Cavaleiros Templários</h3><div class="price">R$ 104,98</div><p class="product-note">Acabamento informado de forma limitada no anúncio; confira os detalhes antes da compra.</p><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1pC9fEt" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 189</span><h3>Anel Maçonaria Olho de Hórus Masculino em Aço Banhado a Ouro 18K</h3><div class="price">R$ 108,99</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1d4ocHJ" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
-          <article class="product"><span class="number">ANÉIS · 190</span><h3>Anel Maçonaria Maçom Banhado a Ouro 18K Dourado 26</h3><div class="price">R$ 155,19</div><span class="status">Teste comercial</span><a class="product-link" href="https://meli.la/1twp8K4" target="_blank" rel="sponsored nofollow noopener">VER OFERTA NO MERCADO LIVRE</a></article>
+        <div class="catalog-tools" aria-label="Ferramentas do catálogo">
+          <label class="sr-only" for="product-search">Buscar produtos</label>
+          <input id="product-search" type="search" placeholder="Buscar corrente, pulseira, anel..." autocomplete="off">
+          <label class="sr-only" for="category-filter">Filtrar categoria</label>
+          <select id="category-filter">
+            <option value="">Todas as categorias</option>
+            <option>Colares e correntes</option>
+            <option>Pulseiras</option>
+            <option>Anéis</option>
+            <option>Pingentes</option>
+            <option>Kits e conjuntos</option>
+            <option>Acessórios</option>
+          </select>
+          <label class="sr-only" for="product-sort">Ordenar produtos</label>
+          <select id="product-sort">
+            <option value="default">Ordem do inventário</option>
+            <option value="price-asc">Menor preço</option>
+            <option value="price-desc">Maior preço</option>
+            <option value="name">Nome A–Z</option>
+          </select>
         </div>
+        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Carregando catálogo atualizado…</p>
+        <div class="grid" id="product-grid" aria-live="polite"></div>
+        <div class="catalog-empty" id="catalog-empty" hidden>Nenhum produto encontrado com esses filtros.</div>
       </div>
     </section>
 
@@ -158,6 +163,110 @@
       <div>© <span id="year">2026</span> ELITE MEN LUXURY. Todos os direitos reservados.</div>
     </div>
   </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    (() => {
+      const INVENTORY_URL = 'https://raw.githubusercontent.com/cardelitstorm-beep/elite-men-luxury/main/inventario.csv';
+      const grid = document.getElementById('product-grid');
+      const status = document.getElementById('catalog-status');
+      const empty = document.getElementById('catalog-empty');
+      const search = document.getElementById('product-search');
+      const category = document.getElementById('category-filter');
+      const sort = document.getElementById('product-sort');
+      let products = [];
+
+      function parseCSV(text) {
+        const rows = [];
+        let row = [], cell = '', quoted = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i], next = text[i + 1];
+          if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') quoted = !quoted;
+          else if (ch === ',' && !quoted) { row.push(cell); cell = ''; }
+          else if ((ch === '\n' || ch === '\r') && !quoted) {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(cell); cell = '';
+            if (row.some(value => value.trim() !== '')) rows.push(row);
+            row = [];
+          } else cell += ch;
+        }
+        if (cell.length || row.length) { row.push(cell); rows.push(row); }
+        const headers = (rows.shift() || []).map(value => value.trim().replace(/^\uFEFF/, ''));
+        return rows.map(values => Object.fromEntries(headers.map((key, i) => [key, (values[i] || '').trim()])));
+      }
+
+      function categoryOf(title) {
+        const value = title.toLocaleLowerCase('pt-BR');
+        if (/kit|conjunto/.test(value)) return 'Kits e conjuntos';
+        if (/pulseira|bracelete/.test(value)) return 'Pulseiras';
+        if (/anel/.test(value)) return 'Anéis';
+        if (/pingente|escapulário/.test(value)) return 'Pingentes';
+        if (/corrente|colar|cordão|cordao/.test(value)) return 'Colares e correntes';
+        return 'Acessórios';
+      }
+
+      function money(value) {
+        const number = Number(String(value || '').replace(',', '.'));
+        return Number.isFinite(number) ? number : null;
+      }
+
+      function safe(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      }
+
+      function render() {
+        const term = search.value.trim().toLocaleLowerCase('pt-BR');
+        let visible = products.filter(product =>
+          (!category.value || product.category === category.value) &&
+          (!term || (product.title + ' ' + product.id + ' ' + product.category).toLocaleLowerCase('pt-BR').includes(term))
+        );
+        if (sort.value === 'price-asc') visible.sort((a,b) => a.price-b.price);
+        if (sort.value === 'price-desc') visible.sort((a,b) => b.price-a.price);
+        if (sort.value === 'name') visible.sort((a,b) => a.title.localeCompare(b.title,'pt-BR'));
+        grid.innerHTML = visible.map(product => `
+          <article class="product">
+            <span class="number">${safe(product.category.toLocaleUpperCase('pt-BR'))} · ${safe(product.id)}</span>
+            <h3>${safe(product.title)}</h3>
+            <div class="price">${product.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div>
+            <span class="status">Teste comercial</span>
+            <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER OFERTA NO MERCADO LIVRE</a>
+          </article>`).join('');
+        status.textContent = `${visible.length} de ${products.length} produtos disponíveis · dados sincronizados com o inventário oficial.`;
+        empty.hidden = visible.length !== 0;
+      }
+
+      async function loadCatalog() {
+        try {
+          const response = await fetch(INVENTORY_URL, {cache:'no-store'});
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const csv = await response.text();
+          products = parseCSV(csv).filter(row => {
+            const state = (row.status || '').toLocaleLowerCase('pt-BR');
+            const price = money(row.preco_brl);
+            return ['aprovado','liberado para teste'].includes(state) &&
+              price !== null && price >= 80 &&
+              /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.url_original || '') &&
+              Boolean((row.produto_identificado || '').trim()) &&
+              !/envio internacional|origem internacional|china/i.test(row.observacoes || '');
+          }).map(row => ({
+            id: row.id_link || '—',
+            title: row.produto_identificado,
+            url: row.url_original,
+            price: money(row.preco_brl),
+            category: categoryOf(row.produto_identificado)
+          }));
+          render();
+        } catch (error) {
+          status.textContent = 'Não foi possível atualizar o catálogo agora. Tente novamente em instantes.';
+          grid.innerHTML = '';
+          console.error('Falha ao carregar inventário ELITE MEN LUXURY:', error);
+        }
+      }
+
+      [search, category, sort].forEach(control => control.addEventListener('input', render));
+      [category, sort].forEach(control => control.addEventListener('change', render));
+      loadCatalog();
+    })();
+  </script>
 </body>
 </html>
