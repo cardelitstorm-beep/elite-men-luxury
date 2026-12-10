@@ -16,11 +16,11 @@ Vitrine digital de curadoria masculina e operação de afiliados.
 - Meta operacional: 100 produtos aprovados/liberados.
 - Piso de preço para entrada no catálogo: R$ 80.
 - Priorizar vendas/velocidade, estoque disponível e reputação do vendedor.
-- Comissão mínima para publicação no site: **32%**, registrada para o link/anúncio específico por confirmação explícita do usuário ou painel. Comissão abaixo de 32%, vazia ou pendente mantém o produto fora da vitrine.
+- Comissão de 32% ou mais é prioridade de auditoria, não requisito mínimo de aprovação ou publicação. Produtos com comissões menores também podem ser liberados; comissão pendente deve ficar identificada e ser confirmada antes de destacar ganhos.
 - Para a loja/vendedor identificado pelo usuário como “R”, aplicar 22% automaticamente.
 - Ausência de dados complementares de estoque, reputação, origem, comissão ou comprovação técnica deve ser registrada como pendência monitorável quando não houver risco grave comprovado.
 - Bloquear somente preço abaixo de R$ 80, incompatibilidade clara com o posicionamento, fraude/irregularidade grave comprovada, duplicidade real ou origem/envio internacional incompatível.
-- Produtos liberados para teste comercial só podem ser publicados quando também tiverem comissão registrada de pelo menos 32%; produtos abaixo desse limite, com comissão pendente, em análise, pausados ou bloqueados não entram na vitrine.
+- Produtos liberados para teste podem ser preparados no catálogo mesmo com comissão inferior a 32%; comissão não é filtro automático de publicação. A publicação exige revisão comercial e controle administrativo explícito.
 
 ## Categorias
 
@@ -32,6 +32,13 @@ Vitrine digital de curadoria masculina e operação de afiliados.
 - Acessórios
 
 A categoria é inferida a partir do título do produto para navegação da vitrine; o registro completo permanece no inventário.
+
+## Bolt e banco de dados
+
+- O protótipo inicial de cinco produtos fica em `bolt-prototype/index.html`.
+- A estrutura Supabase está em `supabase/migrations/` e os registros piloto em `supabase/seed.sql`.
+- Produtos-piloto permanecem `draft` no site público até validação e publicação administrativa.
+- Instruções de conexão e segurança: `docs/BOLT_SUPABASE_SETUP.md`.
 
 ## Operação e arquivos
 
