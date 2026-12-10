@@ -16,3 +16,5 @@ data_referencia,indicador,valor,meta,observacao
 2026-12-10,destinos_de_links_recuperados_nesta_execucao,10,10,"Links 020, 021, 022, 023, 027, 044, 045, 094, 095 e 096 tiveram os produtos identificados; vendedores efetivos e materiais ainda requerem validação."
 2026-12-10,politica_preco,flexivel,,"Preço é variável de teste; decisões orientadas por concorrência, comissão em reais, cliques e conversão."
 2026-12-10,produtos_em_teste_comercial,0,,"Contagem inicial; atualizar quando houver produto realmente publicado em teste."
+2026-12-10,links_mercado_livre_cadastrados_com_url_explicita,33,,"Novo Link 097 cadastrado; inventário passa de 32 para 33 URLs explícitas, sujeito à deduplicação geral."
+2026-12-10,produtos_com_titulo_identificado,32,,"Link 097 identificado como Anel Masculino São Jorge laterais trabalhadas, aro 28; preço público observado R$127."
