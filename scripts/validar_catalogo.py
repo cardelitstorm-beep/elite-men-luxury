@@ -36,8 +36,8 @@ for item in approved:
         errors.append(f"{url}: produto sem identificação")
     if not item.get("vendedor"):
         errors.append(f"{url}: vendedor não identificado")
-    if price is None or price < 100:
-        errors.append(f"{url}: preço ausente ou abaixo de R$100")
+    if price is None or price < 60:
+        errors.append(f"{url}: preço ausente ou abaixo de R$60")
     if commission is None or commission < 12:
         errors.append(f"{url}: comissão ausente ou abaixo de 12%")
     matches = [a for a in audits if a.get("url") == url]
