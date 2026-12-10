@@ -63,3 +63,8 @@ O catálogo deve distinguir **em triagem**, **teste comercial**, **liberado**, *
 
 ## Otimização por métricas
 Preço não é barreira fixa. Testar faixas competitivas e acompanhar cliques, conversão, pedidos atribuídos, comissão em reais, cancelamentos/devoluções e reclamações. Ajustar preços e prioridades com base no desempenho observado, sem relaxar os controles essenciais de qualidade, reputação e transparência.
+
+
+## Coleção Linha Negra
+
+A Linha Negra é uma curadoria independente para acessórios masculinos pretos, com critérios próprios de material, acabamento, durabilidade e reputação. O Link 110 é referência de pesquisa, não produto liberado. Regras, benchmarks e plano de execução: [catalogo/linha_negra.md](catalogo/linha_negra.md). A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
