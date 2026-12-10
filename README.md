@@ -9,15 +9,13 @@ Vitrine digital de curadoria masculina e operação de afiliados.
 - Modelo atual focado em afiliados; sem estoque próprio ou revenda.
 - Indicadores acompanhados em cada etapa da operação.
 
-## Critérios mínimos de entrada no catálogo
+## Liberação comercial e auditoria
 
-1. Produto com preço mínimo de R$ 60 (piso comercial atualizado em 10/12/2026).
-2. Comissão mínima de 12%, confirmada no painel de afiliados.
-3. Auditoria de reputação do vendedor, avaliações e reclamações recorrentes.
-4. Conferência da descrição, materiais, acabamento e destino do link.
-5. Para anéis e braceletes anunciados como dourados: comprovação de banho ou folheação a ouro.
+A operação usa dois níveis: **liberação comercial rápida** e **auditoria aprofundada**. A meta é colocar no ar antes do Natal os produtos que já demonstram qualidade e reputação suficientes, sem esperar detalhes complementares que não indiquem risco.
 
-Comissão elevada, nota média ou volume de vendas isoladamente não aprovam um produto.
+Para liberar comercialmente: preço mínimo de R$ 60; comissão mínima de 12% confirmada no painel; link, produto e vendedor identificados; reputação sem alertas relevantes; ausência de reclamações graves/recorrentes; fotos e descrição coerentes; entrega prevista antes do Natal. Anéis e braceletes anunciados como dourados exigem comprovação do banho/folheação a ouro.
+
+Peso, medidas complementares, documentação adicional de garantia e leitura ampliada de avaliações podem seguir na auditoria aprofundada, desde que não haja sinal de risco ou contradição. Comissão, preço, identidade, reputação e segurança de qualidade não são flexibilizados. Nota e volume de vendas isoladamente não aprovam um produto.
 
 ## Site
 
