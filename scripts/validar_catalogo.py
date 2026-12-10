@@ -18,7 +18,7 @@ def money(value):
         return None
 
 inventory = rows("inventario.csv")
-eligible = [r for r in inventory if (r.get("status") or "").strip().lower() in {"aprovado", "liberado para teste"}]
+eligible = [r for r in inventory if (r.get("status") or "").strip().lower() in {"aprovado", "liberado para teste"} and (money((r.get("comissao_percentual") or "").replace("%", "")) or 0) >= 32]
 errors = []
 warnings = []
 seen = {}
@@ -45,11 +45,14 @@ for item in eligible:
 
     if not item.get("vendedor"):
         warnings.append(f"Link {link_id}: vendedor a acompanhar")
-    if not item.get("comissao_percentual") or "pendente" in item.get("comissao_percentual", "").lower():
-        warnings.append(f"Link {link_id}: comissão a acompanhar")
+    commission = money((item.get("comissao_percentual") or "").replace("%", ""))
+    if commission is None or commission < 32:
+        errors.append(f"Link {link_id}: comissão inferior a 32% ou não confirmada")
 
 print(f"Inventário total: {len(inventory)} registros")
-print(f"Produtos liberados para teste/publicação: {len(eligible)}")
+held_back = [r for r in inventory if (r.get("status") or "").strip().lower() in {"aprovado", "liberado para teste"} and (money((r.get("comissao_percentual") or "").replace("%", "")) or 0) < 32]
+print(f"Produtos elegíveis para o site (comissão >=32%): {len(eligible)}")
+print(f"Produtos retidos por comissão <32% ou não confirmada: {len(held_back)}")
 print(f"Pendências monitoráveis: {len(warnings)}")
 if errors:
     print("BLOQUEIOS:")
