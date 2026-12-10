@@ -1,122 +1,138 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ELITE MEN LUXURY</title>
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;
-background:#101010;
-color:#fff;
-font-family:Arial,sans-serif
-}
-header{
-padding:25px 15px;
-text-align:center;
-border-bottom:1px solid #a88746
-}
-header h1{
-color:#d5b46b;
-letter-spacing:3px;
-font-size:25px
-}
-header p{color:#aaa}
-.hero{
-text-align:center;
-padding:55px 20px;
-background:#191919
-}
-.hero h2{color:#d5b46b;font-size:30px}
-.hero p{color:#ccc}
-section{padding:25px 15px}
-h2{color:#d5b46b}
-.grid{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:14px
-}
-.product{
-background:#202020;
-padding:12px;
-border:1px solid #444;
-border-radius:8px;
-text-align:center
-}
-.product img{
-width:100%;
-height:145px;
-object-fit:contain;
-background:#292929
-}
-.product h3{font-size:15px}
-.product p{color:#d5b46b}
-.product a{
-display:block;
-background:#b89550;
-color:#111;
-padding:11px;
-text-decoration:none;
-font-weight:bold;
-border-radius:5px
-}
-footer{
-text-align:center;
-padding:25px;
-color:#999;
-border-top:1px solid #444
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="ELITE MEN LUXURY — curadoria de estilo masculino, acessórios e peças selecionadas com critério.">
+  <title>ELITE MEN LUXURY | Seu estilo. Sua elite.</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10100f;--panel:#191917;--panel2:#20201d;--gold:#d5b46b;--gold2:#b89550;--muted:#aaa69b;--line:#39362e;--white:#f7f4ed}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;line-height:1.6}
+    a{color:inherit}
+    .wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+    .topline{height:3px;background:linear-gradient(90deg,#80602b,var(--gold),#80602b)}
+    header{border-bottom:1px solid var(--line);background:#10100fee}
+    .nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{color:var(--gold);font-size:19px;font-weight:800;letter-spacing:3px;text-decoration:none}
+    .navlinks{display:flex;gap:25px}
+    .navlinks a{font-size:13px;color:#d1cec5;text-decoration:none}
+    .navlinks a:hover,.navlinks a:focus-visible{color:var(--gold)}
+    .hero{padding:92px 0 84px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#3a3020 0%,#191917 42%,var(--bg) 78%)}
+    .eyebrow{color:var(--gold);font-size:11px;font-weight:bold;letter-spacing:3px;text-transform:uppercase}
+    h1{max-width:850px;margin:16px auto;color:var(--white);font-size:clamp(36px,7vw,68px);line-height:1.04;letter-spacing:1px}
+    h1 span{color:var(--gold)}
+    .hero p{max-width:610px;margin:18px auto 30px;color:#c6c1b5;font-size:17px}
+    .button{display:inline-block;padding:13px 22px;border:1px solid var(--gold2);border-radius:3px;background:var(--gold2);color:#111;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:1.2px}
+    .button:hover,.button:focus-visible{background:var(--gold);border-color:var(--gold)}
+    .trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#151512}
+    .trustgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:22px 0;text-align:center}
+    .trust strong{display:block;color:var(--gold);font-size:12px;letter-spacing:1px}
+    .trust span{color:var(--muted);font-size:12px}
+    section{padding:66px 0}
+    .sectionhead{text-align:center;margin-bottom:30px}
+    h2{margin:8px 0;color:var(--gold);font-size:clamp(25px,4vw,34px);line-height:1.2}
+    .sectionhead p{margin:8px auto 0;max-width:620px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    .product{min-height:220px;padding:22px 18px;border:1px solid var(--line);border-radius:5px;background:linear-gradient(145deg,var(--panel2),var(--panel));display:flex;flex-direction:column;align-items:flex-start}
+    .product .number{color:#81775f;font-size:11px;letter-spacing:2px}
+    .product h3{margin:18px 0 7px;color:var(--white);font-size:17px}
+    .product p{margin:0 0 18px;color:var(--muted);font-size:13px}
+    .status{margin-top:auto;padding:5px 9px;border:1px solid #655333;border-radius:20px;color:var(--gold);font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+    .audit{background:#171714;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .auditgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .audititem{padding:20px;border-left:2px solid var(--gold2);background:#1d1d19}
+    .audititem strong{display:block;margin-bottom:6px;color:var(--white)}
+    .audititem p{margin:0;color:var(--muted);font-size:13px}
+    .closing{text-align:center;padding:58px 0}
+    .closing p{max-width:600px;margin:12px auto 0;color:var(--muted)}
+    footer{padding:25px 0;border-top:1px solid var(--line);text-align:center;color:#898579;font-size:12px}
+    footer strong{display:block;margin-bottom:5px;color:var(--gold);letter-spacing:2px}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+    @media(max-width:760px){.nav{padding:16px 0;flex-direction:column}.navlinks{gap:18px}.hero{padding:70px 0 62px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.auditgrid{grid-template-columns:1fr}.trustgrid{gap:8px}.trust span{font-size:11px}}
+    @media(max-width:390px){.wrap{width:min(100% - 28px,1120px)}.brand{font-size:16px;letter-spacing:2px}.navlinks{gap:12px}.navlinks a{font-size:12px}.grid{gap:10px}.product{padding:16px 13px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  </style>
 </head>
 <body>
+  <div class="topline" aria-hidden="true"></div>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#inicio" aria-label="ELITE MEN LUXURY — início">ELITE MEN LUXURY</a>
+      <nav class="navlinks" aria-label="Navegação principal">
+        <a href="#colecao">Coleção</a>
+        <a href="#criterios">Nossa curadoria</a>
+      </nav>
+    </div>
+  </header>
 
-<header>
-<h1>ELITE MEN LUXURY</h1>
-<p>Estilo, presença e sofisticação.</p>
-</header>
+  <main>
+    <section class="hero" id="inicio">
+      <div class="wrap">
+        <div class="eyebrow">Elegância em cada escolha</div>
+        <h1>SEU ESTILO.<br><span>SUA ELITE.</span></h1>
+        <p>Uma seleção masculina guiada por estilo, presença e atenção aos detalhes. Qualidade vem antes de qualquer oferta.</p>
+        <a class="button" href="#colecao">CONHEÇA A CURADORIA</a>
+      </div>
+    </section>
 
-<div class="hero">
-<h2>SEU ESTILO. SUA ELITE.</h2>
-<p>Descubra produtos selecionados para homens de atitude.</p>
-</div>
+    <div class="trust">
+      <div class="wrap trustgrid">
+        <div><strong>CURADORIA CRITERIOSA</strong><span>Seleção antes da publicação</span></div>
+        <div><strong>QUALIDADE EM FOCO</strong><span>Materiais e reputação avaliados</span></div>
+        <div><strong>TRANSPARÊNCIA</strong><span>Relação clara com o público</span></div>
+      </div>
+    </div>
 
-<section>
-<h2>Produtos em destaque</h2>
-<div class="grid">
+    <section id="colecao">
+      <div class="wrap">
+        <div class="sectionhead">
+          <div class="eyebrow">Seleção em preparação</div>
+          <h2>Produtos em destaque</h2>
+          <p>O catálogo será preenchido somente com ofertas que passarem pela auditoria interna ELITE MEN LUXURY.</p>
+        </div>
+        <div class="grid">
+          <article class="product"><span class="number">SELEÇÃO 001</span><h3>Acessórios masculinos</h3><p>Peças escolhidas por acabamento, material e apresentação.</p><span class="status">Em auditoria</span></article>
+          <article class="product"><span class="number">SELEÇÃO 002</span><h3>Anéis e braceletes</h3><p>Exigência de comprovação do banho ou folheação a ouro.</p><span class="status">Em auditoria</span></article>
+          <article class="product"><span class="number">SELEÇÃO 003</span><h3>Relógios e estilo</h3><p>Design, especificações e reputação do vendedor sob análise.</p><span class="status">Em auditoria</span></article>
+          <article class="product"><span class="number">SELEÇÃO 004</span><h3>Essenciais premium</h3><p>Ofertas avaliadas por valor, qualidade e confiança.</p><span class="status">Em auditoria</span></article>
+        </div>
+      </div>
+    </section>
 
-<div class="product">
-<h3>Produto 001</h3>
-<p>Oferta em destaque</p>
-<a href="#" target="_blank">VER PRODUTO</a>
-</div>
+    <section class="audit" id="criterios">
+      <div class="wrap">
+        <div class="sectionhead">
+          <div class="eyebrow">Nosso padrão</div>
+          <h2>Excelência antes da escala</h2>
+          <p>Nenhum link entra no catálogo apenas por oferecer uma comissão alta. Cada oportunidade precisa merecer a confiança da marca.</p>
+        </div>
+        <div class="auditgrid">
+          <div class="audititem"><strong>01 · Produto e vendedor</strong><p>Análise de materiais, descrição, reputação, avaliações e recorrência de reclamações.</p></div>
+          <div class="audititem"><strong>02 · Viabilidade comercial</strong><p>Preço mínimo de R$ 100 e comissão mínima de 12%, confirmada no painel de afiliados.</p></div>
+          <div class="audititem"><strong>03 · Validação do link</strong><p>Conferência do destino, funcionamento do link de afiliado e registro dos indicadores.</p></div>
+        </div>
+      </div>
+    </section>
 
-<div class="product">
-<h3>Produto 002</h3>
-<p>Oferta em destaque</p>
-<a href="#" target="_blank">VER PRODUTO</a>
-</div>
+    <section class="closing">
+      <div class="wrap">
+        <div class="eyebrow">ELITE MEN LUXURY</div>
+        <h2>Estilo com critério. Escolhas com confiança.</h2>
+        <p>Estamos preparando uma vitrine de ofertas selecionadas. Os produtos serão publicados após aprovação, com seus links de afiliado correspondentes.</p>
+      </div>
+    </section>
+  </main>
 
-<div class="product">
-<h3>Produto 003</h3>
-<p>Oferta em destaque</p>
-<a href="#" target="_blank">VER PRODUTO</a>
-</div>
-
-<div class="product">
-<h3>Produto 004</h3>
-<p>Oferta em destaque</p>
-<a href="#" target="_blank">VER PRODUTO</a>
-</div>
-
-</div>
-</section>
-
-<footer>
-<p>ELITE MEN LUXURY</p>
-<p>Links de afiliados podem gerar comissão.</p>
-</footer>
-
+  <footer>
+    <div class="wrap">
+      <strong>ELITE MEN LUXURY</strong>
+      <div>Alguns links publicados poderão ser links de afiliados. Podemos receber comissão por compras qualificadas, sem custo adicional ao comprador.</div>
+      <div>© <span id="year">2026</span> ELITE MEN LUXURY. Todos os direitos reservados.</div>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
