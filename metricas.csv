@@ -1,7 +1,9 @@
 data_referencia,indicador,valor,meta,observacao
-2026-12-10,links_inventariados_com_url_explicita,24,130,"Contagem atual após conciliação histórica; 24 URLs preservadas, mais um registro de comissão sem URL (Link 043)."
-2026-12-10,produtos_aprovados,0,,"Nenhum item deste lote recebeu aprovação completa."
+2026-12-10,links_mercado_livre_recuperados_com_url_explicita,32,130,"32 URLs meli.la únicas no inventário; 043 continua sem URL. Contagem deduplicada por endereço, inclui links ainda sem destino identificado."
+2026-12-10,links_ainda_nao_conciliados_estimados,98,,"Meta histórica aproximada de 130 menos 32 URLs recuperadas; precisa reconciliar com todas as mensagens originais."
+2026-12-10,links_shopee_recuperados,1,,"URL preservada: https://s.shopee.com.br/5VXXa9l8n3; produto ainda não identificado."
+2026-12-10,produtos_aprovados,0,,"Nenhum produto recebeu aprovação completa; os links recuperados permanecem em análise."
 2026-12-10,vendedores_principais_aprovados,0,3,"Estratégia de três vendedores principais após auditoria."
-2026-12-10,preco_minimo_brl,100,100,"Regra de entrada no catálogo."
+2026-12-10,preco_minimo_brl,60,60,"Piso comercial atualizado conforme orientação mais recente do usuário."
 2026-12-10,comissao_minima_percentual,12,12,"Somente comissão confirmada no painel de afiliados."
-2026-12-10,links_com_auditoria_completa,0,,"Aguardando avaliações detalhadas, material, reclamações e validação do painel."
+2026-12-10,links_com_auditoria_completa,0,,"Aguardando avaliações detalhadas, comprovação de material/banho, reclamações e validação do painel."
