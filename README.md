@@ -26,3 +26,27 @@ A página principal está em `index.html`. O catálogo inicial apresenta categor
 ## Transparência
 
 A página informa que links de afiliados podem gerar comissão, sem custo adicional ao comprador.
+
+
+## Arquitetura comercial do catálogo
+
+A vitrine será organizada por categorias e coleções:
+- Colares e correntes
+- Pulseiras
+- Anéis
+- Pingentes
+- Kits e conjuntos
+- Braceletes
+
+Cada produto pode receber tags de nicho (grumet, lacraia, cadeado, tijolinho, pitbull, cruz, religioso, minimalista, premium, presenteável etc.). A categoria descreve o tipo de peça; a tag descreve estilo, público ou ocasião.
+
+## Fases de implantação
+
+1. Estruturar categorias, nichos e fichas técnicas.
+2. Recuperar, classificar e enriquecer o inventário de links já recebidos.
+3. Expandir a curadoria e diversificar vendedores.
+4. Publicar catálogo com links corretos, fotos e características verificadas.
+5. Medir tráfego, cliques, conversão e comissões.
+6. Integrar a API oficial do Mercado Livre para automação avançada de reputação, estoque e reclamações.
+
+A API é uma etapa de escala, não uma dependência para organizar e ampliar o catálogo inicial.
