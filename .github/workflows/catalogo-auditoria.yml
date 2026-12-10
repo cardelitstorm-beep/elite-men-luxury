@@ -1,0 +1,31 @@
+name: Validar catálogo ELITE MEN LUXURY
+
+on:
+  push:
+    paths:
+      - 'inventario.csv'
+      - 'auditoria.csv'
+      - 'scripts/validar_catalogo.py'
+      - '.github/workflows/catalogo-auditoria.yml'
+  pull_request:
+    paths:
+      - 'inventario.csv'
+      - 'auditoria.csv'
+      - 'scripts/validar_catalogo.py'
+      - '.github/workflows/catalogo-auditoria.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validar critérios de aprovação
+        run: python scripts/validar_catalogo.py
