@@ -1,5 +1,5 @@
 data_referencia,indicador,valor,meta,observacao
-2026-12-10,links_inventariados_com_url_explicita,19,130,"Contagem inicial deste lote consolidado; não representa recuperação integral do histórico."
+2026-12-10,links_inventariados_com_url_explicita,22,130,"Contagem atual após conciliação histórica; 22 URLs preservadas, mais um registro de comissão sem URL (Link 043)."
 2026-12-10,produtos_aprovados,0,,"Nenhum item deste lote recebeu aprovação completa."
 2026-12-10,vendedores_principais_aprovados,0,3,"Estratégia de três vendedores principais após auditoria."
 2026-12-10,preco_minimo_brl,100,100,"Regra de entrada no catálogo."
