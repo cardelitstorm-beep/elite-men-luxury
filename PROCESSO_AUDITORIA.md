@@ -3,6 +3,16 @@
 ## Objetivo
 Auditar e desenvolver o inventário completo, priorizando produtos comercialmente viáveis e protegendo a confiança da marca. Durante a campanha de Natal, considerar prazo real por CEP, disponibilidade e capacidade de entrega.
 
+## Ordem obrigatória de priorização comercial (atualizada em 10/12/2026)
+
+A fila de auditoria e exposição deve seguir esta ordem, sem inverter os critérios:
+
+1. **Volume de vendas:** primeiro os anúncios com maior quantidade de unidades vendidas comprovada. Comparar números entre anúncios e registrar a data da coleta.
+2. **Estoque e continuidade:** entre produtos com demanda, priorizar disponibilidade atual e possibilidade de reposição. Estoque zerado bloqueia publicação; últimas unidades exigem monitoramento e não garantem disponibilidade futura.
+3. **Reputação versus reclamações:** por último, comparar nota, quantidade/recência de avaliações, reputação do vendedor efetivo e reclamações recorrentes ou graves. Uma nota alta não neutraliza reclamações graves comprovadas.
+
+Dados ausentes devem ser marcados como pendência e não presumidos. Não inventar vendas, estoque ou reputação. Se houver risco grave comprovado, aplicar bloqueio mesmo que o volume de vendas seja alto.
+
 ## Dois níveis de auditoria
 - **Liberação comercial / teste:** decisão rápida para produtos que passaram pelos bloqueios objetivos e têm identidade e oferta suficientemente claras.
 - **Auditoria aprofundada:** complementa composição, método/espessura do banho, garantia, histórico ampliado de reclamações e acompanhamento do vendedor. Pendências documentais não devem virar reprovação automática.
