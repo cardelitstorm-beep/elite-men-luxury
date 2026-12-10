@@ -243,9 +243,7 @@
           products = parseCSV(csv).filter(row => {
             const state = (row.status || '').toLocaleLowerCase('pt-BR');
             const price = money(row.preco_brl);
-            const commission = money((row.comissao_percentual || '').replace('%',''));
             return ['aprovado','liberado para teste'].includes(state) &&
-              commission !== null && commission >= 32 &&
               price !== null && price >= 80 &&
               /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.url_original || '') &&
               Boolean((row.produto_identificado || '').trim()) &&
