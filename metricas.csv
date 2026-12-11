@@ -18,7 +18,7 @@ data_referencia,indicador,valor,meta,observacao
 2026-12-11,categorias_correntes_colares,22,,Classificação exclusiva pelo título; correntes/colares sem classificação anterior.
 2026-12-11,categorias_outros,3,,Classificação exclusiva pelo título; soma das categorias fecha em 146.
 2026-12-11,duplicidades_de_url_confirmadas,0,,Nenhuma URL repetida no inventário reconciliado.
-2026-12-11,comissao_registrada_igual_ou_acima_32,18,,"Percentual numérico no cadastro; reconfirmar no painel quando anotado como histórico/a confirmar. 32% é prioridade, não requisito obrigatório."
-2026-12-11,comissao_registrada_abaixo_32,43,,Percentual numérico no cadastro; não significa reprovação e alguns valores podem exigir reconfirmação.
-2026-12-11,comissao_sem_percentual_numerico,85,,Campos vazios ou sem percentual numérico; ausência de comissão não é reprovação automática.
+2026-12-11,comissao_registrada_igual_ou_acima_32,19,,"Percentual numérico no cadastro; reconfirmar no painel quando anotado como histórico/a confirmar. 32% é prioridade, não requisito obrigatório."
+2026-12-11,comissao_registrada_abaixo_32,44,,Percentual numérico no cadastro; não significa reprovação e alguns valores podem exigir reconfirmação.
+2026-12-11,comissao_sem_percentual_numerico,83,,Campos vazios ou sem percentual numérico; ausência de comissão não é reprovação automática.
 2026-12-11,anuncios_substitutos_cadastrados,3,3,"IDs novos 213, 214 e 215; históricos 156, 157 e 159 preservados."
