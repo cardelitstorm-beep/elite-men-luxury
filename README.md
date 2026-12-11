@@ -1,6 +1,6 @@
-# ELITE MEN LUXURY
+# MODAVO
 
-Vitrine digital de curadoria masculina e operação de afiliados.
+Vitrine digital MODAVO de curadoria de joias masculinas e operação de afiliados.
 
 ## Fonte oficial e integração
 
@@ -8,8 +8,8 @@ Vitrine digital de curadoria masculina e operação de afiliados.
 - `inventario.csv` é a fonte única dos produtos e links de afiliado.
 - `index.html` lê `catalogo-publico.json`, separado do inventário interno; não expõe comissões nem observações operacionais.
 - A vitrine oferece busca por texto, filtro por categoria e ordenação por preço/nome.
-- O Bolt permanece como ambiente de construção conectado ao GitHub. A sincronização/publicação no Bolt depende da conexão de projeto e do deploy configurados na conta; o repositório não deve ser substituído por outro projeto.
-- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao inventário.
+- O projeto é mantido neste repositório GitHub existente. A vitrine estática consome `catalogo-publico.json`; o inventário operacional permanece separado e não é exposto ao público. A hospedagem final será configurada sem criar outro repositório.
+- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao catálogo público.
 
 ## Regras comerciais vigentes
 
@@ -52,4 +52,4 @@ Não colocar tokens, chaves privadas, cookies ou credenciais em arquivos públic
 
 ## Coleção Linha Negra
 
-A Linha Negra é uma curadoria independente para acessórios masculinos pretos, com critérios próprios de material, acabamento, durabilidade e reputação. A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
+A Linha Negra é uma coleção de joias masculinas da MODAVO, com critérios próprios de material, acabamento, durabilidade e reputação. A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
