@@ -7,7 +7,7 @@
   <meta name="description" content="MODAVO — joias masculinas, curadoria de estilo e escolhas com personalidade.">
   <title>MODAVO | Sua presença merece joias à altura.</title>
   <style>
-    :root{color-scheme:light;--blue:#2457D6;--navy:#102A56;--ink:#172B4D;--sky:#A9C8FF;--paper:#FAF8F3;--white:#fff;--muted:#63718A;--line:#E3E9F2;--soft:#F1F5FC;--shadow:0 18px 50px rgba(16,42,86,.10}
+    :root{color-scheme:light;--blue:#2457D6;--navy:#102A56;--ink:#172B4D;--sky:#A9C8FF;--paper:#FAF8F3;--white:#fff;--muted:#63718A;--line:#E3E9F2;--soft:#F1F5FC;--shadow:0 18px 50px rgba(16,42,86,.10)}
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
     body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
@@ -200,7 +200,6 @@
       <span class="footerbrand">MODAVO</span>
       <div>Alguns links desta vitrine são links de afiliados. Podemos receber comissão por compras qualificadas, sem custo adicional para você.</div>
       <div style="margin-top:8px">© <span id="year">2026</span> MODAVO. Todos os direitos reservados.</div>
-      <div style="margin-top:8px"><a href="https://selfless-hologram-tastemaker.wpcomstaging.com/transparencia-e-afiliados-2/">Transparência e afiliados</a></div>
     </div>
   </footer>
 
@@ -271,7 +270,7 @@
             </div>
           </article>`).join('');
         status.textContent = visible.length ? `${visible.length} escolha(s) na seleção MODAVO.` : 'Nenhum produto disponível com este filtro.';
-        empty.hidden = products.length !== 0;
+        empty.hidden = visible.length !== 0;
       }
 
       async function loadCatalog() {
