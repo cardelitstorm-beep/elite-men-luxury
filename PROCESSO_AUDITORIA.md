@@ -39,7 +39,7 @@ Registrar a pendência, buscar confirmação e acompanhar; não inventar dados n
 
 ## Critérios comerciais e de qualidade
 - Piso de preço do inventário: **R$ 80**.
-- **Comissão mínima para publicação no site: 32%**, confirmada para o link/anúncio específico. Produtos abaixo de 12% ou com comissão ausente/não confirmada ficam fora da vitrine; podem permanecer no inventário como candidatos em análise. Registrar percentual e ganho bruto estimado. Não tratar comissão ausente como fraude.
+- **Comissão mínima para publicação no site: 12%**, confirmada para o link/anúncio específico. Produtos abaixo de 12% ou com comissão ausente/não confirmada ficam fora da vitrine; podem permanecer no inventário como candidatos em análise. Registrar percentual e ganho bruto estimado. Não tratar comissão ausente como fraude.
 - Conferir link, destino, título, fotos, vendedor indicado e vendedor efetivo quando acessível.
 - Avaliar nota e volume de vendas como sinais, não como prova isolada de qualidade.
 - Investigar sinais concretos de reclamações recorrentes ou graves sobre banho descascando/escurecendo, fechos, defeitos, material divergente, entrega e atendimento.
