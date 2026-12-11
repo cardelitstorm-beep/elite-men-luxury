@@ -88,8 +88,8 @@ audit_queue = [
     item for item in inventory
     if (item.get("status") or "").strip().lower() not in EXCLUDED_STATUSES
 ]
-# Prioridade principal: vendas decrescentes. Comissão >=32% desempata/ganha prioridade
-# entre itens com volume de vendas equivalente; nunca é requisito de publicação.
+# Prioridade principal: vendas decrescentes. Entre volumes equivalentes, maior comissão
+# confirmada pode desempatar; todas as faixas a partir de 12% são elegíveis.
 audit_queue.sort(key=lambda item: (
     -(sales_count(item) if sales_count(item) is not None else -1),
     -(number(item.get("comissao_percentual")) or 0),
