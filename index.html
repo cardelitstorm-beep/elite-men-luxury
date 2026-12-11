@@ -206,7 +206,7 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
     (() => {
-      const INVENTORY_URL = 'https://raw.githubusercontent.com/cardelitstorm-beep/elite-men-luxury/main/inventario.csv';
+      const INVENTORY_URL = 'https://raw.githubusercontent.com/cardelitstorm-beep/elite-men-luxury/modavo-rebrand/catalogo-publico.json';
       const grid = document.getElementById('product-grid');
       const status = document.getElementById('catalog-status');
       const empty = document.getElementById('catalog-empty');
@@ -277,24 +277,17 @@
         try {
           const response = await fetch(INVENTORY_URL, {cache:'no-store'});
           if (!response.ok) throw new Error('HTTP ' + response.status);
-          const rows = parseCSV(await response.text());
+          const rows = await response.json();
           products = rows.filter(row => {
-            const state = (row.status || '').toLocaleLowerCase('pt-BR');
-            const price = money(row.preco_brl);
-            const commission = Number(String(row.comissao_percentual || '').replace(',', '.').match(/\d+(?:\.\d+)?/)?.[0]);
-            const notes = (row.observacoes || '').toLocaleLowerCase('pt-BR');
-            const approvedCommission = /comissão confirmada/.test(notes);
-            const approvedState = ['aprovado','liberado para teste'].includes(state);
-            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.url_original || '');
-            const validProduct = Boolean((row.produto_identificado || '').trim());
-            const localShipping = !/envio internacional|origem internacional|china/i.test(notes);
-            return approvedState && approvedCommission && commission >= 32 &&
-              price !== null && price >= 80 && validLink && validProduct && localShipping;
+            const price = money(row.price);
+            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.url || '');
+            const validProduct = Boolean((row.title || '').trim());
+            return price !== null && price >= 80 && validLink && validProduct;
           }).map(row => ({
-            title: row.produto_identificado,
-            url: row.url_original,
-            price: money(row.preco_brl),
-            category: categoryOf(row.produto_identificado)
+            title: row.title,
+            url: row.url,
+            price: money(row.price),
+            category: row.category || categoryOf(row.title)
           }));
           render();
         } catch (error) {
