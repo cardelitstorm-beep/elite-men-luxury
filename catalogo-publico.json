@@ -1,77 +1,56 @@
 {
   "updatedAt": "2026-12-11",
   "minimumCommission": 12,
+  "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
   "products": [
-    {
-      "title": "Corrente masculina com pingente São Jorge 30 mm banhada a ouro 18K, 60 cm",
-      "url": "https://meli.la/2zmRmTT",
-      "price": 610,
-      "category": "Pingentes"
-    },
-    {
-      "title": "Pulseira bracelete fechado 10 mm banhado",
-      "url": "https://meli.la/33rqQzn",
-      "price": 126.4,
-      "category": "Pulseiras"
-    },
     {
       "title": "Pulseira Masculina Grumet Flat 6mm Banhada a Ouro 18K",
       "url": "https://meli.la/2twVDD5",
-      "price": 132.34,
       "category": "Pulseiras"
     },
     {
-      "title": "Pulseira masculina banhada a ouro 24K com garantia",
+      "title": "Pulseira Masculina banhada a ouro 24K com garantia",
       "url": "https://meli.la/2fgZknz",
-      "price": 106.99,
       "category": "Pulseiras"
     },
     {
       "title": "Pulseira de moeda antiga banhada a ouro 24K",
       "url": "https://meli.la/2GKzs1n",
-      "price": 94.99,
       "category": "Pulseiras"
     },
     {
-      "title": "Pulseira Masculina Grumet Dupla 13mm + Embalagem Presente",
+      "title": "Pulseira Masculina Grumet Dupla 13mm",
       "url": "https://meli.la/2WTyiMS",
-      "price": 125,
       "category": "Pulseiras"
     },
     {
-      "title": "Pulseira Esteira Masculina 16mm Banhada a Ouro 18k Grossa",
+      "title": "Pulseira Esteira Masculina 16mm banhada a ouro 18K",
       "url": "https://meli.la/2JyRCyp",
-      "price": 214.62,
       "category": "Pulseiras"
     },
     {
-      "title": "Pulseira Masculina Cadeado 6mm Banhada a Ouro 18K Fecho Duplo",
+      "title": "Pulseira Masculina Cadeado 6mm banhada a ouro 18K",
       "url": "https://meli.la/1fYVTig",
-      "price": 174.7,
       "category": "Pulseiras"
     },
     {
-      "title": "Pulseira Masculina Grumet Lacraia 9mm Banhada a Ouro 18K",
+      "title": "Pulseira Masculina Grumet Lacraia 9mm banhada a ouro 18K",
       "url": "https://meli.la/2ZpWs1U",
-      "price": 169.49,
       "category": "Pulseiras"
     },
     {
-      "title": "Kit Corrente + Pulseira Banhado a Ouro 18K + Pingente Cruz",
+      "title": "Kit Corrente + Pulseira + Pingente Cruz banhados a ouro 18K",
       "url": "https://meli.la/33kBhKf",
-      "price": 259.74,
       "category": "Kits e conjuntos"
     },
     {
-      "title": "Kit Corrente + Pulseira + Pingente Banhado a Ouro 18K",
+      "title": "Kit Corrente + Pulseira + Pingente banhados a ouro 18K",
       "url": "https://meli.la/1amkB44",
-      "price": 183.58,
       "category": "Kits e conjuntos"
     },
     {
-      "title": "Corrente Masculina Minimalista 1mm Cruz Banhado Ouro 18k Dourado 70cm",
+      "title": "Corrente Masculina Minimalista 1mm com Cruz banhada a ouro 18K",
       "url": "https://meli.la/13wDN3T",
-      "price": 160,
       "category": "Colares e correntes"
     }
   ]
