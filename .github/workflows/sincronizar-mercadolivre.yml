@@ -1,18 +1,16 @@
 name: Sincronizar catálogo MODAVO com Mercado Livre
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - modavo-rebrand
-    paths:
-      - "catalogo-publico.json"
-      - "scripts/sincronizar_mercadolivre.py"
-      - ".github/workflows/sincronizar-mercadolivre.yml"
+    inputs:
+      item_id:
+        description: "ID de um único anúncio para validar (vazio = lote completo)"
+        required: false
+        default: "MLB3552269945"
+        type: string
 permissions:
   contents: write
 jobs:
   sync:
-    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Obter código
@@ -20,8 +18,12 @@ jobs:
         with:
           ref: modavo-rebrand
       - name: Sincronizar dados públicos dos anúncios
+        env:
+          MERCADOLIBRE_ACCESS_TOKEN: ${{ secrets.MERCADOLIBRE_ACCESS_TOKEN }}
+          ML_ITEM_ID: ${{ inputs.item_id }}
         run: python scripts/sincronizar_mercadolivre.py
       - name: Salvar catálogo atualizado
+        if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
