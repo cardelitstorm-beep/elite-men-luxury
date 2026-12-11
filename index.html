@@ -39,7 +39,7 @@
     .product{min-height:250px;padding:22px 18px;border:1px solid var(--line);border-radius:5px;background:linear-gradient(145deg,var(--panel2),var(--panel));display:flex;flex-direction:column;align-items:flex-start}
     .product .number{color:#81775f;font-size:11px;letter-spacing:2px}
     .price{margin:4px 0 14px;color:var(--gold);font-size:20px;font-weight:800}
-    .product-note{margin:0 0 12px;color:#c8ad76;font-size:11px}
+    .product-note{margin:0 0 12px;color:#c8ad76;font-size:11px}.commission{margin:0 0 10px;color:#c8ad76;font-size:12px}.commission.priority{color:var(--gold);font-weight:800}
     .product-link{display:inline-block;margin-top:14px;padding:10px 12px;border:1px solid var(--gold2);border-radius:3px;color:var(--gold);text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.8px}
     .product-link:hover,.product-link:focus-visible{background:var(--gold2);color:#111}
     .product h3{margin:18px 0 7px;color:var(--white);font-size:17px}
@@ -123,6 +123,7 @@
             <option value="default">Ordem do inventário</option>
             <option value="price-asc">Menor preço</option>
             <option value="price-desc">Maior preço</option>
+            <option value="commission">Prioridade: comissão ≥32%</option>
             <option value="name">Nome A–Z</option>
           </select>
         </div>
@@ -210,6 +211,11 @@
         return Number.isFinite(number) ? number : null;
       }
 
+      function commission(value) {
+        const number = Number(String(value || '').replace('%', '').replace(',', '.').trim());
+        return Number.isFinite(number) ? number : null;
+      }
+
       function safe(value) {
         return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       }
@@ -222,12 +228,14 @@
         );
         if (sort.value === 'price-asc') visible.sort((a,b) => a.price-b.price);
         if (sort.value === 'price-desc') visible.sort((a,b) => b.price-a.price);
+        if (sort.value === 'commission') visible.sort((a,b) => (Number(b.commission >= 32) - Number(a.commission >= 32)) || ((b.commission ?? -1) - (a.commission ?? -1)));
         if (sort.value === 'name') visible.sort((a,b) => a.title.localeCompare(b.title,'pt-BR'));
         grid.innerHTML = visible.map(product => `
           <article class="product">
             <span class="number">${safe(product.category.toLocaleUpperCase('pt-BR'))} · ${safe(product.id)}</span>
             <h3>${safe(product.title)}</h3>
             <div class="price">${product.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div>
+            <div class="commission ${product.commission !== null && product.commission >= 32 ? 'priority' : ''}">${product.commission === null ? 'Comissão a confirmar' : `Comissão: ${product.commission.toLocaleString('pt-BR')}%${product.commission >= 32 ? ' · prioridade' : ''}`}</div>
             <span class="status">Teste comercial</span>
             <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER OFERTA NO MERCADO LIVRE</a>
           </article>`).join('');
@@ -253,6 +261,7 @@
             title: row.produto_identificado,
             url: row.url_original,
             price: money(row.preco_brl),
+            commission: commission(row.comissao_percentual),
             category: categoryOf(row.produto_identificado)
           }));
           render();
