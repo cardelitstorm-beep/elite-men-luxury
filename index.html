@@ -63,7 +63,7 @@
     .product-body{padding:20px;display:flex;flex-direction:column;flex:1}
     .product-kicker{color:var(--blue);font-size:10px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
     .product h3{margin:9px 0 8px;color:var(--navy);font-size:17px;line-height:1.35}
-    .price{margin:2px 0 16px;color:var(--navy);font-size:22px;font-weight:850}
+    .price{margin:2px 0 16px;color:var(--muted);font-size:13px;font-weight:650;line-height:1.5}
     .product-link{margin-top:auto;display:flex;justify-content:center;padding:12px;border-radius:999px;background:var(--blue);color:white;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.5px}
     .product-link:hover,.product-link:focus-visible{background:var(--navy)}
     .catalog-empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #CBD7EA;border-radius:16px;background:#FBFCFF}
@@ -265,7 +265,7 @@
             <div class="product-body">
               <span class="product-kicker">${safe(product.category)}</span>
               <h3>${safe(product.title)}</h3>
-              <div class="price">${product.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div>
+              <div class="price">Consulte preço e disponibilidade no anúncio</div>
               <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>
             </div>
           </article>`).join('');
@@ -283,7 +283,7 @@
             const price = money(row.price);
             const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.url || '');
             const validProduct = Boolean((row.title || '').trim());
-            return price !== null && price >= 80 && validLink && validProduct;
+            return validLink && validProduct && (price === null || price >= 80);
           }).map(row => ({
             title: row.title,
             url: row.url,
