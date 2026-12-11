@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 720" role="img" aria-labelledby="title desc">
+<title id="title">Papai Noel preto e dourado</title><desc id="desc">Papai Noel elegante com roupa preta de veludo, detalhes dourados e barba branca.</desc>
+<defs>
+ <linearGradient id="velvet" x2="1" y2="1"><stop stop-color="#292522"/><stop offset=".48" stop-color="#080808"/><stop offset="1" stop-color="#17120d"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b4"/><stop offset=".35" stop-color="#d4ad55"/><stop offset=".7" stop-color="#936322"/><stop offset="1" stop-color="#f4d98b"/></linearGradient>
+ <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfc9bd"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f3c9a5"/><stop offset="1" stop-color="#bd8060"/></linearGradient>
+ <radialGradient id="sack"><stop stop-color="#d5ad59"/><stop offset="1" stop-color="#6d471b"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-20%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#shadow)">
+ <!-- golden gift sack -->
+ <path d="M318 245 Q365 210 411 250 Q451 302 430 424 Q416 511 347 532 Q309 496 301 418Z" fill="url(#sack)" stroke="#f0cf7a" stroke-width="5"/>
+ <path d="M321 250 Q366 230 399 252 M335 284 Q379 322 414 292 M327 390 Q372 426 422 390 M342 472 Q377 490 407 465" fill="none" stroke="#f5d88e" stroke-width="4" opacity=".65"/>
+ <path d="M330 246 Q355 219 380 235 L395 255 Q365 268 337 261Z" fill="#15120d" stroke="url(#gold)" stroke-width="5"/>
+ <!-- legs -->
+ <path d="M155 518 L302 518 L298 632 Q283 654 244 654 L191 651 Q171 641 170 619Z" fill="url(#velvet)" stroke="#090909" stroke-width="5"/>
+ <path d="M285 516 L365 508 L378 624 Q366 648 328 652 L286 642 L276 612Z" fill="url(#velvet)" stroke="#090909" stroke-width="5"/>
+ <path d="M168 602 Q220 619 302 602 L303 636 Q236 655 176 638Z M282 600 Q332 617 373 597 L378 632 Q333 657 289 638Z" fill="url(#fur)" stroke="#c9c1b5" stroke-width="4"/>
+ <path d="M174 642 Q214 628 254 646 L268 681 Q229 700 157 684 Q146 673 174 642Z M292 642 Q336 630 374 644 L410 676 Q409 695 328 693 Q294 690 292 642Z" fill="#090909" stroke="url(#gold)" stroke-width="5"/>
+ <path d="M169 673 Q210 683 264 674 M300 676 Q348 687 404 678" fill="none" stroke="#d7b15d" stroke-width="5"/>
+ <!-- coat body -->
+ <path d="M147 232 Q189 204 241 209 Q304 205 344 247 L378 482 Q360 548 300 566 L153 557 Q105 536 101 482Z" fill="url(#velvet)" stroke="#090909" stroke-width="8"/>
+ <path d="M139 260 Q100 286 82 383 L54 474 Q53 503 81 510 Q111 511 126 480 L176 364Z" fill="url(#velvet)" stroke="#090909" stroke-width="7"/>
+ <path d="M325 254 Q367 271 395 357 L425 445 Q430 475 402 485 Q375 489 361 457 L315 354Z" fill="url(#velvet)" stroke="#090909" stroke-width="7"/>
+ <!-- cuffs -->
+ <path d="M51 467 Q83 486 119 469 L105 506 Q76 528 51 503Z M375 450 Q402 463 425 439 L439 475 Q416 502 390 488Z" fill="url(#fur)" stroke="#c8c0b3" stroke-width="4"/>
+ <!-- gloves -->
+ <path d="M50 487 Q26 482 20 504 Q14 525 33 548 L58 574 Q73 587 87 572 Q96 558 80 541 L66 521 Q81 510 72 496Z" fill="#090909" stroke="url(#gold)" stroke-width="4"/>
+ <path d="M399 475 Q422 470 439 487 L458 512 Q464 529 447 542 Q432 551 418 534 L396 511 Q381 493 399 475Z" fill="#090909" stroke="url(#gold)" stroke-width="4"/>
+ <!-- coat gold embroidery -->
+ <path d="M155 249 Q182 311 175 405 Q168 490 184 549 M324 252 Q303 326 312 405 Q325 493 301 552" fill="none" stroke="url(#gold)" stroke-width="7"/>
+ <path d="M145 286 l18 13 -17 15 19 15 -17 16 18 15 -16 17 M334 286 l-17 13 17 15 -18 15 17 16 -17 15 17 17" fill="none" stroke="#d7b15d" stroke-width="3"/>
+ <path d="M185 540 Q241 555 301 539 L301 566 Q238 583 180 564Z" fill="url(#fur)" stroke="#d2cabc" stroke-width="3"/>
+ <!-- belt -->
+ <path d="M125 451 Q242 476 359 447 L366 489 Q245 519 119 492Z" fill="#090909" stroke="url(#gold)" stroke-width="5"/>
+ <rect x="225" y="457" width="57" height="49" rx="7" fill="#16120b" stroke="url(#gold)" stroke-width="8"/>
+ <rect x="238" y="468" width="31" height="27" rx="3" fill="none" stroke="#e7c56f" stroke-width="3"/>
+ <!-- neck -->
+ <path d="M195 180 L288 178 L291 237 Q243 274 191 233Z" fill="url(#skin)"/>
+ <!-- face -->
+ <ellipse cx="242" cy="136" rx="93" ry="104" fill="url(#skin)" stroke="#a66d51" stroke-width="4"/>
+ <path d="M158 133 Q166 51 237 43 Q317 47 329 125 Q309 92 285 82 Q246 100 198 84 Q179 112 158 133Z" fill="#fff" opacity=".12"/>
+ <path d="M188 136 Q206 124 224 136 M265 136 Q284 124 301 136" fill="none" stroke="#63402e" stroke-width="6" stroke-linecap="round"/>
+ <path d="M198 155 Q211 163 223 155 M266 155 Q280 163 292 155" fill="none" stroke="#211b17" stroke-width="5" stroke-linecap="round"/>
+ <path d="M238 151 Q228 178 244 181" fill="none" stroke="#a66d51" stroke-width="5" stroke-linecap="round"/>
+ <path d="M220 195 Q242 207 265 194" fill="none" stroke="#8e4e42" stroke-width="5" stroke-linecap="round"/>
+ <!-- beard and moustache -->
+ <path d="M161 168 Q167 223 192 240 Q183 280 214 296 Q236 312 250 292 Q278 312 302 285 Q326 258 307 233 Q326 210 321 166 Q299 192 278 184 Q253 205 239 188 Q216 206 194 183Z" fill="url(#fur)" stroke="#d2cbc0" stroke-width="4"/>
+ <path d="M182 178 Q211 167 239 189 Q264 166 301 179 Q289 205 264 209 Q248 203 239 195 Q225 207 209 209 Q189 202 182 178Z" fill="#fff" stroke="#d8d1c7" stroke-width="3"/>
+ <path d="M196 223 Q217 246 236 230 M246 232 Q270 250 293 222 M208 261 Q241 277 276 259" fill="none" stroke="#b8b2a8" stroke-width="4" opacity=".8"/>
+ <!-- spectacles -->
+ <g fill="none" stroke="url(#gold)" stroke-width="5"><ellipse cx="205" cy="143" rx="27" ry="22"/><ellipse cx="280" cy="143" rx="27" ry="22"/><path d="M232 142 Q242 135 253 142 M178 139 L161 132 M307 139 L323 132"/></g>
+ <!-- hat -->
+ <path d="M151 93 Q147 10 233 17 Q302 13 332 91 Q290 72 252 86 Q208 106 151 93Z" fill="url(#velvet)" stroke="#090909" stroke-width="6"/>
+ <path d="M151 87 Q236 112 332 86 L337 112 Q244 145 148 111Z" fill="url(#fur)" stroke="#d0c8bb" stroke-width="4"/>
+ <path d="M191 50 Q241 22 296 55" fill="none" stroke="url(#gold)" stroke-width="6"/>
+ <circle cx="332" cy="112" r="24" fill="url(#fur)" stroke="#c9c1b5" stroke-width="4"/>
+ <path d="M166 97 Q235 118 322 94" fill="none" stroke="#f2d58c" stroke-width="4"/>
+ <!-- collar -->
+ <path d="M178 216 Q208 244 238 229 L221 272 Q193 260 178 216Z M303 211 Q274 244 243 229 L260 273 Q290 258 303 211Z" fill="url(#fur)" stroke="#c9c1b5" stroke-width="4"/>
+ <!-- gold ornamental details -->
+ <g fill="none" stroke="url(#gold)" stroke-width="3"><path d="M205 330 q20 -22 38 0 q-18 22 -38 0Z M253 330 q20 -22 38 0 q-18 22 -38 0Z M226 379 q16 -18 32 0 q-16 18 -32 0Z"/><circle cx="241" cy="427" r="8"/><path d="M241 414 v26 M228 427 h26"/></g>
+</g></svg>
