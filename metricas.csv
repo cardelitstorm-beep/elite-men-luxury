@@ -1,24 +1,24 @@
 data_referencia,indicador,valor,meta,observacao
-2026-12-11,produtos_no_inventario,146,146,Inventário com três anúncios substitutos cadastrados em novos IDs; registros anteriores preservados como histórico.
-2026-12-11,urls_explicitas_no_inventario,145,146,145 URLs meli.la registradas; Link 043 permanece sem URL original.
-2026-12-11,produtos_com_auditoria_registrada,146,146,Auditoria cobre todos os registros; três anúncios substitutos receberam novos IDs.
-2026-12-11,links_sem_dados_essenciais,2,0,Link 043 sem URL produto e preço; ID interno 212 com URL provisória mas sem produto e preço identificados.
-2026-12-11,liberados_para_teste,36,,Status no inventário; liberação para teste não garante desempenho nem disponibilidade futura.
-2026-12-11,triagem_comercial_positiva,3,,Aguardam confirmação de pontos comerciais essenciais antes de eventual publicação.
-2026-12-11,em_analise,97,,"Inclui três registros históricos preservados como em análise, sem liberação operacional."
-2026-12-11,excluidos_comercialmente,10,,Status excluido comercial no inventário; preservados no histórico e fora da fila operacional regular.
-2026-12-11,bloqueados,10,,Contagem por status excluido comercial; não somar diretamente com alertas de preço ou origem, pois podem se sobrepor.
-2026-12-11,reprovados_na_auditoria,2,,Dois registros com decisão reprovado na auditoria; conferir motivo individual antes de qualquer revisão.
-2026-12-11,produtos_abaixo_de_R$80,8,,IDs 112, 114, 116, 162, 166, 170, 175 e 182; alguns alertas podem coincidir com outros critérios.
-2026-12-11,produtos_com_origem_internacional_sinalizada,3,,IDs 026, 128 e 175; sinalização mantida nas observações do inventário.
-2026-12-11,categorias_aneis,40,,Classificação exclusiva por título; kits classificados antes das demais categorias.
-2026-12-11,categorias_pingentes,34,,Classificação exclusiva por título; kits classificados antes das demais categorias.
-2026-12-11,categorias_pulseiras_braceletes,30,,Classificação exclusiva por título; kits classificados antes das demais categorias.
-2026-12-11,categorias_kits_conjuntos,16,,Classificação exclusiva por título; kit/conjunto tem precedência para evitar dupla contagem.
-2026-12-11,categorias_correntes_colares,23,,Classificação exclusiva por título; inclui os três novos anúncios substitutos.
-2026-12-11,categorias_outros,3,,Classificação exclusiva por título; total das categorias fecha em 143.
+2026-12-11,produtos_no_inventario,146,146,Contagem calculada diretamente das linhas do inventário.
+2026-12-11,urls_explicitas_no_inventario,145,146,Uma URL permanece ausente: ID043.
+2026-12-11,produtos_com_auditoria_registrada,146,146,Auditoria reconciliada com 146 registros; linhas com campos contendo vírgulas foram normalizadas.
+2026-12-11,links_sem_dados_essenciais,2,0,"ID043 sem URL, produto e preço; ID212 com URL provisória, mas sem produto e preço identificados."
+2026-12-11,liberados_para_teste,36,,Status atual no inventário; liberação de teste não garante desempenho nem disponibilidade futura.
+2026-12-11,triagem_comercial_positiva,3,,"IDs 213–215 permanecem em triagem, sem liberação."
+2026-12-11,em_analise,97,,Inclui registros históricos preservados; não representa liberação operacional.
+2026-12-11,excluidos_comercialmente,10,,Registros preservados para histórico e fora da fila operacional regular.
+2026-12-11,bloqueados,10,,Contagem por status excluído comercial; alertas podem se sobrepor.
+2026-12-11,reprovados_na_auditoria,2,,Contagem calculada pelo campo decisão na auditoria.
+2026-12-11,produtos_abaixo_de_R$80,8,,"IDs 112, 114, 116, 162, 166, 170, 175, 182; critérios podem coincidir com outros alertas."
+2026-12-11,produtos_com_origem_internacional_sinalizada,3,,"IDs 026, 128, 175; sinalização mantida nas observações do inventário."
+2026-12-11,categorias_aneis,40,,Classificação exclusiva pelo título; kits/conjuntos têm precedência.
+2026-12-11,categorias_pingentes,34,,Classificação exclusiva pelo título; inclui escapulários e títulos com pingente.
+2026-12-11,categorias_pulseiras_braceletes,31,,Classificação exclusiva pelo título; kits/conjuntos têm precedência.
+2026-12-11,categorias_kits_conjuntos,16,,Classificação exclusiva pelo título; kit/conjunto tem precedência.
+2026-12-11,categorias_correntes_colares,22,,Classificação exclusiva pelo título; correntes/colares sem classificação anterior.
+2026-12-11,categorias_outros,3,,Classificação exclusiva pelo título; soma das categorias fecha em 146.
 2026-12-11,duplicidades_de_url_confirmadas,0,,Nenhuma URL repetida no inventário reconciliado.
-2026-12-11,comissao_prioritaria_igual_ou_acima_32,18,,Comissão numérica registrada em 32% ou mais; prioridade comercial, não requisito obrigatório.
-2026-12-11,comissao_abaixo_32_confirmada,42,,"Inclui três registros históricos com comissão de 22% informada, sujeita a reconfirmação no painel."
-2026-12-11,comissoes_pendentes_ou_a_confirmar,86,,Inclui campos vazios e valores anotados como a confirmar; ausência de confirmação não é reprovação automática.
-2026-12-11,anuncios_substitutos_cadastrados,3,3,"IDs novos 213, 214 e 215; os registros antigos 156, 157 e 159 foram preservados com seus links e produtos históricos."
+2026-12-11,comissao_registrada_igual_ou_acima_32,18,,"Percentual numérico no cadastro; reconfirmar no painel quando anotado como histórico/a confirmar. 32% é prioridade, não requisito obrigatório."
+2026-12-11,comissao_registrada_abaixo_32,43,,Percentual numérico no cadastro; não significa reprovação e alguns valores podem exigir reconfirmação.
+2026-12-11,comissao_sem_percentual_numerico,85,,Campos vazios ou sem percentual numérico; ausência de comissão não é reprovação automática.
+2026-12-11,anuncios_substitutos_cadastrados,3,3,"IDs novos 213, 214 e 215; históricos 156, 157 e 159 preservados."
