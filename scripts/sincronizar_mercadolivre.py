@@ -54,11 +54,25 @@ def main():
             # Não exibir preço antigo nem assumir que o preço base é o preço final do cliente.
             product["price"] = None
             synced += 1
-        except (HTTPError, URLError, TimeoutError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        except HTTPError as exc:
+            product["last_api_check"] = now
+            product["api_sync_status"] = "http_error"
+            product["approved_for_display"] = False
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:500]
+            except Exception:
+                detail = ""
+            errors.append(f"{item_id}: HTTP {exc.code} {exc.reason}; resposta={detail}")
+        except (URLError, TimeoutError, ValueError, KeyError, json.JSONDecodeError) as exc:
             product["last_api_check"] = now
             product["api_sync_status"] = "error"
             product["approved_for_display"] = False
-            errors.append(f"{item_id}: {exc}")
+            errors.append(f"{item_id}: {type(exc).__name__}: {exc}")
+        except Exception as exc:
+            product["last_api_check"] = now
+            product["api_sync_status"] = "unexpected_error"
+            product["approved_for_display"] = False
+            errors.append(f"{item_id}: {type(exc).__name__}: {exc}")
         time.sleep(0.15)
     catalog["last_api_sync"] = now
     catalog["api_sync_summary"] = {"checked": len(catalog.get("products", [])), "responded": synced, "errors": len(errors)}
