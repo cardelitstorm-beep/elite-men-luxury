@@ -58,10 +58,33 @@ for item in publication:
     price = number(item.get("preco_brl"))
     notes = (item.get("observacoes") or "").lower()
     link_id = item.get("id_link", "sem-id")
+    commission = number(item.get("comissao_percentual"))
+    commission_confirmed = bool(re.search(
+        r"comiss[aã]o confirmada|comiss[aã]o(?: de \d+(?:[.,]\d+)?%)? informada pelo usu[aá]rio",
+        notes
+    ))
+    if commission is None or commission < MIN_COMMISSION or not commission_confirmed:
+        warnings.append(
+            f"Link {link_id}: fora da vitrine até ter comissão confirmada de pelo menos "
+            f"{MIN_COMMISSION:g}% (valor registrado: {commission if commission is not None else 'ausente'})"
+        )
+        continue
+
+    if not url.startswith("https://meli.la/"):
+        errors.append(f"Link {link_id}: URL afiliada ausente ou inválida")
+    if not title:
+        errors.append(f"Link {link_id}: produto sem identificação")
+    if price is None or price < 80:
+        errors.append(f"Link {link_id}: preço ausente ou abaixo do piso de R$80")
+    if re.search(r"envio internacional|origem internacional|china", notes):
+        errors.append(f"Link {link_id}: origem/envio internacional incompatível")
+    if url in seen:
+        errors.append(f"Link {link_id}: URL duplicada também registrada em {seen[url]}")
+    elif url:
+        seen[url] = link_id
 
     if not item.get("vendedor"):
         warnings.append(f"Link {link_id}: vendedor a acompanhar")
-
 # Fila operacional: inclui também itens bloqueados/em análise para investigação.
 # Apenas exclusões comerciais objetivas saem da fila; nenhum status é liberado automaticamente.
 audit_queue = [
