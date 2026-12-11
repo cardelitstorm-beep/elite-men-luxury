@@ -1,19 +1,23 @@
 data_referencia,indicador,valor,meta,observacao
-2026-12-10,produtos_no_inventario,130,130,Inventário reconciliado; Link 160 recuperado de observação quebrada; Link 043 segue sem URL original.
-2026-12-10,urls_explicitas_no_inventario,129,130,129 URLs meli.la únicas; Link 043 sem URL; Link 059/124 permanece em registro único.
-2026-12-10,produtos_com_auditoria_registrada,130,130,Auditoria.csv cobre os 130 registros; pendências monitoráveis permanecem explícitas.
-2026-12-10,links_sem_dados_essenciais,2,0,Link 043 sem URL/produto/preço; um registro SEM-ID com URL 1Mr1VVi sem produto/preço identificados.
-2026-12-10,liberados_para_teste,25,,Status liberado para teste; não significa garantia de desempenho.
-2026-12-10,triagem_comercial_positiva,3,,Aguardam confirmação de pontos comerciais essenciais antes da publicação.
-2026-12-10,em_analise,92,,Inclui dados incompletos que devem permanecer como pendências monitoráveis.
-2026-12-10,bloqueados,10,,8 abaixo do piso de R$80 e 2 com origem internacional incompatível (Links 026 e 128; Link 175 já contabilizado abaixo do piso e também internacional).
-2026-12-10,reprovados,0,,Nenhum produto reprovado automaticamente apenas por falta de documentação complementar.
-2026-12-10,produtos_abaixo_de_R$80,8,,"Links 112, 114, 116, 162, 166, 170, 175 e 182."
-2026-12-10,categorias_aneis,40,,Classificação por título do inventário.
-2026-12-10,categorias_pingentes,32,,Classificação por título do inventário.
-2026-12-10,categorias_pulseiras_braceletes,25,,Classificação por título do inventário.
-2026-12-10,categorias_kits_conjuntos,13,,Inclui Link 160 recuperado.
-2026-12-10,categorias_correntes_colares,17,,Classificação por título do inventário.
-2026-12-10,categorias_outros,3,,Classificação por título do inventário.
-2026-12-10,duplicidades_de_url_confirmadas,0,,O registro 059/124 é um único URL já consolidado; não foram encontradas URLs repetidas no inventário.
-2026-12-10,comissoes_pendentes_ou_a_confirmar,,,"Comissões precisam ser confirmadas no painel quando não houver confirmação explícita; ausência de informação é pendência, não reprovação automática."
+2026-12-11,produtos_no_inventario,143,143,Inventário reconciliado; IDs internos únicos; protótipo de teste sujeito a alterações.
+2026-12-11,urls_explicitas_no_inventario,142,143,142 URLs meli.la registradas; Link 043 permanece sem URL original; nenhuma URL duplicada.
+2026-12-11,produtos_com_auditoria_registrada,143,143,Auditoria cobre todos os registros do inventário; IDs únicos alinhados.
+2026-12-11,links_sem_dados_essenciais,2,0,Link 043 sem URL produto e preço; ID interno 212 com URL provisória mas sem produto e preço identificados.
+2026-12-11,liberados_para_teste,36,,Status no inventário; liberação para teste não garante desempenho nem disponibilidade futura.
+2026-12-11,triagem_comercial_positiva,3,,Aguardam confirmação de pontos comerciais essenciais antes de eventual publicação.
+2026-12-11,em_analise,94,,Inclui registros com pendências que permanecem monitoráveis.
+2026-12-11,excluidos_comercialmente,10,,Status excluido comercial no inventário; preservados no histórico e fora da fila operacional regular.
+2026-12-11,bloqueados,10,,Contagem por status excluido comercial; não somar diretamente com alertas de preço ou origem, pois podem se sobrepor.
+2026-12-11,reprovados_na_auditoria,2,,Dois registros com decisão reprovado na auditoria; conferir motivo individual antes de qualquer revisão.
+2026-12-11,produtos_abaixo_de_R$80,8,,IDs 112, 114, 116, 162, 166, 170, 175 e 182; alguns alertas podem coincidir com outros critérios.
+2026-12-11,produtos_com_origem_internacional_sinalizada,3,,IDs 026, 128 e 175; sinalização mantida nas observações do inventário.
+2026-12-11,categorias_aneis,40,,Classificação exclusiva por título; kits classificados antes das demais categorias.
+2026-12-11,categorias_pingentes,34,,Classificação exclusiva por título; kits classificados antes das demais categorias.
+2026-12-11,categorias_pulseiras_braceletes,30,,Classificação exclusiva por título; kits classificados antes das demais categorias.
+2026-12-11,categorias_kits_conjuntos,16,,Classificação exclusiva por título; kit/conjunto tem precedência para evitar dupla contagem.
+2026-12-11,categorias_correntes_colares,20,,Classificação exclusiva por título; kits classificados antes das demais categorias.
+2026-12-11,categorias_outros,3,,Classificação exclusiva por título; total das categorias fecha em 143.
+2026-12-11,duplicidades_de_url_confirmadas,0,,Nenhuma URL repetida no inventário reconciliado.
+2026-12-11,comissao_prioritaria_igual_ou_acima_32,18,,Comissão numérica registrada em 32% ou mais; prioridade comercial, não requisito obrigatório.
+2026-12-11,comissao_abaixo_32_confirmada,39,,Comissão numérica registrada abaixo de 32%; produtos continuam elegíveis se cumprirem os demais critérios.
+2026-12-11,comissoes_pendentes_ou_a_confirmar,86,,Inclui campos vazios e valores anotados como a confirmar; ausência de confirmação não é reprovação automática.
