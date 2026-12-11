@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PUBLICATION_STATUSES = {"aprovado", "liberado para teste"}
 EXCLUDED_STATUSES = {"excluido comercial"}
+MIN_COMMISSION = 12.0
 SALES_PATTERN = re.compile(r"(\d[\d.]*)\s*\+?\s*(?:vendidos?|vendas?)", re.I)
 
 
@@ -72,8 +73,12 @@ for item in publication:
         seen[url] = link_id
 
     commission = number(item.get("comissao_percentual"))
-    if commission is None:
-        warnings.append(f"Link {link_id}: comissão não confirmada; acompanhar no painel")
+    commission_confirmed = bool(re.search(r"comiss[aã]o confirmada", notes))
+    if commission is None or commission < MIN_COMMISSION or not commission_confirmed:
+        errors.append(
+            f"Link {link_id}: exige comissão confirmada de pelo menos {MIN_COMMISSION:g}% "
+            f"(valor registrado: {commission if commission is not None else 'ausente'})"
+        )
     if not item.get("vendedor"):
         warnings.append(f"Link {link_id}: vendedor a acompanhar")
 
@@ -87,23 +92,23 @@ audit_queue = [
 # entre itens com volume de vendas equivalente; nunca é requisito de publicação.
 audit_queue.sort(key=lambda item: (
     -(sales_count(item) if sales_count(item) is not None else -1),
-    0 if (number(item.get("comissao_percentual")) or 0) >= 32 else 1,
+    -(number(item.get("comissao_percentual")) or 0),
     item.get("id_link", ""),
 ))
 
-high_commission = sum(
+commission_eligible = sum(
     1 for item in audit_queue
-    if (number(item.get("comissao_percentual")) or 0) >= 32
+    if (number(item.get("comissao_percentual")) or 0) >= MIN_COMMISSION
 )
-lower_commission = len(audit_queue) - high_commission
+below_minimum = len(audit_queue) - commission_eligible
 unknown_sales = sum(1 for item in audit_queue if sales_count(item) is None)
 
 print(f"Inventário total: {len(inventory)} registros")
 print(f"Produtos em validação de publicação: {len(publication)}")
 print(f"Fila de auditoria: {len(audit_queue)} produtos elegíveis (inclui bloqueados para investigação)")
 print(f"Excluídos comercialmente: {len(inventory) - len(audit_queue)} registros preservados no histórico")
-print(f"Fila prioritária (comissão >=32%): {high_commission}")
-print(f"Fila seguinte (comissão <32% ou não confirmada): {lower_commission}")
+print(f"Registros com comissão >= {MIN_COMMISSION:g}%: {commission_eligible}")
+print(f"Registros abaixo de {MIN_COMMISSION:g}% ou sem percentual: {below_minimum}")
 print(f"Produtos sem número de vendas identificável: {unknown_sales}")
 print("ORDEM DE AUDITORIA (faixa de comissão; vendas decrescentes):")
 for position, item in enumerate(audit_queue, 1):
@@ -124,7 +129,7 @@ if errors:
         print(f"- {error}")
     sys.exit(1)
 
-print("Validação concluída: comissão abaixo de 32% não é motivo de reprovação.")
+print(f"Validação concluída: todas as faixas de comissão confirmadas a partir de {MIN_COMMISSION:g}% são aceitas.")
 if warnings:
     print("Acompanhar:")
     for warning in warnings:
