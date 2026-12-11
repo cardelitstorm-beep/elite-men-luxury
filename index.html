@@ -277,7 +277,8 @@
         try {
           const response = await fetch(INVENTORY_URL, {cache:'no-store'});
           if (!response.ok) throw new Error('HTTP ' + response.status);
-          const rows = await response.json();
+          const catalog = await response.json();
+          const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
           products = rows.filter(row => {
             const price = money(row.price);
             const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.url || '');
