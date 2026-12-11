@@ -1,4 +1,4 @@
-# Monitoramento e ficha técnica — ELITE MEN LUXURY
+# Monitoramento e ficha técnica — MODAVO
 
 ## Política de decisão
 A operação usa aprovação simplificada em duas etapas:
