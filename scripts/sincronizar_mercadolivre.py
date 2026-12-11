@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Sincroniza metadados públicos dos anúncios MODAVO com a API do Mercado Livre.
-Preserva sempre o link de afiliado meli.la; nunca substitui por permalink comum.
-Não publica preço: o valor final pode variar por promoção, contexto e comprador.
+"""Sincroniza metadados públicos de anúncios MODAVO usando a API oficial.
+Requer MERCADOLIBRE_ACCESS_TOKEN; preserva sempre o link afiliado meli.la.
+Por segurança, aceita ML_ITEM_ID para testar um único anúncio antes do lote.
 """
 import json
 import os
@@ -14,31 +14,57 @@ from urllib.request import Request, urlopen
 CATALOG = "catalogo-publico.json"
 API = "https://api.mercadolibre.com/items/"
 
-def get_item(item_id):
-    req = Request(API + item_id, headers={"Accept": "application/json", "User-Agent": "MODAVO-catalog-sync/1.0"})
-    with urlopen(req, timeout=20) as response:
+def get_item(item_id, token):
+    req = Request(
+        API + item_id,
+        headers={
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token}",
+            "User-Agent": "MODAVO-catalog-sync/1.1",
+        },
+    )
+    with urlopen(req, timeout=25) as response:
         return json.loads(response.read().decode("utf-8"))
 
 def main():
+    token = os.environ.get("MERCADOLIBRE_ACCESS_TOKEN", "").strip()
+    if not token:
+        raise SystemExit(
+            "Configuração ausente: adicione MERCADOLIBRE_ACCESS_TOKEN "
+            "nos GitHub Actions Secrets. Nenhum anúncio foi consultado."
+        )
+
     with open(CATALOG, "r", encoding="utf-8") as file:
         catalog = json.load(file)
+
+    requested_id = os.environ.get("ML_ITEM_ID", "").strip()
+    products = catalog.get("products", [])
+    if requested_id:
+        products = [p for p in products if p.get("item_id") == requested_id]
+        if not products:
+            raise SystemExit(f"Item {requested_id} não existe no catálogo; nada alterado.")
+
     synced = 0
     errors = []
     now = datetime.now(timezone.utc).isoformat()
-    for product in catalog.get("products", []):
+
+    for product in products:
         item_id = product.get("item_id", "")
         affiliate_url = product.get("affiliate_url") or product.get("url")
         if not item_id or not affiliate_url or not affiliate_url.startswith("https://meli.la/"):
-            product["api_sync_status"] = "blocked_missing_id_or_affiliate_link"
-            errors.append(product.get("title", "produto") + ": ID/link ausente")
+            errors.append(f"{item_id or 'sem ID'}: ID/link afiliado ausente ou inválido")
             continue
         try:
-            item = get_item(item_id)
+            item = get_item(item_id, token)
             if item.get("id") != item_id:
                 raise ValueError("ID retornado pela API não corresponde ao cadastro")
             condition = item.get("condition") or item.get("item_condition")
             pictures = item.get("pictures") or []
-            image = next((p.get("secure_url") or p.get("url") for p in pictures if p.get("secure_url") or p.get("url")), None)
+            image = next(
+                (p.get("secure_url") or p.get("url") for p in pictures
+                 if p.get("secure_url") or p.get("url")),
+                None,
+            )
             product["title"] = item.get("title") or product.get("title")
             product["image_url"] = image
             product["item_status"] = item.get("status")
@@ -46,46 +72,38 @@ def main():
             product["available_quantity"] = item.get("available_quantity")
             product["permalink_reference"] = item.get("permalink")
             product["last_api_check"] = now
-            product["api_sync_status"] = "ok" if item.get("status") == "active" and condition == "new" else "review_required"
+            product["api_sync_status"] = (
+                "ok" if item.get("status") == "active" and condition == "new"
+                else "review_required"
+            )
             product["approved_for_display"] = product["api_sync_status"] == "ok"
-            # Nunca trocar o link rastreável pelo permalink retornado pela API.
             product["affiliate_url"] = affiliate_url
             product["url"] = affiliate_url
-            # Não exibir preço antigo nem assumir que o preço base é o preço final do cliente.
             product["price"] = None
             synced += 1
+            print(f"OK: {item_id} | {product['api_sync_status']} | título e imagem recebidos")
         except HTTPError as exc:
-            product["last_api_check"] = now
-            product["api_sync_status"] = "http_error"
-            product["approved_for_display"] = False
-            try:
-                detail = exc.read().decode("utf-8", errors="replace")[:500]
-            except Exception:
-                detail = ""
+            detail = exc.read().decode("utf-8", errors="replace")[:500]
             errors.append(f"{item_id}: HTTP {exc.code} {exc.reason}; resposta={detail}")
         except (URLError, TimeoutError, ValueError, KeyError, json.JSONDecodeError) as exc:
-            product["last_api_check"] = now
-            product["api_sync_status"] = "error"
-            product["approved_for_display"] = False
             errors.append(f"{item_id}: {type(exc).__name__}: {exc}")
-        except Exception as exc:
-            product["last_api_check"] = now
-            product["api_sync_status"] = "unexpected_error"
-            product["approved_for_display"] = False
-            errors.append(f"{item_id}: {type(exc).__name__}: {exc}")
-        time.sleep(0.15)
+        time.sleep(0.2)
+
+    # No modo de teste, só grava o catálogo se a consulta única tiver sucesso.
     catalog["last_api_sync"] = now
-    catalog["api_sync_summary"] = {"checked": len(catalog.get("products", [])), "responded": synced, "errors": len(errors)}
-    with open(CATALOG, "w", encoding="utf-8") as file:
-        json.dump(catalog, file, ensure_ascii=False, indent=2)
-        file.write("\n")
+    catalog["api_sync_summary"] = {
+        "checked": len(products), "responded": synced, "errors": len(errors),
+        "scope": "single_item" if requested_id else "all_items",
+    }
+    if synced:
+        with open(CATALOG, "w", encoding="utf-8") as file:
+            json.dump(catalog, file, ensure_ascii=False, indent=2)
+            file.write("\n")
+    for error in errors:
+        print("ERRO:", error, file=sys.stderr)
     print(json.dumps(catalog["api_sync_summary"], ensure_ascii=False))
-    if errors:
-        for error in errors:
-            print("ERRO:", error, file=sys.stderr)
-        # Falha parcial não apaga catálogo; deixa status de cada item explícito.
     if synced == 0:
-        raise SystemExit("Nenhum anúncio pôde ser sincronizado; catálogo não deve ser liberado.")
+        raise SystemExit("Nenhum anúncio sincronizado; catálogo original preservado.")
 
 if __name__ == "__main__":
     main()
