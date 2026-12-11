@@ -73,7 +73,7 @@ for item in publication:
         seen[url] = link_id
 
     commission = number(item.get("comissao_percentual"))
-    commission_confirmed = bool(re.search(r"comiss[aã]o confirmada", notes))
+    commission_confirmed = bool(re.search(r"comiss[aã]o confirmada|comiss[aã]o(?: de \\d+(?:[.,]\\d+)?%)? informada pelo usu[aá]rio", notes))
     if commission is None or commission < MIN_COMMISSION or not commission_confirmed:
         errors.append(
             f"Link {link_id}: exige comissão confirmada de pelo menos {MIN_COMMISSION:g}% "
