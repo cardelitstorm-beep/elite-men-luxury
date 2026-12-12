@@ -2,34 +2,28 @@
 declare(strict_types=1);
 
 /**
- * MODAVO — Descoberta inicial de joias masculinas no Mercado Livre.
- * Busca limitada a candidatos; link de afiliado e comissão exigem validação separada.
- *
- * Busca anúncios novos pela API oficial do Mercado Livre (MLB).
- * NÃO gera link de afiliado, NÃO confirma comissão e NÃO publica/importa.
- * Saída: CSV de candidatos para curadoria humana e geração posterior de link afiliado.
- *
- * Requer PHP 8.2+, ext-curl e MERCADOLIBRE_ACCESS_TOKEN no ambiente.
+ * MODAVO — Descoberta de candidatas via buscador oficial de produtos do Mercado Livre.
+ * Usa /products/search (catálogo) e consulta /products/{id} para obter buy_box_winner.
+ * Não gera links afiliados, não confirma comissão e não publica/importa.
+ * Requer PHP 8.2+, ext-curl e MERCADOLIBRE_ACCESS_TOKEN.
  */
-
 const API_BASE = 'https://api.mercadolibre.com';
 const SITE_ID = 'MLB';
 const MIN_PRICE_BRL = 80.00;
-const RESULTS_PER_QUERY = 50;
+const RESULTS_PER_QUERY = 20;
 const TARGET_PER_CATEGORY = 2;
 
 $searches = [
     'Cordões e correntes' => ['cordão masculino', 'corrente masculina'],
-    'Anéis'               => ['anel masculino'],
-    'Pulseiras'            => ['pulseira masculina'],
-    'Braceletes'           => ['bracelete masculino'],
-    'Pingentes'            => ['pingente masculino'],
+    'Anéis' => ['anel masculino'],
+    'Pulseiras' => ['pulseira masculina'],
+    'Braceletes' => ['bracelete masculino'],
+    'Pingentes' => ['pingente masculino'],
 ];
 
 function apiGet(string $path, string $token): array
 {
-    $url = API_BASE . $path;
-    $ch = curl_init($url);
+    $ch = curl_init(API_BASE . $path);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
@@ -38,25 +32,22 @@ function apiGet(string $path, string $token): array
         CURLOPT_HTTPHEADER => [
             'Accept: application/json',
             'Authorization: Bearer ' . $token,
-            'User-Agent: MODAVO-ProductDiscovery/1.0',
+            'User-Agent: MODAVO-ProductDiscovery/1.1',
         ],
     ]);
     $body = curl_exec($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error = curl_error($ch);
     curl_close($ch);
-
     if ($body === false) {
-        throw new RuntimeException('Falha de conexão com a API: ' . $error);
+        throw new RuntimeException('Falha de conexão: ' . $error);
     }
     $data = json_decode($body, true);
     if ($status < 200 || $status >= 300 || !is_array($data)) {
         $message = is_array($data)
             ? (string)($data['message'] ?? $data['error'] ?? 'Resposta inválida')
-            : trim(strip_tags(substr((string)$body, 0, 240)));
-        if ($message === '') $message = 'A API recusou a solicitação sem fornecer detalhes.';
-        if ($status === 403) $message .= ' Verifique autorização, validade do token e permissões da aplicação.';
-        throw new RuntimeException("API Mercado Livre HTTP {$status}: {$message}");
+            : trim(strip_tags(substr((string)$body, 0, 180)));
+        throw new RuntimeException("HTTP {$status}: " . ($message ?: 'resposta não JSON'));
     }
     return $data;
 }
@@ -64,17 +55,16 @@ function apiGet(string $path, string $token): array
 function csvCell(mixed $value): string
 {
     if (is_bool($value)) return $value ? 'sim' : 'não';
-    if ($value === null) return '';
-    return trim((string)$value);
+    return $value === null ? '' : trim((string)$value);
 }
 
 $token = trim((string)getenv('MERCADOLIBRE_ACCESS_TOKEN'));
 if ($token === '') {
-    fwrite(STDERR, "BLOQUEADO: segredo MERCADOLIBRE_ACCESS_TOKEN ausente. Nenhuma busca foi executada.\n");
+    fwrite(STDERR, "BLOQUEADO: segredo MERCADOLIBRE_ACCESS_TOKEN ausente.\n");
     exit(2);
 }
 if (!extension_loaded('curl')) {
-    fwrite(STDERR, "BLOQUEADO: extensão PHP cURL não está instalada.\n");
+    fwrite(STDERR, "BLOQUEADO: extensão PHP cURL ausente.\n");
     exit(2);
 }
 
@@ -82,46 +72,51 @@ $all = [];
 $errors = [];
 foreach ($searches as $category => $terms) {
     foreach ($terms as $term) {
-        $path = '/sites/' . SITE_ID . '/search?' . http_build_query([
-            'q' => $term,
-            'condition' => 'new',
-            'limit' => RESULTS_PER_QUERY,
-        ]);
         try {
-            $response = apiGet($path, $token);
-            foreach (($response['results'] ?? []) as $item) {
-                $itemId = (string)($item['id'] ?? '');
-                $price = isset($item['price']) ? (float)$item['price'] : 0.0;
-                $condition = (string)($item['condition'] ?? '');
-                $status = (string)($item['status'] ?? '');
-                if ($itemId === '' || $price < MIN_PRICE_BRL || $condition !== 'new') {
-                    continue;
+            $searchPath = '/products/search?' . http_build_query([
+                'status' => 'active',
+                'site_id' => SITE_ID,
+                'q' => $term,
+                'limit' => RESULTS_PER_QUERY,
+            ]);
+            $search = apiGet($searchPath, $token);
+            foreach (($search['results'] ?? []) as $product) {
+                $productId = (string)($product['id'] ?? '');
+                if ($productId === '') continue;
+                $detail = apiGet('/products/' . rawurlencode($productId), $token);
+                $winner = $detail['buy_box_winner'] ?? null;
+                if (!is_array($winner)) continue;
+
+                $itemId = (string)($winner['item_id'] ?? '');
+                $price = isset($winner['price']) ? (float)$winner['price'] : 0.0;
+                $condition = (string)($winner['condition'] ?? '');
+                $seller = is_array($winner['seller'] ?? null) ? $winner['seller'] : [];
+                if ($itemId === '' || $price < MIN_PRICE_BRL || $condition !== 'new') continue;
+                if (isset($all[$itemId])) continue;
+
+                $pictures = $detail['pictures'] ?? [];
+                $image = '';
+                if (is_array($pictures) && isset($pictures[0]['url'])) {
+                    $image = (string)$pictures[0]['url'];
                 }
-                if ($status !== '' && $status !== 'active') {
-                    continue;
-                }
-                if (isset($all[$itemId])) {
-                    continue;
-                }
-                $seller = is_array($item['seller'] ?? null) ? $item['seller'] : [];
                 $all[$itemId] = [
                     'category' => $category,
                     'search_term' => $term,
                     'item_id' => $itemId,
-                    'title' => (string)($item['title'] ?? ''),
+                    'title' => (string)($detail['name'] ?? $product['name'] ?? ''),
                     'price_brl' => number_format($price, 2, '.', ''),
                     'condition' => $condition,
-                    'status' => $status,
-                    'sold_quantity' => (int)($item['sold_quantity'] ?? 0),
-                    'available_quantity' => (int)($item['available_quantity'] ?? 0),
-                    'seller_id' => (string)($seller['id'] ?? ''),
-                    'seller_nickname' => (string)($seller['nickname'] ?? ''),
-                    'seller_power_status' => (string)($seller['power_seller_status'] ?? ''),
-                    'permalink' => (string)($item['permalink'] ?? ''),
-                    'image_url' => (string)($item['thumbnail'] ?? ''),
+                    'status' => (string)($detail['status'] ?? ''),
+                    'sold_quantity' => (int)($winner['sold_quantity'] ?? 0),
+                    'available_quantity' => (int)($winner['available_quantity'] ?? 0),
+                    'seller_id' => (string)($winner['seller_id'] ?? ''),
+                    'seller_nickname' => '',
+                    'seller_power_status' => (string)($seller['reputation_level_id'] ?? ''),
+                    'permalink' => (string)($winner['permalink'] ?? ''),
+                    'image_url' => $image,
                     'affiliate_url' => '',
                     'commission_percent' => '',
-                    'review_status' => 'AGUARDANDO_LINK_AFILIADO_E_COMISSAO',
+                    'review_status' => 'AGUARDANDO_VALIDACAO_DO_ANUNCIO_LINK_AFILIADO_E_COMISSAO',
                 ];
             }
         } catch (Throwable $e) {
@@ -133,58 +128,51 @@ foreach ($searches as $category => $terms) {
 }
 
 $byCategory = [];
-foreach ($all as $candidate) {
-    $byCategory[$candidate['category']][] = $candidate;
-}
+foreach ($all as $candidate) $byCategory[$candidate['category']][] = $candidate;
 $selected = [];
 foreach ($searches as $category => $_terms) {
     $items = $byCategory[$category] ?? [];
-    usort($items, static function (array $a, array $b): int {
-        return ($b['sold_quantity'] <=> $a['sold_quantity'])
-            ?: ((float)$b['price_brl'] <=> (float)$a['price_brl']);
-    });
-    foreach (array_slice($items, 0, TARGET_PER_CATEGORY) as $item) {
-        $selected[] = $item;
-    }
+    usort($items, static fn(array $a, array $b): int =>
+        ($b['sold_quantity'] <=> $a['sold_quantity']) ?:
+        ((float)$b['price_brl'] <=> (float)$a['price_brl'])
+    );
+    foreach (array_slice($items, 0, TARGET_PER_CATEGORY) as $item) $selected[] = $item;
 }
 
 if (count($selected) === 0) {
-    fwrite(STDERR, "Nenhum candidato passou pelos filtros; arquivo de importação não será criado.\n");
+    fwrite(STDERR, "Nenhum candidato elegível no buscador de catálogo; nada será importado.\n");
     exit(1);
 }
 
 $outputDir = dirname(__DIR__) . '/dist';
 if (!is_dir($outputDir) && !mkdir($outputDir, 0775, true) && !is_dir($outputDir)) {
-    throw new RuntimeException('Não foi possível criar a pasta dist/.');
+    throw new RuntimeException('Não foi possível criar dist/.');
 }
 $outputPath = $outputDir . '/modavo-candidatos-joias.csv';
 $fp = fopen($outputPath, 'wb');
-if ($fp === false) {
-    throw new RuntimeException('Não foi possível criar o CSV de candidatos.');
-}
+if ($fp === false) throw new RuntimeException('Não foi possível criar CSV.');
 fwrite($fp, "\xEF\xBB\xBF");
 $headers = [
-    'Categoria', 'Termo de busca', 'MLB ID', 'Título', 'Preço BRL',
-    'Condição', 'Status', 'Vendidos (indicador)', 'Quantidade disponível (faixa)',
-    'Seller ID', 'Apelido do vendedor', 'Status MercadoLíder',
-    'URL do anúncio (referência)', 'URL da imagem',
-    'Link afiliado MODAVO (pendente)', 'Comissão % (pendente)', 'Situação',
+    'Categoria','Termo de busca','MLB ID','Título','Preço BRL','Condição','Status',
+    'Vendidos (indicador)','Quantidade disponível','Seller ID','Apelido do vendedor',
+    'Reputação do vendedor','URL do anúncio','URL da imagem',
+    'Link afiliado (pendente)','Comissão % (pendente)','Situação',
 ];
 fputcsv($fp, $headers, ';', '"', '');
 foreach ($selected as $item) {
     $row = [
-        $item['category'], $item['search_term'], $item['item_id'], $item['title'],
-        $item['price_brl'], $item['condition'], $item['status'],
-        $item['sold_quantity'], $item['available_quantity'], $item['seller_id'],
-        $item['seller_nickname'], $item['seller_power_status'], $item['permalink'],
-        $item['image_url'], $item['affiliate_url'], $item['commission_percent'],
-        $item['review_status'],
+        $item['category'],$item['search_term'],$item['item_id'],$item['title'],
+        $item['price_brl'],$item['condition'],$item['status'],$item['sold_quantity'],
+        $item['available_quantity'],$item['seller_id'],$item['seller_nickname'],
+        $item['seller_power_status'],$item['permalink'],$item['image_url'],
+        $item['affiliate_url'],$item['commission_percent'],$item['review_status'],
     ];
     fputcsv($fp, array_map('csvCell', $row), ';', '"', '');
 }
 fclose($fp);
 
-$summary = [
+echo json_encode([
+    'endpoint' => '/products/search + /products/{id}',
     'candidatos_encontrados' => count($all),
     'candidatos_selecionados' => count($selected),
     'meta' => 10,
@@ -192,5 +180,4 @@ $summary = [
     'consultas_com_pendencia' => count($errors),
     'arquivo' => 'dist/modavo-candidatos-joias.csv',
     'importacao_ou_publicacao' => false,
-];
-echo json_encode($summary, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL;
+], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL;
