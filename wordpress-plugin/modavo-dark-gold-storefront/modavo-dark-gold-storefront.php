@@ -2,14 +2,14 @@
 /**
  * Plugin Name: MODAVO — Dark Gold Storefront
  * Description: Vitrine responsiva premium para MODAVO, integrada ao catálogo PAP Afiliados Pro.
- * Version: 0.1.2
+ * Version: 0.1.3
  * Author: MODAVO
  * Text Domain: modavo-dark-gold
  */
 if (!defined('ABSPATH')) { exit; }
 
 final class MODAVO_Dark_Gold_Storefront {
-    const VERSION = '0.1.2';
+    const VERSION = '0.1.3';
     const OPTION_AMBASSADOR = 'modavo_dark_gold_ambassador_id';
 
     public static function init() {
@@ -135,6 +135,7 @@ final class MODAVO_Dark_Gold_Storefront {
     private static function product_card($post_id) {
         $image = get_the_post_thumbnail($post_id, 'large', array('class' => 'modavo-product-image', 'loading' => 'lazy'));
         $url = self::product_url($post_id);
+        $full_image = get_the_post_thumbnail_url($post_id, 'full');
         if (!$image || !$url) { return ''; }
         $title = self::product_title($post_id);
         $description = self::product_description($post_id);
@@ -150,7 +151,7 @@ final class MODAVO_Dark_Gold_Storefront {
         <article class="modavo-product-card" data-category="<?php echo esc_attr(implode(' ', $slugs)); ?>" data-search="<?php echo esc_attr(function_exists('mb_strtolower') ? mb_strtolower($title . ' ' . $description) : strtolower($title . ' ' . $description)); ?>">
             <a class="modavo-product-photo" href="<?php echo esc_url($url); ?>" target="_blank" rel="nofollow sponsored noopener" aria-label="<?php echo esc_attr('Ver oferta de ' . $title); ?>">
                 <?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                <span class="modavo-photo-shade"></span>
+                <button class="modavo-product-zoom" type="button" data-full-image="<?php echo esc_url($full_image); ?>" aria-label="<?php echo esc_attr(sprintf('Ampliar foto de %s', $title)); ?>">⌕</button><span class="modavo-photo-shade"></span>
             </a>
             <div class="modavo-product-info">
                 <?php if ($rating !== '' && is_numeric($rating)) : ?><span class="modavo-rating" aria-label="Avaliação <?php echo esc_attr($rating); ?> de 5">★ <?php echo esc_html(number_format((float) $rating, 1, ',', '.')); ?></span><?php endif; ?>
@@ -264,7 +265,7 @@ final class MODAVO_Dark_Gold_Storefront {
                         </div>
                         <div class="modavo-hero-products">
                             <?php
-                            $hero_products = self::query_products(array('posts_per_page' => 3));
+                            $hero_products = self::query_products(array('posts_per_page' => 4));
                             if ($hero_products->have_posts()) :
                                 while ($hero_products->have_posts()) : $hero_products->the_post();
                                     $hero_image = get_the_post_thumbnail(get_the_ID(), 'large', array('class' => 'modavo-hero-product-image', 'loading' => 'eager'));
