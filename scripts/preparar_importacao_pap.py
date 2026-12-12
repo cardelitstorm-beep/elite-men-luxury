@@ -55,7 +55,7 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 
 def value(row: dict[str, str], *names: str) -> str:
-    by_norm = {norm(k): (v or "").strip() for k, v in row.items()}
+    by_norm = {norm(k): (v or "").strip() for k, v in row.items() if isinstance(k, str) and isinstance(v, str)}
     for name in names:
         found = by_norm.get(norm(name), "")
         if found:
