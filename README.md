@@ -1,26 +1,26 @@
-# ELITE MEN LUXURY
+# MODAVO
 
-Vitrine digital de curadoria masculina e operação de afiliados.
+Vitrine digital MODAVO de curadoria de joias masculinas e operação de afiliados.
 
 ## Fonte oficial e integração
 
 - Este repositório é a fonte oficial do projeto e do inventário.
 - `inventario.csv` é a fonte única dos produtos e links de afiliado.
-- `index.html` lê o CSV publicado neste repositório; não mantém cópias manuais de cards de produtos.
+- `index.html` lê `catalogo-publico.json`, separado do inventário interno; não expõe comissões nem observações operacionais.
 - A vitrine oferece busca por texto, filtro por categoria e ordenação por preço/nome.
-- O Bolt permanece como ambiente de construção conectado ao GitHub. A sincronização/publicação no Bolt depende da conexão de projeto e do deploy configurados na conta; o repositório não deve ser substituído por outro projeto.
-- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao inventário.
+- O projeto é mantido neste repositório GitHub existente. A vitrine estática consome `catalogo-publico.json`; o inventário operacional permanece separado e não é exposto ao público. A hospedagem final será configurada sem criar outro repositório.
+- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao catálogo público.
 
 ## Regras comerciais vigentes
 
 - Meta operacional: 100 produtos aprovados/liberados.
 - Piso de preço para entrada no catálogo: R$ 80.
 - Priorizar vendas/velocidade, estoque disponível e reputação do vendedor.
-- Comissão mínima para publicação no site: **32%**, registrada para o link/anúncio específico por confirmação explícita do usuário ou painel. Comissão abaixo de 32%, vazia ou pendente mantém o produto fora da vitrine.
-- Para a loja/vendedor identificado pelo usuário como “R”, aplicar 22% automaticamente.
+- Comissão mínima para publicação no site: **12%**, registrada para o link/anúncio específico por confirmação explícita do usuário ou painel. Comissão abaixo de 12%, não confirmada, vazia ou pendente mantém o produto fora da vitrine.
+- Todas as faixas de comissão confirmadas a partir de 12% são aceitas; não há exigência superior a 12% nem faixa especial automática.
 - Ausência de dados complementares de estoque, reputação, origem, comissão ou comprovação técnica deve ser registrada como pendência monitorável quando não houver risco grave comprovado.
 - Bloquear somente preço abaixo de R$ 80, incompatibilidade clara com o posicionamento, fraude/irregularidade grave comprovada, duplicidade real ou origem/envio internacional incompatível.
-- Produtos liberados para teste comercial só podem ser publicados quando também tiverem comissão registrada de pelo menos 32%; produtos abaixo desse limite, com comissão pendente, em análise, pausados ou bloqueados não entram na vitrine.
+- Produtos liberados para teste comercial só podem ser publicados quando também tiverem comissão confirmada de pelo menos 12%; produtos abaixo de 12%, com comissão pendente, em análise, pausados ou bloqueados não entram na vitrine.
 
 ## Categorias
 
@@ -52,4 +52,4 @@ Não colocar tokens, chaves privadas, cookies ou credenciais em arquivos públic
 
 ## Coleção Linha Negra
 
-A Linha Negra é uma curadoria independente para acessórios masculinos pretos, com critérios próprios de material, acabamento, durabilidade e reputação. A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
+A Linha Negra é uma coleção de joias masculinas da MODAVO, com critérios próprios de material, acabamento, durabilidade e reputação. A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
