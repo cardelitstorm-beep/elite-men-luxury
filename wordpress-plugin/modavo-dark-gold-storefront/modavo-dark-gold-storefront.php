@@ -118,7 +118,7 @@ final class MODAVO_Dark_Gold_Storefront {
         $rating = get_post_meta($post_id, '_modavo_rating', true);
         $sales = get_post_meta($post_id, '_modavo_sales_count', true);
         ob_start(); ?>
-        <article class="modavo-product-card" data-category="<?php echo esc_attr(implode(' ', $slugs)); ?>" data-search="<?php echo esc_attr(mb_strtolower($title . ' ' . $excerpt)); ?>">
+        <article class="modavo-product-card" data-category="<?php echo esc_attr(implode(' ', $slugs)); ?>" data-search="<?php echo esc_attr(function_exists('mb_strtolower') ? mb_strtolower($title . ' ' . $excerpt) : strtolower($title . ' ' . $excerpt)); ?>">
             <a class="modavo-product-photo" href="<?php echo $url ? esc_url($url) : '#colecoes'; ?>" <?php echo $url ? 'target="_blank" rel="nofollow sponsored noopener"' : ''; ?>>
                 <?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 <span class="modavo-photo-shade"></span>
