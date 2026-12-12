@@ -58,3 +58,17 @@ Não preencher esses campos com valores históricos ou estimativas.
 
 ## Decisão
 **Nenhuma importação PAP foi executada por esta auditoria.** O documento registra a reconciliação e os bloqueios encontrados; não declara 50 produtos prontos, não altera registros existentes e não publica produtos na vitrine.
+
+
+## Verificação direta do PAP — WordPress staging (12/12/2026)
+Consulta realizada no site `selfless-hologram-tastemaker.wpcomstaging.com`, tipo de conteúdo `papafpro_product`.
+
+- A listagem do tipo PAP retornou 56 registros; somente **1** apareceu com imagem destacada preenchida.
+- O registro PAP **150** está em rascunho e corresponde à **Pulseira Masculina Grumet Flat 6 mm Banhada a Ouro 18K**, com link `https://meli.la/2twVDD5` e imagem destacada de mídia **149**.
+- A mídia 149 foi confirmada como imagem WebP do produto, com URL: `https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/modavo-pulseira-grumet-flat-6mm-matri.webp`.
+- O registro PAP **71** para o mesmo Grumet Flat 6 mm está na lixeira (`trash`), não é o registro ativo em rascunho.
+- Portanto, para o anúncio `https://meli.la/2twVDD5`, o registro PAP a preservar é **150**. Não criar outro produto para esse link e não restaurar o 71 sem necessidade.
+- A divergência com o número 150 na planilha mestre deve ser tratada como diferença entre referência da planilha/inventário e ID real do PAP; o ID PAP foi resolvido pela consulta direta ao WordPress.
+
+### Consequência operacional
+O único item identificado com imagem destacada nesta consulta é o PAP 150. Os outros registros sem imagem destacada não devem ser considerados prontos para importação. Isso não prova que inexistam outras imagens reutilizáveis em anúncios externos; apenas confirma que não estão associadas como imagem destacada nesses registros PAP.
