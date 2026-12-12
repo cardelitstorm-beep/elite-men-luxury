@@ -279,17 +279,33 @@
           if (!response.ok) throw new Error('HTTP ' + response.status);
           const catalog = await response.json();
           const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
+          const seen = new Set();
+          const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
           products = rows.filter(row => {
             const price = money(row.price);
-            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.url || '');
-            const validProduct = Boolean((row.title || '').trim());
-            return validLink && validProduct && (price === null || price >= 80);
-          }).map(row => ({
-            title: row.title,
-            url: row.url,
-            price: money(row.price),
-            category: row.category || categoryOf(row.title)
-          }));
+            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
+            const sourceTitle = String(row.title || '').trim();
+            const validProduct = Boolean(sourceTitle);
+            const itemId = String(row.item_id || '').trim().toUpperCase();
+            const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
+            const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
+            if (!validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+            seen.add(duplicateKey);
+            return true;
+          }).map(row => {
+            const sourceTitle = String(row.title || '').trim();
+            const seoTitle = String(row.seo_title || '').trim();
+            const inferred = categoryOf(seoTitle || sourceTitle);
+            const savedCategory = String(row.category || '').trim();
+            const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
+            return {
+              title: seoTitle || sourceTitle,
+              sourceTitle,
+              url: row.affiliate_url || row.url,
+              price: money(row.price),
+              category: finalCategory
+            };
+          });
           render();
         } catch (error) {
           status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
