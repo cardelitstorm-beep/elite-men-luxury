@@ -192,3 +192,24 @@
 }
 
 .modavo-product-image-link{display:grid;place-items:center;width:100%;height:100%;min-height:0}
+
+
+/* MODAVO visual correction: black & gold storefront, white product-photo canvas, red purchase CTA */
+.modavo-storefront{background:#11100f!important;color:#f5eddf!important}
+.modavo-header,.modavo-best-section,.modavo-footer{background:#11100f!important;color:#f5eddf!important}
+.modavo-section,.modavo-featured-section,.modavo-new-section{background:#151310!important;color:#f5eddf!important}
+.modavo-section-heading h2,.modavo-product-info h3{color:#f5eddf!important}
+.modavo-section-heading>p,.modavo-product-info>p{color:#c2b9aa!important}
+.modavo-product-card{background:#201c16!important;border:1px solid rgba(197,161,93,.42)!important;box-shadow:0 8px 26px rgba(0,0,0,.28)!important}
+.modavo-product-photo{background:#fff!important}
+.modavo-product-image{background:#fff!important;mix-blend-mode:normal!important;object-fit:contain!important}
+.modavo-product-info{background:#201c16!important}
+.modavo-product-info h3{color:#f5eddf!important}
+.modavo-product-info>p{color:#c2b9aa!important}
+.modavo-product-bottom{border-top-color:rgba(197,161,93,.25)!important}
+.modavo-price{color:#e5cf9d!important}
+.modavo-price-note{color:#d1c6b4!important}
+.modavo-buy,.modavo-buy:visited{background:#d71920!important;color:#fff!important;border:1px solid #b8141b!important;border-radius:4px!important}
+.modavo-buy:hover,.modavo-buy:focus{background:#a90f16!important;color:#fff!important}
+.modavo-disclosure{background:#201c16!important}
+.modavo-disclosure p{color:#d1c6b4!important}
