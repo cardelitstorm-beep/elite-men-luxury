@@ -53,7 +53,9 @@ function apiGet(string $path, string $token): array
     if ($status < 200 || $status >= 300 || !is_array($data)) {
         $message = is_array($data)
             ? (string)($data['message'] ?? $data['error'] ?? 'Resposta inválida')
-            : 'JSON inválido';
+            : trim(strip_tags(substr((string)$body, 0, 240)));
+        if ($message === '') $message = 'A API recusou a solicitação sem fornecer detalhes.';
+        if ($status === 403) $message .= ' Verifique autorização, validade do token e permissões da aplicação.';
         throw new RuntimeException("API Mercado Livre HTTP {$status}: {$message}");
     }
     return $data;
@@ -146,6 +148,11 @@ foreach ($searches as $category => $_terms) {
     }
 }
 
+if (count($selected) === 0) {
+    fwrite(STDERR, "Nenhum candidato passou pelos filtros; arquivo de importação não será criado.\n");
+    exit(1);
+}
+
 $outputDir = dirname(__DIR__) . '/dist';
 if (!is_dir($outputDir) && !mkdir($outputDir, 0775, true) && !is_dir($outputDir)) {
     throw new RuntimeException('Não foi possível criar a pasta dist/.');
@@ -187,7 +194,3 @@ $summary = [
     'importacao_ou_publicacao' => false,
 ];
 echo json_encode($summary, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL;
-if (count($selected) === 0) {
-    fwrite(STDERR, "Nenhum candidato passou pelos filtros; não foi criada lista para importação.\n");
-    exit(1);
-}
