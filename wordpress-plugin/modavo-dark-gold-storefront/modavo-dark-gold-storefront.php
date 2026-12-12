@@ -70,7 +70,7 @@ final class MODAVO_Dark_Gold_Storefront {
 
     private static function categories() {
         if (!taxonomy_exists('papafpro_category')) { return array(); }
-        $terms = get_terms(array('taxonomy' => 'papafpro_category', 'hide_empty' => false));
+        $terms = get_terms(array('taxonomy' => 'papafpro_category', 'hide_empty' => true));
         return is_wp_error($terms) ? array() : $terms;
     }
 
@@ -90,6 +90,37 @@ final class MODAVO_Dark_Gold_Storefront {
         return '';
     }
 
+    private static function product_title($post_id) {
+        $title = trim(wp_strip_all_tags((string) get_the_title($post_id)));
+        $title = preg_replace('/\\s*[-–—]\\s*R\\$\\s*[\\d.,]+\\s*$/u', '', $title);
+        $title = preg_replace('/\\s+no Mercado Livre\\.?$/iu', '', $title);
+        return trim($title);
+    }
+
+    private static function product_description($post_id) {
+        $content = (string) get_post_field('post_content', $post_id);
+        $description = '';
+        if (preg_match_all('/<p\\b[^>]*>(.*?)<\\/p>/is', $content, $matches)) {
+            foreach ($matches[1] as $candidate) {
+                $candidate = trim(html_entity_decode(wp_strip_all_tags($candidate), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                if ($candidate === '' || preg_match('/olha o que eu encontrei|rascunho em revisão|oferta de afiliado|confira no anúncio|preço e disponibilidade podem mudar/i', $candidate)) {
+                    continue;
+                }
+                $description = $candidate;
+                break;
+            }
+        }
+        if ($description === '') {
+            $excerpt = trim(html_entity_decode(wp_strip_all_tags((string) get_the_excerpt($post_id)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $excerpt = preg_replace('/^Olha o que eu encontrei!\\s*/iu', '', $excerpt);
+            $excerpt = preg_replace('/\\s+no Mercado Livre\\.?$/iu', '', $excerpt);
+            if (!preg_match('/rascunho em revisão|preço e disponibilidade podem mudar/i', $excerpt)) {
+                $description = $excerpt;
+            }
+        }
+        return $description ? wp_trim_words($description, 18) : '';
+    }
+
     private static function product_price($post_id) {
         $keys = array('_modavo_price', 'modavo_price', '_papafpro_price', 'papafpro_price', '_price');
         foreach ($keys as $key) {
@@ -98,17 +129,15 @@ final class MODAVO_Dark_Gold_Storefront {
                 return 'R$ ' . number_format((float) str_replace(',', '.', (string) $value), 2, ',', '.');
             }
         }
-        $content = wp_strip_all_tags((string) get_post_field('post_content', $post_id));
-        if (preg_match('/R\$\s*[\d\.]+(?:,\d{2})?/', $content, $m)) { return $m[0]; }
         return '';
     }
 
     private static function product_card($post_id) {
         $image = get_the_post_thumbnail($post_id, 'large', array('class' => 'modavo-product-image', 'loading' => 'lazy'));
-        if (!$image) { return ''; }
-        $title = get_the_title($post_id);
-        $excerpt = get_the_excerpt($post_id);
         $url = self::product_url($post_id);
+        if (!$image || !$url) { return ''; }
+        $title = self::product_title($post_id);
+        $description = self::product_description($post_id);
         $price = self::product_price($post_id);
         $terms = get_the_terms($post_id, 'papafpro_category');
         $slugs = array();
@@ -118,18 +147,18 @@ final class MODAVO_Dark_Gold_Storefront {
         $rating = get_post_meta($post_id, '_modavo_rating', true);
         $sales = get_post_meta($post_id, '_modavo_sales_count', true);
         ob_start(); ?>
-        <article class="modavo-product-card" data-category="<?php echo esc_attr(implode(' ', $slugs)); ?>" data-search="<?php echo esc_attr(function_exists('mb_strtolower') ? mb_strtolower($title . ' ' . $excerpt) : strtolower($title . ' ' . $excerpt)); ?>">
-            <a class="modavo-product-photo" href="<?php echo $url ? esc_url($url) : '#colecoes'; ?>" <?php echo $url ? 'target="_blank" rel="nofollow sponsored noopener"' : ''; ?>>
+        <article class="modavo-product-card" data-category="<?php echo esc_attr(implode(' ', $slugs)); ?>" data-search="<?php echo esc_attr(function_exists('mb_strtolower') ? mb_strtolower($title . ' ' . $description) : strtolower($title . ' ' . $description)); ?>">
+            <a class="modavo-product-photo" href="<?php echo esc_url($url); ?>" target="_blank" rel="nofollow sponsored noopener" aria-label="<?php echo esc_attr('Ver oferta de ' . $title); ?>">
                 <?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 <span class="modavo-photo-shade"></span>
             </a>
             <div class="modavo-product-info">
                 <?php if ($rating !== '' && is_numeric($rating)) : ?><span class="modavo-rating" aria-label="Avaliação <?php echo esc_attr($rating); ?> de 5">★ <?php echo esc_html(number_format((float) $rating, 1, ',', '.')); ?></span><?php endif; ?>
                 <h3><?php echo esc_html($title); ?></h3>
-                <?php if ($excerpt) : ?><p><?php echo esc_html(wp_trim_words($excerpt, 16)); ?></p><?php endif; ?>
+                <?php if ($description) : ?><p><?php echo esc_html($description); ?></p><?php endif; ?>
                 <div class="modavo-product-bottom">
-                    <?php if ($price) : ?><strong class="modavo-price"><?php echo esc_html($price); ?></strong><?php endif; ?>
-                    <?php if ($url) : ?><a class="modavo-buy" href="<?php echo esc_url($url); ?>" target="_blank" rel="nofollow sponsored noopener">ADQUIRA JÁ <span aria-hidden="true">↗</span></a><?php else : ?><span class="modavo-unavailable">Consulte a oferta</span><?php endif; ?>
+                    <a class="modavo-buy" href="<?php echo esc_url($url); ?>" target="_blank" rel="nofollow sponsored noopener">COMPRE JÁ <span aria-hidden="true">↗</span></a>
+                    <?php if ($price) : ?><strong class="modavo-price"><?php echo esc_html($price); ?></strong><?php else : ?><small class="modavo-price-note">Consulte o preço atualizado no anúncio.</small><?php endif; ?>
                 </div>
                 <?php if ($sales !== '' && is_numeric($sales)) : ?><small class="modavo-sales"><?php echo esc_html(number_format_i18n((int) $sales)); ?> vendidos</small><?php endif; ?>
             </div>
