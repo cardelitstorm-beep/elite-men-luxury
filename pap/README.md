@@ -8,9 +8,10 @@ Este fluxo prepara um CSV compatível com o PAP. Ele **não cadastra diretamente
 2. `auditoria.csv`: validações comerciais e técnicas.
 3. `catalogo/classificacao_inventario.csv`: categoria do produto.
 4. `pap/liberacoes.csv`: autorização explícita, por item, para preparar um rascunho no PAP.
-5. `pap/papafpro-export.csv`: exportação recente do PAP, incluindo publicados e rascunhos, usada para detectar duplicidades.
-6. `scripts/preparar_importacao_pap.py`: valida as fontes e gera o CSV.
-7. `.github/workflows/preparar-importacao-pap.yml`: executa a validação e disponibiliza o CSV como artefato do GitHub Actions.
+5. `pap/papafpro-export.csv`: exportação recente do PAP, incluindo publicados e rascunhos, usada para detectar duplicidades por URL e título.
+6. `pap/registros-existentes-wordpress.csv`: snapshot dos quatro rascunhos lidos diretamente no WordPress; funciona como trava adicional de título enquanto os metadados do PAP não estão disponíveis.
+7. `scripts/preparar_importacao_pap.py`: valida as fontes e gera o CSV.
+8. `.github/workflows/preparar-importacao-pap.yml`: executa a validação e disponibiliza o CSV como artefato do GitHub Actions.
 
 ## Como operar
 
@@ -38,7 +39,7 @@ O gerador usa os 13 cabeçalhos do arquivo de exemplo disponível na Library: 8 
 
 ## Limite conhecido da deduplicação
 
-A integração WordPress disponível lista e lê os produtos `papafpro_product`, mas não expõe os metadados internos do PAP; o tipo REST do produto anuncia somente título, editor, imagem destacada, resumo e autosave. A consulta de capacidades remotas não encontrou uma ferramenta de exportação do PAP. A exportação completa do site WordPress envia um link por e-mail e inclui dados de todo o site, por isso não foi iniciada como substituto da exportação específica do PAP. Até obter a exportação do próprio PAP, a geração permanece bloqueada. O CSV de 13 colunas permite deduplicação por URL e título, não por ID MLB histórico.
+A integração WordPress disponível lista e lê os produtos `papafpro_product`, mas não expõe os metadados internos do PAP; o tipo REST do produto anuncia somente título, editor, imagem destacada, resumo e autosave. Os quatro rascunhos atuais foram registrados em `pap/registros-existentes-wordpress.csv`, com seus IDs e títulos; links afiliados e IDs MLB continuam indisponíveis. A consulta de capacidades remotas não encontrou uma ferramenta de exportação do PAP. A exportação completa do site WordPress envia um link por e-mail e inclui dados de todo o site, por isso não foi iniciada como substituto da exportação específica do PAP. Até obter a exportação do próprio PAP, a geração permanece bloqueada. O CSV de 13 colunas permite deduplicação por URL e título, não por ID MLB histórico.
 
 ## Estado inicial
 
