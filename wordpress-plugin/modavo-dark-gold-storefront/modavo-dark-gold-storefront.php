@@ -149,10 +149,10 @@ final class MODAVO_Dark_Gold_Storefront {
         $sales = get_post_meta($post_id, '_modavo_sales_count', true);
         ob_start(); ?>
         <article class="modavo-product-card" data-category="<?php echo esc_attr(implode(' ', $slugs)); ?>" data-search="<?php echo esc_attr(function_exists('mb_strtolower') ? mb_strtolower($title . ' ' . $description) : strtolower($title . ' ' . $description)); ?>">
-            <a class="modavo-product-photo" href="<?php echo esc_url($url); ?>" target="_blank" rel="nofollow sponsored noopener" aria-label="<?php echo esc_attr('Ver oferta de ' . $title); ?>">
-                <?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+            <div class="modavo-product-photo">
+                <a class="modavo-product-image-link" href="<?php echo esc_url($url); ?>" target="_blank" rel="nofollow sponsored noopener" aria-label="<?php echo esc_attr('Ver oferta de ' . $title); ?>"><?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
                 <button class="modavo-product-zoom" type="button" data-full-image="<?php echo esc_url($full_image); ?>" aria-label="<?php echo esc_attr(sprintf('Ampliar foto de %s', $title)); ?>">⌕</button><span class="modavo-photo-shade"></span>
-            </a>
+            </div>
             <div class="modavo-product-info">
                 <?php if ($rating !== '' && is_numeric($rating)) : ?><span class="modavo-rating" aria-label="Avaliação <?php echo esc_attr($rating); ?> de 5">★ <?php echo esc_html(number_format((float) $rating, 1, ',', '.')); ?></span><?php endif; ?>
                 <h3><?php echo esc_html($title); ?></h3>
