@@ -1,0 +1,32 @@
+name: Package MODAVO WordPress plugin
+
+on:
+  push:
+    branches:
+      - modavo-dark-gold-storefront
+    paths:
+      - "wordpress-plugin/modavo-dark-gold-storefront/**"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build plugin ZIP
+        run: |
+          mkdir -p dist
+          cd wordpress-plugin
+          zip -r ../dist/modavo-dark-gold-storefront-0.1.4.zip modavo-dark-gold-storefront
+      - name: Publish installable ZIP
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: modavo-storefront-v0.1.4
+          name: MODAVO Storefront v0.1.4
+          files: dist/modavo-dark-gold-storefront-0.1.4.zip
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
