@@ -181,18 +181,18 @@ def main() -> int:
             skipped.append("Liberação sem id_link.")
             continue
         if link_id in seen_ids:
-            errors.append(f"Link {link_id}: repetido na planilha de liberações.")
+            skipped.append(f"Link {link_id}: repetido na planilha de liberações.")
             continue
         seen_ids.add(link_id)
 
         if link_id in BLOCKED_IDS:
-            errors.append(f"Link {link_id}: bloqueio histórico exige autorização explícita do usuário.")
+            skipped.append(f"Link {link_id}: bloqueio histórico exige autorização explícita do usuário.")
             continue
 
         inv_matches = inventory_by_id.get(link_id, [])
         audit_matches = audit_by_id.get(link_id, [])
         if len(inv_matches) != 1 or len(audit_matches) != 1:
-            errors.append(
+            skipped.append(
                 f"Link {link_id}: esperado exatamente 1 registro no inventário e na auditoria "
                 f"(encontrados {len(inv_matches)} e {len(audit_matches)})."
             )
@@ -202,42 +202,42 @@ def main() -> int:
         status = norm(value(inv, "status"))
         audit_status = norm(value(audit, "status"))
         if status in {"excluidocomercial", "bloqueado", "reprovado"}:
-            errors.append(f"Link {link_id}: status do inventário impede entrada no PAP.")
+            skipped.append(f"Link {link_id}: status do inventário impede entrada no PAP.")
             continue
         if audit_status in {"bloqueado", "reprovado", "emanalise"}:
-            errors.append(f"Link {link_id}: status da auditoria impede entrada no PAP.")
+            skipped.append(f"Link {link_id}: status da auditoria impede entrada no PAP.")
             continue
         if audit_status not in {"liberadoparateste", "aprovadoparateste"}:
-            errors.append(f"Link {link_id}: auditoria não registra liberação para teste.")
+            skipped.append(f"Link {link_id}: auditoria não registra liberação para teste.")
             continue
 
         title = value(inv, "produto_identificado")
         affiliate_url = value(inv, "url_original")
         if not title:
-            errors.append(f"Link {link_id}: título ausente.")
+            skipped.append(f"Link {link_id}: título ausente.")
             continue
         if not re.fullmatch(r"https://meli\.la/[A-Za-z0-9]+/?", affiliate_url):
-            errors.append(f"Link {link_id}: URL afiliada meli.la inválida ou ausente.")
+            skipped.append(f"Link {link_id}: URL afiliada meli.la inválida ou ausente.")
             continue
         if inventory_url_counts.get(affiliate_url.rstrip("/"), 0) != 1:
-            errors.append(f"Link {link_id}: URL aparece mais de uma vez no inventário; resolver a duplicidade antes do PAP.")
+            skipped.append(f"Link {link_id}: URL aparece mais de uma vez no inventário; resolver a duplicidade antes do PAP.")
             continue
         if affiliate_url.rstrip("/") in existing_urls:
-            errors.append(f"Link {link_id}: URL afiliada já existe no PAP.")
+            skipped.append(f"Link {link_id}: URL afiliada já existe no PAP.")
             continue
         if norm(title) in existing_titles:
-            errors.append(f"Link {link_id}: título já existe no PAP.")
+            skipped.append(f"Link {link_id}: título já existe no PAP.")
             continue
 
         item_id = value(release, "ml_item_id").upper().replace("-", "")
         if not re.fullmatch(r"MLB\d{6,}", item_id):
-            errors.append(f"Link {link_id}: ml_item_id confirmado é obrigatório.")
+            skipped.append(f"Link {link_id}: ml_item_id confirmado é obrigatório.")
             continue
         if item_id in BLOCKED_ITEM_IDS:
-            errors.append(f"Link {link_id}: anúncio bloqueado por histórico.")
+            skipped.append(f"Link {link_id}: anúncio bloqueado por histórico.")
             continue
         if item_id in seen_item_ids:
-            errors.append(f"Link {link_id}: anúncio {item_id} repetido na seleção.")
+            skipped.append(f"Link {link_id}: anúncio {item_id} repetido na seleção.")
             continue
         seen_item_ids.add(item_id)
 
@@ -245,22 +245,22 @@ def main() -> int:
         price = number(value(release, "preco_confirmado_brl"))
         inventory_commission = number(value(inv, "comissao_percentual"))
         if commission is None or commission < 12:
-            errors.append(f"Link {link_id}: comissão confirmada deve ser >= 12%.")
+            skipped.append(f"Link {link_id}: comissão confirmada deve ser >= 12%.")
             continue
         if inventory_commission is None or abs(inventory_commission - commission) > 0.001:
-            errors.append(f"Link {link_id}: comissão confirmada precisa estar sincronizada no inventário.")
+            skipped.append(f"Link {link_id}: comissão confirmada precisa estar sincronizada no inventário.")
             continue
         if price is None or price < 80:
-            errors.append(f"Link {link_id}: preço confirmado deve ser >= R$ 80.")
+            skipped.append(f"Link {link_id}: preço confirmado deve ser >= R$ 80.")
             continue
         if norm(value(audit, "preco_minimo_ok")) != "sim":
-            errors.append(f"Link {link_id}: auditoria não confirma o piso de preço.")
+            skipped.append(f"Link {link_id}: auditoria não confirma o piso de preço.")
             continue
         if norm(value(audit, "comissao_minima_confirmada")) != "sim":
-            errors.append(f"Link {link_id}: auditoria não confirma a comissão mínima.")
+            skipped.append(f"Link {link_id}: auditoria não confirma a comissão mínima.")
             continue
         if norm(value(audit, "material_comprovado")) != "sim":
-            errors.append(f"Link {link_id}: material ainda não está marcado como comprovado na auditoria.")
+            skipped.append(f"Link {link_id}: material ainda não está marcado como comprovado na auditoria.")
             continue
 
         required_flags = [
@@ -272,7 +272,7 @@ def main() -> int:
         ]
         missing = [label for field, label in required_flags if not yes(value(release, field))]
         if missing:
-            errors.append(f"Link {link_id}: confirmações obrigatórias ausentes: {', '.join(missing)}.")
+            skipped.append(f"Link {link_id}: confirmações obrigatórias ausentes: {', '.join(missing)}.")
             continue
 
         try:
@@ -283,19 +283,19 @@ def main() -> int:
             continue
 
         if affiliate_url.rstrip("/") in seen_urls or norm(title) in seen_titles:
-            errors.append(f"Link {link_id}: duplicidade dentro do lote selecionado.")
+            skipped.append(f"Link {link_id}: duplicidade dentro do lote selecionado.")
             continue
         seen_urls.add(affiliate_url.rstrip("/"))
         seen_titles.add(norm(title))
 
         category = category_by_url.get(affiliate_url)
         if not category:
-            errors.append(f"Link {link_id}: categoria não mapeada para uma categoria existente do PAP.")
+            skipped.append(f"Link {link_id}: categoria não mapeada para uma categoria existente do PAP.")
             continue
 
         image_url = value(release, "imagem_verificada_url")
         if image_url and not image_url.startswith("https://"):
-            errors.append(f"Link {link_id}: imagem deve ser URL HTTPS verificada ou ficar vazia.")
+            skipped.append(f"Link {link_id}: imagem deve ser URL HTTPS verificada ou ficar vazia.")
             continue
 
         description = value(release, "descricao_aprovada")
