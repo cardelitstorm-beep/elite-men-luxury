@@ -1,0 +1,36 @@
+name: Preparar importação de produtos MODAVO no PAP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preparar-importacao-pap
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código da branch operacional
+        uses: actions/checkout@v4
+        with:
+          ref: modavo-rebrand
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validar e preparar CSV PAP
+        run: python scripts/preparar_importacao_pap.py
+
+      - name: Disponibilizar CSV para revisão
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-pap-importacao
+          path: dist/papafpro-importacao.csv
+          if-no-files-found: error
+          retention-days: 7
