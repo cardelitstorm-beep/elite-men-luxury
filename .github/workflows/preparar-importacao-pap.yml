@@ -40,11 +40,13 @@ jobs:
       - name: Validar e preparar CSV PAP
         run: python scripts/preparar_importacao_pap.py
 
-      - name: Disponibilizar CSV para revisão
-        if: ${{ hashFiles('dist/papafpro-importacao.csv') != '' }}
+      - name: Disponibilizar arquivos de revisão
+        if: ${{ hashFiles('dist/papafpro-importacao.csv') != '' || hashFiles('dist/papafpro-pendencias.csv') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: modavo-pap-importacao
-          path: dist/papafpro-importacao.csv
+          name: modavo-pap-revisao
+          path: |
+            dist/papafpro-importacao.csv
+            dist/papafpro-pendencias.csv
           if-no-files-found: ignore
           retention-days: 7
