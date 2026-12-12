@@ -2,14 +2,14 @@
 /**
  * Plugin Name: MODAVO — Dark Gold Storefront
  * Description: Vitrine responsiva premium para MODAVO, integrada ao catálogo PAP Afiliados Pro.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Author: MODAVO
  * Text Domain: modavo-dark-gold
  */
 if (!defined('ABSPATH')) { exit; }
 
 final class MODAVO_Dark_Gold_Storefront {
-    const VERSION = '0.1.0';
+    const VERSION = '0.1.1';
     const OPTION_AMBASSADOR = 'modavo_dark_gold_ambassador_id';
 
     public static function init() {
@@ -297,14 +297,14 @@ final class MODAVO_Dark_Gold_Storefront {
                     </div>
                 </section>
 
+                <?php if ($featured->have_posts()) : ?>
                 <section class="modavo-section modavo-featured-section" id="modavo-destaques">
                     <div class="modavo-section-heading"><span class="modavo-kicker">SELEÇÃO ESPECIAL</span><h2>Destaques MODAVO</h2><span class="modavo-heading-rule"></span><p>Peças selecionadas para elevar o essencial.</p></div>
                     <div class="modavo-product-grid">
-                        <?php if ($featured->have_posts()) : while ($featured->have_posts()) : $featured->the_post(); echo self::product_card(get_the_ID()); endwhile; else : ?>
-                            <p class="modavo-empty">Os destaques serão preenchidos com produtos selecionados e identificados na curadoria.</p>
-                        <?php endif; wp_reset_postdata(); ?>
+                        <?php while ($featured->have_posts()) : $featured->the_post(); echo self::product_card(get_the_ID()); endwhile; wp_reset_postdata(); ?>
                     </div>
                 </section>
+                <?php endif; ?>
 
                 <?php if ($best->have_posts()) : ?>
                 <section class="modavo-section modavo-best-section" id="modavo-mais-vendidos">
