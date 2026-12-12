@@ -101,6 +101,18 @@ def main() -> int:
     audit_rows = read_csv(AUDIT)
     classification_rows = read_csv(CLASSIFICATION)
     release_rows = read_csv(RELEASES)
+
+    # O histórico confirmado pelo usuário contém 147 referências; o CSV atual tem 146.
+    # Não iniciar importação até reconciliar a referência ausente e alinhar inventário/auditoria.
+    if len(inventory_rows) < 147:
+        raise ValueError(
+            f"Inventário com {len(inventory_rows)} linhas; a base histórica confirmada é 147. "
+            "Reconciliar a referência ausente antes de importar no PAP."
+        )
+    if len(audit_rows) != len(inventory_rows):
+        raise ValueError(
+            f"Inventário ({len(inventory_rows)}) e auditoria ({len(audit_rows)}) não fecham em quantidade."
+        )
     if not PAP_EXPORT.exists():
         print("AGUARDANDO: pap/papafpro-export.csv ainda não foi fornecido. Nenhuma importação foi gerada.")
         return 0
