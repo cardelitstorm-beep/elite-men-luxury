@@ -1,4 +1,4 @@
-# Processo de auditoria — ELITE MEN LUXURY
+# Processo de auditoria — MODAVO
 
 ## Objetivo comercial
 Priorizar publicação e venda antecipada para o Natal. A auditoria deve proteger a marca sem criar exigências burocráticas que atrasem produtos comercialmente seguros. Trabalhar com janela de compra e entrega anterior a 25/12; priorizar anúncios com prazo de entrega compatível com o CEP do comprador.
