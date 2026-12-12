@@ -85,3 +85,31 @@
 @media(max-width:720px){.modavo-header-inner{width:calc(100% - 32px);min-height:72px}.modavo-menu-toggle{display:block}.modavo-navigation{display:none;position:absolute;top:100%;left:0;right:0;padding:16px 24px 22px;background:#11100f;border-top:1px solid var(--mdg-line);flex-direction:column;align-items:stretch;gap:0}.modavo-navigation.is-open{display:flex}.modavo-navigation a{padding:14px 0;border-bottom:1px solid rgba(197,161,93,.12);font-size:10px}.modavo-hero-inner{width:calc(100% - 36px);grid-template-columns:1fr;gap:12px;padding:54px 0 40px;text-align:center}.modavo-hero-copy>p{margin-left:auto;margin-right:auto;font-size:14px}.modavo-hero h1{font-size:clamp(40px,11vw,58px)}.modavo-hero-note{justify-content:center;margin-top:25px}.modavo-ambassador-stage{min-height:300px}.modavo-ambassador-halo{width:min(280px,78%)}.modavo-ambassador-image{width:min(280px,78%);max-height:310px}.modavo-ambassador-placeholder{width:min(230px,70%)}.modavo-placeholder-m{font-size:145px}.modavo-stage-caption{right:0;bottom:0;left:0;text-align:center}.modavo-assurance{flex-wrap:wrap;gap:10px 15px;font-size:7px;padding:15px 12px}.modavo-section{padding:58px 18px}.modavo-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modavo-category-tile{min-height:135px}.modavo-category-tile:last-child:nth-child(odd){grid-column:1/-1}.modavo-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modavo-product-info{padding:12px}.modavo-product-info h3{font-size:14px}.modavo-product-info>p{font-size:10px}.modavo-product-bottom{align-items:flex-start;flex-direction:column}.modavo-buy{width:100%;justify-content:center;padding:11px 8px}.modavo-price{font-size:13px}.modavo-brand-story{grid-template-columns:1fr;gap:28px;padding:56px 24px;text-align:center}.modavo-story-mark{width:145px;height:145px;margin:auto;font-size:100px}.modavo-brand-story p{margin-left:auto;margin-right:auto}}
 @media(max-width:360px){.modavo-brand-word{font-size:19px;letter-spacing:3px}.modavo-product-grid{grid-template-columns:1fr}.modavo-product-bottom{flex-direction:row;align-items:center}}
 @media(prefers-reduced-motion:reduce){.modavo-storefront *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Product-first art direction: 85% jewelry, 15% brand character */
+.modavo-header-identity{display:flex;align-items:center;gap:16px;min-width:0}
+.modavo-header-ambassador{display:flex;align-items:center;justify-content:center;width:48px;height:56px;overflow:hidden;border-left:1px solid var(--mdg-line);padding-left:13px}
+.modavo-header-ambassador img{width:40px;height:52px;object-fit:contain;object-position:center bottom}
+.modavo-hero-inner{grid-template-columns:.82fr 1.18fr}
+.modavo-hero-products{min-height:390px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px;position:relative}
+.modavo-hero-products:before{content:"";position:absolute;inset:10% 8%;border:1px solid rgba(197,161,93,.24);transform:rotate(-7deg);pointer-events:none}
+.modavo-hero-product{position:relative;z-index:1;min-width:0;background:linear-gradient(145deg,#f7f3eb,#ded5c5);padding:12px;box-shadow:0 25px 55px rgba(0,0,0,.3);border:1px solid rgba(229,207,157,.55)}
+.modavo-hero-product:nth-child(2){margin-top:70px}
+.modavo-hero-product-image{display:block;width:100%;height:290px;object-fit:contain;mix-blend-mode:multiply}
+.modavo-hero-product span{display:block;padding:10px 4px 3px;color:#30291f;font:14px Georgia,serif;text-align:center}
+.modavo-hero-product-placeholder{grid-column:1/-1;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--mdg-line);background:linear-gradient(145deg,#f7f3eb,#ded5c5);color:#8e6b35}
+.modavo-hero-product-placeholder span{font:clamp(44px,6vw,78px) Georgia,serif;letter-spacing:9px}
+.modavo-hero-product-placeholder small{font-size:9px;letter-spacing:3px}
+@media(max-width:720px){
+ .modavo-header-identity{gap:9px}
+ .modavo-header-ambassador{width:37px;height:44px;padding-left:8px}
+ .modavo-header-ambassador img{width:31px;height:42px}
+ .modavo-hero-inner{grid-template-columns:1fr}
+ .modavo-hero-products{min-height:240px;max-width:520px;width:100%;margin:10px auto 0;gap:10px}
+ .modavo-hero-product{padding:8px}
+ .modavo-hero-product-image{height:190px}
+ .modavo-hero-product:nth-child(2){margin-top:35px}
+ .modavo-hero-product span{font-size:11px}
+ .modavo-hero-product-placeholder{min-height:220px}
+}
