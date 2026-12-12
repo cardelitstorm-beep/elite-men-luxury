@@ -1,4 +1,4 @@
-# Processo de auditoria — ELITE MEN LUXURY
+# Processo de auditoria — MODAVO
 
 ## Objetivo
 Auditar e desenvolver o inventário completo, priorizando produtos comercialmente viáveis e protegendo a confiança da marca. Durante a campanha de Natal, considerar prazo real por CEP, disponibilidade e capacidade de entrega.
@@ -20,7 +20,7 @@ Dados ausentes devem ser marcados como pendência e não presumidos. Não invent
 ## Bloqueios objetivos
 Bloquear automaticamente somente quando houver:
 1. Preço anunciado abaixo de **R$ 80**.
-2. Incompatibilidade clara do produto com o posicionamento/categoria da ELITE MEN LUXURY.
+2. Incompatibilidade clara do produto com o posicionamento/categoria da MODAVO.
 3. Fraude, irregularidade grave ou informação enganosa comprovada.
 4. Duplicidade real de anúncio/link.
 5. Origem internacional incompatível com a regra operacional de fornecedores nacionais.
