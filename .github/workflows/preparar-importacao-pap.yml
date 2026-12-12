@@ -11,7 +11,6 @@ on:
       - 'pap/liberacoes.csv'
       - 'pap/papafpro-export.csv'
       - 'scripts/preparar_importacao_pap.py'
-      - '.github/workflows/preparar-importacao-pap.yml'
   workflow_dispatch:
 
 permissions:
