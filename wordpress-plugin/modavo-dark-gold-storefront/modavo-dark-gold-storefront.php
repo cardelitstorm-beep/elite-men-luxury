@@ -2,14 +2,14 @@
 /**
  * Plugin Name: MODAVO — Dark Gold Storefront
  * Description: Vitrine responsiva premium para MODAVO, integrada ao catálogo PAP Afiliados Pro.
- * Version: 0.1.3
+ * Version: 0.1.4
  * Author: MODAVO
  * Text Domain: modavo-dark-gold
  */
 if (!defined('ABSPATH')) { exit; }
 
 final class MODAVO_Dark_Gold_Storefront {
-    const VERSION = '0.1.3';
+    const VERSION = '0.1.4';
     const OPTION_AMBASSADOR = 'modavo_dark_gold_ambassador_id';
 
     public static function init() {
@@ -247,8 +247,11 @@ final class MODAVO_Dark_Gold_Storefront {
                     <?php if ($ambassador) : ?><span class="modavo-header-ambassador" aria-label="Embaixador MODAVO"><?php echo $ambassador; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span><?php endif; ?>
                 </div>
                 <button class="modavo-menu-toggle" type="button" aria-expanded="false" aria-controls="modavo-navigation">MENU <span>☰</span></button>
-                <nav class="modavo-navigation" id="modavo-navigation" aria-label="Navegação principal">
-                    <a href="#modavo-categorias">CATEGORIAS</a><a href="#modavo-destaques">DESTAQUES</a><a href="#modavo-mais-vendidos">MAIS VENDIDOS</a><a href="#modavo-sobre">A MODAVO</a>
+                <nav class="modavo-navigation" id="modavo-navigation" aria-label="Índice principal">
+                    <?php foreach ($categories as $category) : ?>
+                        <a href="<?php echo esc_url(add_query_arg('categoria', $category->slug, home_url('/'))); ?>"><?php echo esc_html($category->name); ?></a>
+                    <?php endforeach; ?>
+                    <a href="#modavo-destaques">DESTAQUES</a><a href="#modavo-mais-vendidos">MAIS VENDIDOS</a><a href="#modavo-produtos">PRODUTOS</a>
                 </nav>
             </div></header>
 
@@ -284,20 +287,6 @@ final class MODAVO_Dark_Gold_Storefront {
 
                 <div class="modavo-assurance"><span>CURADORIA COM CRITÉRIO</span><i></i><span>ESTILO COM PERSONALIDADE</span><i></i><span>COMPRA NO MERCADO LIVRE</span></div>
 
-                <section class="modavo-section modavo-categories" id="modavo-categorias">
-                    <div class="modavo-section-heading"><span class="modavo-kicker">ENCONTRE SEU ESTILO</span><h2>Escolhas que falam por você.</h2><span class="modavo-heading-rule"></span></div>
-                    <div class="modavo-category-grid">
-                        <?php
-                        $icons = array('correntes-e-colares' => '⌁', 'pulseiras' => '◌', 'aneis' => '◎', 'kits' => '✧', 'pingentes-e-escapularios' => '✦');
-                        if ($categories) : foreach ($categories as $category) :
-                            $icon = isset($icons[$category->slug]) ? $icons[$category->slug] : '✧'; ?>
-                            <a class="modavo-category-tile" href="<?php echo esc_url(add_query_arg('categoria', $category->slug, home_url('/'))); ?>"><span><?php echo esc_html($icon); ?></span><strong><?php echo esc_html($category->name); ?></strong><small>EXPLORAR COLEÇÃO ↗</small></a>
-                        <?php endforeach; else : ?>
-                            <p class="modavo-empty">As coleções serão exibidas assim que as categorias do PAP estiverem disponíveis.</p>
-                        <?php endif; ?>
-                    </div>
-                </section>
-
                 <?php if ($featured->have_posts()) : ?>
                 <section class="modavo-section modavo-featured-section" id="modavo-destaques">
                     <div class="modavo-section-heading"><span class="modavo-kicker">SELEÇÃO ESPECIAL</span><h2>Destaques MODAVO</h2><span class="modavo-heading-rule"></span><p>Peças selecionadas para elevar o essencial.</p></div>
@@ -316,7 +305,7 @@ final class MODAVO_Dark_Gold_Storefront {
                 </section>
                 <?php endif; ?>
 
-                <section class="modavo-section modavo-new-section">
+                <section class="modavo-section modavo-new-section" id="modavo-produtos">
                     <div class="modavo-section-heading"><span class="modavo-kicker">NOVIDADES NA CURADORIA</span><h2>Novas escolhas</h2><span class="modavo-heading-rule"></span></div>
                     <div class="modavo-product-grid">
                         <?php if ($latest->have_posts()) : while ($latest->have_posts()) : $latest->the_post(); echo self::product_card(get_the_ID()); endwhile; else : ?><p class="modavo-empty">Novas escolhas serão apresentadas em breve.</p><?php endif; wp_reset_postdata(); ?>
