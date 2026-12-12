@@ -1,4 +1,4 @@
-# Protocolo de liberação rápida — ELITE MEN LUXURY
+# Protocolo de liberação rápida — MODAVO
 
 Data de implantação: 10/12/2026
 
