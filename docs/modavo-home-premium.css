@@ -177,3 +177,12 @@
 @media(prefers-reduced-motion:reduce){
  #modavo-store #modavo-ranking .papafpro-card{transition:none!important}
 }
+
+/* Localize the PAP purchase action visually without changing affiliate URLs. */
+#modavo-store #modavo-ranking .papafpro-card__button{font-size:0!important}
+#modavo-store #modavo-ranking .papafpro-card__button:after{
+ content:"COMPRE JÁ";font-size:12px;line-height:1.2;font-weight:800;letter-spacing:.08em;
+}
+@media(max-width:600px){
+ #modavo-store #modavo-ranking .papafpro-card__button:after{font-size:10px}
+}
