@@ -16,7 +16,7 @@ jobs:
       - name: Obter código
         uses: actions/checkout@v4
         with:
-          ref: modavo-rebrand
+          ref: main
       - name: Sincronizar dados públicos dos anúncios
         env:
           MERCADOLIBRE_ACCESS_TOKEN: ${{ secrets.MERCADOLIBRE_ACCESS_TOKEN }}
