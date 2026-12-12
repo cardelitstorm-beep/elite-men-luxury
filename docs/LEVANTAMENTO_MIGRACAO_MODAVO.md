@@ -17,10 +17,10 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 - Documentação ativa de auditoria, protocolo de liberação, Linha Negra, ficha técnica e plano executivo alinhada com a versão MODAVO da branch de trabalho.
 
 ## Situação do repositório e branches
-- Repositório existente preservado: `cardelitstorm-beep/elite-men-luxury`.
+- Repositório existente preservado: repositório GitHub existente.
 - Branches identificadas: `main`, `modavo-rebrand` e outras branches históricas/de trabalho.
 - A branch `modavo-rebrand` já contém documentação e arquivos com identidade MODAVO.
-- O slug do repositório ainda contém o nome técnico antigo. Não foi renomeado: a conexão disponível permite ler e atualizar arquivos, mas não expõe uma operação segura de renomeação do repositório. Não criar outro repositório nem trocar URLs às cegas.
+- O nome técnico do repositório ainda precisa ser alterado para MODAVO. A conexão de automação utilizada nesta execução não oferece a operação administrativa de renomeação. Não criar outro repositório nem trocar URLs às cegas; concluir a renomeação pela administração do GitHub e depois revisar integrações e webhooks.
 - O histórico de commits não será reescrito. Commits antigos são trilha de auditoria imutável; a identidade atual deve ser MODAVO nos arquivos ativos e commits futuros.
 
 ## Inventário e preservação
@@ -31,9 +31,9 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 - A validação de redirecionamento dos links afiliados é uma rotina separada da consulta autenticada da API do Mercado Livre.
 
 ## Testes automáticos após a consolidação
-- A validação do catálogo na branch principal foi corrigida e passou: [GitHub Actions run 48907015419](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48907015419).
+- A validação do catálogo na branch principal foi corrigida e passou: [GitHub Actions run 48907015419](Execução #48907015419).
 - O teste confirmou a validação comercial e a integração da vitrine com `catalogo-publico.json`, incluindo busca, categoria e ordenação alfabética.
-- A auditoria de links afiliados na branch principal também passou: [GitHub Actions run 48906660791](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48906660791).
+- A auditoria de links afiliados na branch principal também passou: [GitHub Actions run 48906660791](Execução #48906660791).
 
 ## Resultado da auditoria de links na branch principal
 - Execução: [GitHub Actions run 48906660791](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48906660791), concluída com sucesso.
@@ -44,7 +44,7 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 - A contagem atual do arquivo ainda não reconcilia os 147 links informados pelo responsável. Não acrescentar links fictícios nem alterar a base para forçar a contagem; recuperar a fonte faltante e conciliar com os 147 registros declarados.
 
 ## Estado da sincronização API
-- Execução consultada: [GitHub Actions run 48906082768](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48906082768).
+- Execução consultada: [GitHub Actions run 48906082768](Execução #48906082768).
 - A execução consultou um único item, `MLB3552269945`, e recebeu HTTP 403 Forbidden com resposta HTML do Mercado Livre.
 - O log mostra que o secret `MERCADOLIBRE_ACCESS_TOKEN` foi disponibilizado ao job (valor mascarado). Portanto, essa falha não comprova ausência do secret; é necessário investigar autorização, escopo, conta autorizadora, bloqueio de requisição ou resposta de proteção do serviço.
 - Nenhum item foi sincronizado nessa execução e o catálogo original foi preservado.
@@ -56,7 +56,7 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 3. Conferir o relatório do artefato `auditoria-links-modavo` e reconciliar a lista completa de 147 links sem perda de registros.
 4. Corrigir e testar a sincronização API individual antes de habilitar lote.
 5. Revisar categorias, duplicidade real e campo separado de título SEO (`seo_title`), preservando o título original do Mercado Livre como referência.
-6. Avaliar eventual renomeação do slug do repositório somente quando houver permissão administrativa e plano de atualização das integrações, URLs e webhooks.
+6. Renomear o repositório existente para MODAVO e atualizar integrações, URLs e webhooks que dependam do endereço anterior.
 
 ## Limite desta entrega
 Esta etapa consolidou a branch principal e registrou o levantamento. Não representa uma substituição integral de todo o conteúdo de todas as branches, nem uma renomeação do slug do repositório, nem validação dos 147 links, nem publicação no WordPress.
