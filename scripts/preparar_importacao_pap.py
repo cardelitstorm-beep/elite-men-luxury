@@ -22,7 +22,7 @@ CLASSIFICATION = ROOT / "catalogo" / "classificacao_inventario.csv"
 RELEASES = ROOT / "pap" / "liberacoes.csv"
 PAP_EXPORT = ROOT / "pap" / "papafpro-export.csv"
 OUTPUT = ROOT / "dist" / "papafpro-importacao.csv"
-MAX_AGE_DAYS = 7
+MAX_AGE_DAYS = 7  # Limite conservador para dados e exportação recentes.
 
 PAP_HEADERS = [
     "ID", "Titulo", "Descricao", "Preco", "Link de Afiliado",
