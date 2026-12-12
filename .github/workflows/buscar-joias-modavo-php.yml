@@ -1,5 +1,11 @@
 name: Buscar 10 candidatas a joias MODAVO (PHP)
 on:
+  push:
+    branches:
+      - modavo-rebrand
+    paths:
+      - 'scripts/buscar_joias_modavo.php'
+      - '.github/workflows/buscar-joias-modavo-php.yml'
   workflow_dispatch:
 permissions:
   contents: read
