@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida a fila de publicação da ELITE MEN LUXURY conforme a régua operacional atual."""
+"""Valida a fila de publicação da MODAVO conforme a régua operacional atual."""
 import csv
 import re
 import sys
