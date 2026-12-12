@@ -30,7 +30,7 @@ Este fluxo prepara um CSV compatível com o PAP. Ele **não cadastra diretamente
 - O script também bloqueia IDs históricos 020, 033, 034, 037, 040, 042, 120, 137, 195 e 198, além do anúncio MLB3904601045. Não reativar sem orientação explícita.
 - Preço fica vazio no CSV porque é variável e deve ser consultado no anúncio. Imagem, descrição, avaliação, prós/contras e ranking só são preenchidos quando houver dados aprovados; nenhum dado é inventado.
 - O arquivo de exemplo do PAP serve somente para confirmar os cabeçalhos. Nenhum produto fictício ou URL de exemplo é usado.
-- Se a exportação do PAP estiver ausente, vazia ou incompatível, a execução falha sem gerar arquivo.
+- Se a exportação do PAP estiver ausente, o fluxo aguarda sem gerar arquivo. Se estiver vazia ou incompatível, a execução falha. Sem produtos liberados, não há CSV nem artefato.
 
 ## Cabeçalho PAP
 
