@@ -23,6 +23,7 @@ $searches = [
 
 function apiGet(string $path, string $token): array
 {
+    $responseHeaders = [];
     $ch = curl_init(API_BASE . $path);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
@@ -32,22 +33,50 @@ function apiGet(string $path, string $token): array
         CURLOPT_HTTPHEADER => [
             'Accept: application/json',
             'Authorization: Bearer ' . $token,
-            'User-Agent: MODAVO-ProductDiscovery/1.1',
+            'User-Agent: MODAVO-ProductDiscovery/1.2',
         ],
+        CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$responseHeaders): int {
+            $length = strlen($line);
+            $parts = explode(':', $line, 2);
+            if (count($parts) === 2) {
+                $name = strtolower(trim($parts[0]));
+                if (in_array($name, ['content-type', 'date', 'server', 'x-request-id', 'x-content-type-options', 'retry-after'], true)) {
+                    $responseHeaders[$name] = trim($parts[1]);
+                }
+            }
+            return $length;
+        },
     ]);
     $body = curl_exec($ch);
     $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlNumber = curl_errno($ch);
     $error = curl_error($ch);
     curl_close($ch);
     if ($body === false) {
-        throw new RuntimeException('Falha de conexão: ' . $error);
+        throw new RuntimeException('Falha cURL; errno=' . $curlNumber . '; erro=' . ($error ?: 'não informado'));
     }
     $data = json_decode($body, true);
     if ($status < 200 || $status >= 300 || !is_array($data)) {
-        $message = is_array($data)
-            ? (string)($data['message'] ?? $data['error'] ?? 'Resposta inválida')
-            : trim(strip_tags(substr((string)$body, 0, 180)));
-        throw new RuntimeException("HTTP {$status}: " . ($message ?: 'resposta não JSON'));
+        $safe = [];
+        if (is_array($data)) {
+            foreach (['code', 'error', 'message', 'status', 'blocked_by'] as $key) {
+                if (isset($data[$key]) && is_scalar($data[$key])) $safe[$key] = (string)$data[$key];
+            }
+        } else {
+            $snippet = trim(preg_replace('/\\s+/', ' ', strip_tags(substr((string)$body, 0, 900))) ?? '');
+            $snippet = preg_replace('/(?:APP_USR|TEST)-[A-Za-z0-9._-]+/i', '[REDACTED_TOKEN]', $snippet) ?? $snippet;
+            $snippet = preg_replace('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i', '[REDACTED_EMAIL]', $snippet) ?? $snippet;
+            $safe['body_preview'] = substr($snippet, 0, 500);
+        }
+        $diagnostic = [
+            'host' => 'api.mercadolibre.com',
+            'path' => parse_url($path, PHP_URL_PATH),
+            'http_status' => $status,
+            'curl_errno' => $curlNumber,
+            'response_headers' => $responseHeaders,
+            'response_body_safe' => $safe,
+        ];
+        throw new RuntimeException('DIAGNOSTICO_API=' . json_encode($diagnostic, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
     return $data;
 }
