@@ -30,6 +30,14 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 - Preservar URLs afiliadas, MLB, variações, comissão, preço, vendedor, status, datas e observações. Não deduplicar nem reescrever linhas históricas sem comparação por identificador e evidência.
 - A validação de redirecionamento dos links afiliados é uma rotina separada da consulta autenticada da API do Mercado Livre.
 
+## Resultado da auditoria de links na branch principal
+- Execução: [GitHub Actions run 48906660791](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48906660791), concluída com sucesso.
+- Artefato: `auditoria-links-modavo`, disponível na execução até 11/01/2027.
+- O arquivo `auditoria.csv` contém 146 registros de dados (147 linhas incluindo cabeçalho). Foram encontrados 145 URLs afiliadas distintas e uma linha sem URL: Link 043, que deve permanecer pendente até recuperar a URL original.
+- As 145 URLs retornaram HTTP 200 e chegaram ao domínio `www.mercadolivre.com.br`, mas todas terminaram em uma página de perfil/social do Mercado Livre, sem MLB identificável. Resultado: 145 `DESTINO_ML_ID_PENDENTE`.
+- Portanto, a execução comprova somente que os redirecionamentos alcançam o domínio do Mercado Livre. Não comprova destino de anúncio individual, comissão, atribuição afiliada ou disponibilidade.
+- A contagem atual do arquivo ainda não reconcilia os 147 links informados pelo responsável. Não acrescentar links fictícios nem alterar a base para forçar a contagem; recuperar a fonte faltante e conciliar com os 147 registros declarados.
+
 ## Estado da sincronização API
 - Execução consultada: [GitHub Actions run 48906082768](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48906082768).
 - A execução consultou um único item, `MLB3552269945`, e recebeu HTTP 403 Forbidden com resposta HTML do Mercado Livre.
