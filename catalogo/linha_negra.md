@@ -1,7 +1,7 @@
-# LINHA NEGRA — ELITE MEN LUXURY
+# MODAVO — LINHA NEGRA
 
 ## Objetivo
-Criar uma coleção masculina de acessórios pretos, com identidade visual própria, curadoria independente da linha dourada e decisões orientadas por métricas. Modelo comercial atual: afiliados do Mercado Livre, sem estoque próprio.
+Desenvolver uma coleção MODAVO de joias masculinas pretas, com identidade visual própria, curadoria independente da linha dourada e decisões orientadas por métricas. Modelo comercial atual: afiliados do Mercado Livre, sem estoque próprio.
 
 ## Posicionamento inicial
 - Estética: preta, urbana, sóbria e premium.
