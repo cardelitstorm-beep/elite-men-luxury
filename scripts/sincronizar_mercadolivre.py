@@ -43,6 +43,11 @@ def main():
     requested_id = os.environ.get("ML_ITEM_ID", "").strip()
     if dry_run and not requested_id:
         raise SystemExit("Diagnóstico exige ML_ITEM_ID de um único anúncio; nada foi alterado.")
+    if requested_id and (
+        not requested_id.startswith("MLB")
+        or not requested_id[3:].isdigit()
+    ):
+        raise SystemExit("ML_ITEM_ID inválido; informe um ID no formato MLB seguido de números. Nada foi alterado.")
 
     try:
         account = api_get("users/me", token)
@@ -63,6 +68,11 @@ def main():
         products = [p for p in products if p.get("item_id") == requested_id]
         if not products:
             raise SystemExit(f"Item {requested_id} não existe no catálogo; nada alterado.")
+        if len(products) != 1:
+            raise SystemExit(
+                f"Item {requested_id} aparece {len(products)} vezes no catálogo; "
+                "corrija a duplicidade antes de continuar. Nada foi alterado."
+            )
 
     if dry_run:
         product = products[0]
