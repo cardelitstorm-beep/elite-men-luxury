@@ -41,6 +41,11 @@ A categoria é definida pelo tipo real do produto, não pelo nome promocional us
 - `catalogo/`: pendências, candidatos e coleções especializadas.
 - `scripts/validar_catalogo.py`: validação dos bloqueios comerciais.
 
+
+## Auditorias operacionais
+
+- [Reconciliação das planilhas PAP — 12/12/2026](docs/RECONCILIACAO-PLANILHAS-PAP-2026-12-12.md): cruzamento 30/33 × 50, divergência de IDs e bloqueios antes da importação.
+
 ## Transparência
 
 A operação é de afiliados, sem estoque próprio ou revenda. Links de afiliados podem gerar comissão sem custo adicional ao comprador. Preços e disponibilidade podem mudar no Mercado Livre.
