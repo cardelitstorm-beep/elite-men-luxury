@@ -1,0 +1,7 @@
+name = "elite-men-luxury"
+compatibility_date = "2026-12-12"
+preview_urls = true
+previews = {}
+
+[assets]
+directory = "."
