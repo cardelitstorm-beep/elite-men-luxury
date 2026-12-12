@@ -84,3 +84,96 @@
 @media(prefers-reduced-motion:reduce){
  #modavo-store *,#modavo-store *:before,#modavo-store *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* === MODAVO x Marketplace card layout — targeted PAP Afiliados Pro markup ===
+   Visual hierarchy: large white product-photo stage, medium readable copy,
+   black/gold card shell, red purchase action. */
+#modavo-store #modavo-ranking .papafpro-layout-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:20px!important;align-items:stretch!important;width:100%!important;
+}
+#modavo-store #modavo-ranking .papafpro-card{
+ display:flex!important;flex-direction:column!important;min-width:0!important;
+ padding:12px!important;margin:0!important;height:100%!important;
+ background:#171615!important;color:#f8f5ef!important;
+ border:1px solid rgba(197,161,93,.42)!important;border-radius:6px!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.25)!important;overflow:hidden!important;
+ transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+}
+#modavo-store #modavo-ranking .papafpro-card:hover{
+ transform:translateY(-3px)!important;border-color:#c5a15d!important;
+ box-shadow:0 14px 30px rgba(0,0,0,.34)!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__image-wrapper{
+ display:block!important;width:100%!important;margin:0!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__image-area{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;aspect-ratio:1/1!important;height:auto!important;min-height:280px!important;
+ padding:12px!important;background:#fff!important;background-color:#fff!important;
+ border-radius:3px!important;overflow:hidden!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__image-link{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:100%!important;background:#fff!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__image{
+ display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+ max-height:100%!important;object-fit:contain!important;object-position:center!important;
+ background:#fff!important;padding:0!important;border:0!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__content{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ align-items:stretch!important;gap:9px!important;padding:14px 4px 4px!important;
+ background:#171615!important;color:#f8f5ef!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__title{
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ overflow:hidden!important;min-height:2.8em!important;margin:0!important;
+ color:#fff!important;font-family:Arial,Inter,sans-serif!important;
+ font-size:15px!important;line-height:1.4!important;font-weight:600!important;
+ letter-spacing:0!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__title a{color:#fff!important;text-decoration:none!important}
+#modavo-store #modavo-ranking .papafpro-card__description{
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;
+ overflow:hidden!important;min-height:4.5em!important;margin:0!important;
+ color:#c9c1b5!important;font-family:Arial,Inter,sans-serif!important;
+ font-size:13px!important;line-height:1.5!important;font-weight:400!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__price{
+ display:block!important;margin:2px 0 0!important;color:#ead8ad!important;
+ font-size:19px!important;line-height:1.25!important;font-weight:750!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-height:44px!important;margin-top:auto!important;padding:11px 14px!important;
+ background:#d71920!important;background-image:none!important;color:#fff!important;
+ border:1px solid #ef343b!important;border-radius:4px!important;
+ font-size:12px!important;font-weight:800!important;letter-spacing:.08em!important;
+ text-transform:uppercase!important;text-decoration:none!important;box-shadow:none!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__button:hover{
+ background:#a90f16!important;color:#fff!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__badge{
+ background:#c5a15d!important;color:#171615!important;border-radius:2px!important;
+ font-size:10px!important;font-weight:800!important;letter-spacing:.04em!important;
+}
+@media(max-width:1050px){
+ #modavo-store #modavo-ranking .papafpro-layout-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+ #modavo-store #modavo-ranking .papafpro-card__image-area{min-height:250px!important}
+}
+@media(max-width:600px){
+ #modavo-store #modavo-ranking .papafpro-layout-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #modavo-store #modavo-ranking .papafpro-card{padding:7px!important}
+ #modavo-store #modavo-ranking .papafpro-card__image-area{min-height:0!important;padding:7px!important}
+ #modavo-store #modavo-ranking .papafpro-card__content{gap:7px!important;padding:10px 2px 2px!important}
+ #modavo-store #modavo-ranking .papafpro-card__title{font-size:12px!important;min-height:2.8em!important}
+ #modavo-store #modavo-ranking .papafpro-card__description{font-size:11px!important;line-height:1.45!important;min-height:4.35em!important}
+ #modavo-store #modavo-ranking .papafpro-card__price{font-size:16px!important}
+ #modavo-store #modavo-ranking .papafpro-card__button{min-height:39px!important;padding:9px 7px!important;font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #modavo-store #modavo-ranking .papafpro-card{transition:none!important}
+}
