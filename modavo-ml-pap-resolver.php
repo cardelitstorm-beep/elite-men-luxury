@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MODAVO — Resolvedor Mercado Livre para PAP
  * Description: Confere e corrige em lotes os produtos PAP existentes usando os links Mercado Livre, mantendo-os como rascunho.
- * Version: 0.3.0
+ * Version: 0.3.1
  * Author: MODAVO
  */
 if (!defined('ABSPATH')) { exit; }
@@ -46,8 +46,8 @@ final class MODAVO_ML_PAP_Resolver {
         if (!$html) return new WP_Error('empty_page', 'Anúncio sem conteúdo legível.');
         $meta = function($property, $attribute) use ($html) {
             $p = preg_quote($property, '/'); $a = preg_quote($attribute, '/');
-            if (preg_match('/<meta[^>]+'.$a.'=["\\']'.$p.'["\\'][^>]+content=["\\']([^"\\']*)/i', $html, $m) ||
-                preg_match('/<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+'.$a.'=["\\']'.$p.'["\\']/i', $html, $m)) return html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
+            if (preg_match('/<meta[^>]+'.$a.'=["\']'.$p.'["\'][^>]+content=["\']([^"\']*)/i', $html, $m) ||
+                preg_match('/<meta[^>]+content=["\']([^"\']*)["\'][^>]+'.$a.'=["\']'.$p.'["\']/i', $html, $m)) return html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
             return '';
         };
         $title = $meta('og:title','property');
