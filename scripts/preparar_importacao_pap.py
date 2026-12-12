@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prepara CSV para PAP Afiliados Pro sem cadastrar nem publicar produtos.
+O gerador falha fechado: sem exportação atual ou liberação explícita, não cria arquivo.
 
 Fonte: inventario.csv + auditoria.csv + classificacao_inventario.csv.
 Exige liberação explícita em pap/liberacoes.csv e exportação atual do PAP.
