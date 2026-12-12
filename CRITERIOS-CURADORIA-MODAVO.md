@@ -7,29 +7,37 @@ A curadoria deve priorizar exclusivamente os produtos com melhor desempenho come
 
 Não criar nota mínima ou volume mínimo arbitrários. Comparar os produtos disponíveis entre si e priorizar os mais vendidos e melhor avaliados. Se vendas ou avaliação não estiverem visíveis/comprovadas, manter o registro como pendente de validação; não estimar nem preencher por suposição.
 
+## Requisitos comerciais obrigatórios
+- Preço mínimo de entrada: R$ 80,00. Confirmar o preço atual no anúncio antes de aprovar; preço histórico não comprova preço atual.
+- Comissão mínima: 12%, confirmada para o link/anúncio específico no painel de afiliados. Todas as faixas iguais ou superiores a 12% são aceitas; não existe teto nem exigência de 32%.
+- Comissão não substitui desempenho comercial e não pode ser presumida a partir de registros históricos.
+- Registrar data e evidência de cada verificação. Preço e comissão não confirmados mantêm o produto pendente, fora da vitrine.
+
 ## Exclusões obrigatórias
 - Duplicidade: não cadastrar duas vezes o mesmo anúncio, item_id ou URL de afiliado. Também sinalizar possível duplicidade por produto/modelo, mesmo que o link seja diferente; só manter variações reais comprovadas (por exemplo, tamanho ou comprimento) quando fizer sentido comercial.
 - Compra internacional: excluir anúncios com origem, vendedor ou envio internacional/China/importação. Não basta o anúncio estar em português ou aparecer no marketplace brasileiro.
 - Produto sem identificação segura ou sem link de afiliado resolvido: manter pendente, nunca publicar.
 - Não inserir relógios, usados ou itens fora das cinco categorias oficiais da MODAVO.
+- Manter em quarentena vendedor com alerta relevante de reputação até reauditoria atualizada; não tratar alerta histórico como aprovação nem como reprovação definitiva sem nova evidência.
 
 ## Dados a registrar por produto
 - URL de afiliado recebida e URL de destino resolvida.
 - ID do anúncio (quando disponível).
 - Título real do anúncio.
 - Categoria oficial: Correntes e colares; Pulseiras; Anéis; Kits; Pingentes e escapulários.
-- Preço em BRL, somente se observado e com data de consulta.
+- Preço atual em BRL e data da consulta.
 - Nota média e quantidade de avaliações, somente se observadas.
 - Volume de vendas, mantendo exatamente a faixa/expressão exibida no anúncio (ex.: +500 vendidos).
 - Vendedor efetivo e evidência de origem/envio nacional.
 - Comissão, somente quando confirmada no painel de afiliados.
+- URL da imagem principal do anúncio, verificada.
 - Status de curadoria e motivo objetivo de pendência/exclusão.
 
 ## Estados operacionais
 - recebido: link chegou, ainda não analisado.
 - em análise: anúncio e dados sendo verificados.
-- pendente: falta evidência de vendas, avaliação, vendedor, origem nacional ou outro dado.
-- aprovado: produto único, nacional, identificado e competitivo em vendas/avaliação.
+- pendente: falta evidência de vendas, avaliação, vendedor, origem nacional, preço, comissão, imagem ou outro dado essencial.
+- aprovado: produto único, nacional, identificado, preço atual >= R$80, comissão confirmada >=12% e competitivo em vendas/avaliação.
 - excluído: duplicado, internacional ou fora dos critérios.
 
 ## Regra de publicação
