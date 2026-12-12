@@ -17,7 +17,7 @@ Plugin WordPress para apresentar a curadoria MODAVO em uma experiência premium,
 6. Mantenha a página em rascunho/pré-visualização até validar imagens, links, preços e responsividade.
 
 ## Shortcodes
-- \`[modavo_home]\`: página completa com cabeçalho, hero, categorias, destaques, mais vendidos (somente quando houver métrica de vendas), novidades e disclosure.
+- \`[modavo_home]\`: página completa com cabeçalho, hero, índice de categorias no topo, destaques, mais vendidos (somente quando houver métrica de vendas), novidades e disclosure.
 - \`[modavo_vitrine categoria="aneis" limite="8" titulo="Anéis selecionados"]\`: vitrine filtrada por slug da categoria PAP.
 
 ## Dados e integridade
