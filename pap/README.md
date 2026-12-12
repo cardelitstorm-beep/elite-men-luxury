@@ -40,6 +40,10 @@ O gerador usa os 13 cabeçalhos do arquivo de exemplo disponível na Library: 8 
 
 Nenhum item está pré-liberado em `pap/liberacoes.csv`. A lista começa vazia intencionalmente. Os rascunhos já existentes no PAP não serão recriados. Nenhum produto será importado automaticamente.
 
-## Bloqueio de integridade histórica
+## Reconciliação de integridade histórica
 
-O histórico confirmado pelo usuário registra uma base de 147 referências, enquanto `inventario.csv` e `auditoria.csv` atualmente contêm 146 linhas cada. A referência divergente ainda não foi reconciliada. O gerador bloqueia qualquer importação enquanto o inventário não atingir a base de 147 e as quantidades de inventário/auditoria não coincidirem. Não criar uma linha artificial para fechar a contagem.
+Na conferência da branch `modavo-rebrand`, `inventario.csv` e `auditoria.csv` têm 146 registros cada, sem IDs internos duplicados e com correspondência exata de IDs entre os dois arquivos. O Link 043 existe como registro pendente, sem URL/produto identificados; não deve ser preenchido por inferência.
+
+A planilha de reconciliação histórica recuperada registra que os totais alegados de 143/144/145 referências não foram reconciliados e que apenas 60 referências operacionais estavam consolidadas naquele acervo (21 na frente ativa e 39 no arquivo). Portanto, não há evidência primária suficiente para afirmar que a base correta seja 147 nem para inventar uma referência faltante.
+
+O gerador valida correspondência exata de IDs entre inventário e auditoria e bloqueia duplicidades. Não impõe uma contagem total histórica não comprovada. A divergência histórica permanece documentada até surgir a fonte primária integral.
