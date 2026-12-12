@@ -97,7 +97,7 @@ print(f"Produtos em validação de publicação: {len(publication)}")
 print(f"Fila de auditoria: {len(audit_queue)} produtos elegíveis (inclui bloqueados para investigação)")
 print(f"Excluídos comercialmente: {len(inventory) - len(audit_queue)} registros preservados no histórico")
 print(f"Produtos sem número de vendas identificável: {unknown_sales}")
-print("ORDEM DE AUDITORIA (vendas decrescentes; sem faixa especial de comissão):"
+print("ORDEM DE AUDITORIA (vendas decrescentes; sem faixa especial de comissão):")
 for position, item in enumerate(audit_queue, 1):
     sold = sales_count(item)
     commission = number(item.get("comissao_percentual"))
