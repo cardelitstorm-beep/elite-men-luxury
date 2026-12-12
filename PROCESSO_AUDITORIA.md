@@ -1,4 +1,4 @@
-# Processo de auditoria — ELITE MEN LUXURY
+# Processo de auditoria — MODAVO
 
 ## Objetivo
 Auditar e desenvolver o inventário completo, priorizando produtos comercialmente viáveis e protegendo a confiança da marca. Durante a campanha de Natal, considerar prazo real por CEP, disponibilidade e capacidade de entrega.
@@ -20,7 +20,7 @@ Dados ausentes devem ser marcados como pendência e não presumidos. Não invent
 ## Bloqueios objetivos
 Bloquear automaticamente somente quando houver:
 1. Preço anunciado abaixo de **R$ 80**.
-2. Incompatibilidade clara do produto com o posicionamento/categoria da ELITE MEN LUXURY.
+2. Incompatibilidade clara do produto com o posicionamento/categoria da MODAVO.
 3. Fraude, irregularidade grave ou informação enganosa comprovada.
 4. Duplicidade real de anúncio/link.
 5. Origem internacional incompatível com a regra operacional de fornecedores nacionais.
@@ -28,7 +28,7 @@ Bloquear automaticamente somente quando houver:
 Um mesmo produto pode apresentar mais de um motivo de bloqueio; registrar todos, sem contar o produto duas vezes.
 
 ## Pendências monitoráveis — não reprovar automaticamente
-- Comissão inferior a 32%, não informada ou ainda não reconfirmada: pendência que impede publicação no site.
+- Comissão inferior a 12%, não informada ou ainda não reconfirmada: pendência que impede publicação no site.
 - Vendedor efetivo ainda não identificado, quando o link e o anúncio estão recuperados.
 - Estoque, nota, volume de vendas, reclamações ou reputação sem dados completos.
 - Material-base, composição, método/espessura do banho, garantia e documentação técnica ainda não apresentados.
@@ -39,7 +39,7 @@ Registrar a pendência, buscar confirmação e acompanhar; não inventar dados n
 
 ## Critérios comerciais e de qualidade
 - Piso de preço do inventário: **R$ 80**.
-- **Comissão mínima para publicação no site: 32%**, confirmada para o link/anúncio específico. Produtos abaixo de 32% ou com comissão ausente/não confirmada ficam fora da vitrine; podem permanecer no inventário como candidatos em análise. Registrar percentual e ganho bruto estimado. Não tratar comissão ausente como fraude.
+- **Comissão mínima para publicação no site: 12%**, confirmada para o link/anúncio específico. Produtos abaixo de 12% ou com comissão ausente/não confirmada ficam fora da vitrine; podem permanecer no inventário como candidatos em análise. Registrar percentual e ganho bruto estimado. Não tratar comissão ausente como fraude.
 - Conferir link, destino, título, fotos, vendedor indicado e vendedor efetivo quando acessível.
 - Avaliar nota e volume de vendas como sinais, não como prova isolada de qualidade.
 - Investigar sinais concretos de reclamações recorrentes ou graves sobre banho descascando/escurecendo, fechos, defeitos, material divergente, entrega e atendimento.
