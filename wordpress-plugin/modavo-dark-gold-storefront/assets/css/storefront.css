@@ -113,3 +113,26 @@
  .modavo-hero-product span{font-size:11px}
  .modavo-hero-product-placeholder{min-height:220px}
 }
+
+
+/* MODAVO final product-card layout: responsive grid, compact copy, red CTA */
+.modavo-product-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.modavo-product-info{min-width:0;padding:14px;display:flex;flex-direction:column}
+.modavo-product-info h3{font:600 14px/1.35 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
+.modavo-product-info>p{font:400 11px/1.45 Arial,Helvetica,sans-serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.modavo-product-bottom{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #eee8dd}
+.modavo-buy{order:1;width:100%;justify-content:center;background:#d71920;color:#fff;border-radius:4px;padding:12px 10px;font-size:10px;font-weight:900;letter-spacing:1px;text-align:center}
+.modavo-buy:hover,.modavo-buy:focus{background:#a90f16;color:#fff}
+.modavo-price{order:2;text-align:center;font-size:14px}
+.modavo-price-note{order:2;text-align:center;color:#756d62;font:10px/1.4 Arial,Helvetica,sans-serif}
+@media(min-width:1001px) and (max-width:1279px){.modavo-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:721px) and (max-width:1000px){.modavo-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+ .modavo-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .modavo-product-info{padding:10px}
+ .modavo-product-info h3{font-size:12px;line-height:1.3}
+ .modavo-product-info>p{font-size:10px;line-height:1.35;-webkit-line-clamp:3}
+ .modavo-buy{font-size:9px;padding:11px 7px}
+ .modavo-price{font-size:12px}
+ .modavo-price-note{font-size:9px}
+}
