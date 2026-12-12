@@ -2,28 +2,41 @@ name: Sincronizar catálogo MODAVO com Mercado Livre
 on:
   workflow_dispatch:
     inputs:
+      codigo_branch:
+        description: "Versão do código para executar"
+        required: true
+        default: "fix/ml-api-diagnostics-safe-sync"
+        type: choice
+        options:
+          - fix/ml-api-diagnostics-safe-sync
       item_id:
-        description: "ID de um único anúncio para validar (vazio = lote completo)"
-        required: false
+        description: "ID de um único anúncio para validar"
+        required: true
         default: "MLB3552269945"
         type: string
+      dry_run:
+        description: "Diagnóstico sem gravar no catálogo (mantenha ativado)"
+        required: true
+        default: true
+        type: boolean
 permissions:
   contents: write
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Obter código
+      - name: Obter código da versão selecionada
         uses: actions/checkout@v4
         with:
-          ref: main
-      - name: Sincronizar dados públicos dos anúncios
+          ref: ${{ inputs.codigo_branch }}
+      - name: Diagnosticar ou sincronizar anúncios
         env:
           MERCADOLIBRE_ACCESS_TOKEN: ${{ secrets.MERCADOLIBRE_ACCESS_TOKEN }}
           ML_ITEM_ID: ${{ inputs.item_id }}
+          ML_DRY_RUN: ${{ inputs.dry_run }}
         run: python scripts/sincronizar_mercadolivre.py
       - name: Salvar catálogo atualizado
-        if: success()
+        if: success() && inputs.dry_run == false
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -32,5 +45,5 @@ jobs:
             echo "Catálogo já está atualizado."
           else
             git commit -m "Sincroniza catálogo MODAVO com API do Mercado Livre"
-            git push
+            git push origin "HEAD:${{ inputs.codigo_branch }}"
           fi
