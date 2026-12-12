@@ -41,6 +41,7 @@ jobs:
         run: python scripts/preparar_importacao_pap.py
 
       - name: Disponibilizar CSV para revisão
+        if: ${{ hashFiles('dist/papafpro-importacao.csv') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: modavo-pap-importacao
