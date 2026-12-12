@@ -72,3 +72,19 @@ Consulta realizada no site `selfless-hologram-tastemaker.wpcomstaging.com`, tipo
 
 ### Consequência operacional
 O único item identificado com imagem destacada nesta consulta é o PAP 150. Os outros registros sem imagem destacada não devem ser considerados prontos para importação. Isso não prova que inexistam outras imagens reutilizáveis em anúncios externos; apenas confirma que não estão associadas como imagem destacada nesses registros PAP.
+
+
+## Segunda imagem de produto localizada e conferência pública dos anúncios
+A biblioteca de mídia do WordPress contém também:
+- Mídia **148**: `Pulseira Grumet Lacraia 9mm — MATRI JOIAS`, WebP 922×1024, com texto alternativo identificando a pulseira masculina Grumet Lacraia 9 mm. URL: `https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/modavo-pulseira-grumet-lacraia-9mm-matri.webp`.
+- Essa imagem não está associada como imagem destacada a um produto PAP. Não associar ao produto de 13 mm (PAP 76), pois a medida não corresponde. A imagem só pode ser usada no candidato 9 mm se o link e a identidade do anúncio forem confirmados.
+
+### Sinais encontrados em resultados públicos do Mercado Livre
+- MLB3552269945 / Grumet Flat 6 mm: resultado público consultado exibe R$117,80 no Pix, nota 4,6 com 1.189 opiniões, mais de 1.000 vendidos, estoque disponível e vendedor MATRI JOIAS. O anúncio informa variações de comprimento. O PAP 150 já possui imagem destacada.
+- MLB4878931054 / Grumet Lacraia 9 mm: resultados públicos exibem nota 4,7 e mais de 500 vendidos, mas os preços variam conforme oferta/cupom e a quantidade de opiniões aparece diferente entre variantes (197/209). Não fixar preço sem abrir a oferta pelo link afiliado no momento da aprovação.
+- Os resultados públicos não confirmam a comissão do programa de afiliados. A comissão de 22% que aparece no inventário é histórica/registrada, não substitui confirmação atual no painel.
+
+### Decisão atualizada
+- Grumet Flat 6 mm: manter o PAP 150 existente; não importar duplicata.
+- Grumet Lacraia 9 mm: imagem correspondente localizada e link existente no inventário (`https://meli.la/2ZpWs1U`), mas não há produto PAP correspondente confirmado nesta verificação. Manter como candidato em validação, sem importar até confirmar preço no anúncio afiliado e comissão atual >=12%, além da origem/envio nacional.
+- Não emitir ainda lote PAP de 50: a auditoria encontrou apenas duas imagens de produtos identificadas na biblioteca, insuficientes para cumprir a regra de foto utilizável para todo o lote.
