@@ -100,6 +100,9 @@ def main() -> int:
     audit_rows = read_csv(AUDIT)
     classification_rows = read_csv(CLASSIFICATION)
     release_rows = read_csv(RELEASES)
+    if not PAP_EXPORT.exists():
+        print("AGUARDANDO: pap/papafpro-export.csv ainda não foi fornecido. Nenhuma importação foi gerada.")
+        return 0
     pap_rows = read_csv(PAP_EXPORT)
 
     if not pap_rows:
@@ -291,10 +294,8 @@ def main() -> int:
     if errors:
         raise ValueError("Pré-validação bloqueou a geração:\n- " + "\n- ".join(errors))
     if not selected:
-        raise ValueError(
-            "Nenhum produto foi explicitamente liberado em pap/liberacoes.csv. "
-            "Nenhum CSV de importação foi gerado."
-        )
+        print("Nenhum produto explicitamente liberado em pap/liberacoes.csv. Nenhuma importação foi gerada.")
+        return 0
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open("w", encoding="utf-8-sig", newline="") as handle:
