@@ -68,6 +68,16 @@ if (!extension_loaded('curl')) {
     exit(2);
 }
 
+// Pré-teste isolado: valida o token sem registrar nem exibir seu conteúdo ou dados do perfil.
+try {
+    apiGet('/users/me', $token);
+    echo "DIAGNOSTICO_AUTENTICACAO: OK — /users/me aceitou o token.\n";
+} catch (Throwable $e) {
+    fwrite(STDERR, "DIAGNOSTICO_AUTENTICACAO: FALHOU — " . $e->getMessage() . "\n");
+    fwrite(STDERR, "Busca interrompida antes das consultas de catálogo. Nenhum token foi exibido.\n");
+    exit(3);
+}
+
 $all = [];
 $errors = [];
 foreach ($searches as $category => $terms) {
