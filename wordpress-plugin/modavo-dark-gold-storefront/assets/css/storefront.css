@@ -213,3 +213,88 @@
 .modavo-buy:hover,.modavo-buy:focus{background:#a90f16!important;color:#fff!important}
 .modavo-disclosure{background:#201c16!important}
 .modavo-disclosure p{color:#d1c6b4!important}
+
+
+/* MODAVO marketplace redesign — light product-first layout for Elementor.
+   Only the identity strip and footer stay dark; the shopping canvas is light. */
+#modavo-store{
+  --mv-bg:#f4f5f7;--mv-bg-soft:#ffffff;--mv-card:#ffffff;
+  --mv-text:#242424;--mv-muted:#666b73;--mv-line:#e2e5e9;
+  background:#f4f5f7!important;color:#242424!important;
+}
+#modavo-store .modavo-header{
+  background:#111111!important;color:#f7f2e8!important;
+  border-bottom:3px solid #c5a15d!important;
+  padding-top:12px!important;padding-bottom:10px!important;
+}
+#modavo-store .modavo-brand-signature{
+  min-height:94px!important;
+  background:#fff!important;color:#252525!important;
+  border-bottom:1px solid #e5e5e5!important;
+}
+#modavo-store .modavo-brand-signature:after{background:#c5a15d!important}
+#modavo-store .modavo-brand-signature h1{color:#262626!important}
+#modavo-store .modavo-brand-signature h1 span{color:#b38a43!important}
+#modavo-store .modavo-brand-signature p{color:#626262!important}
+#modavo-store .modavo-eyebrow{color:#9a7535!important}
+#modavo-store #mais-vendidos{
+  background:#f4f5f7!important;color:#242424!important;
+  padding:24px clamp(12px,2vw,30px) 48px!important;
+}
+#modavo-store #mais-vendidos .modavo-section-heading h2{
+  color:#242424!important;font-family:Arial,Helvetica,sans-serif!important;
+  font-size:24px!important;font-weight:700!important;
+}
+#modavo-store #mais-vendidos .modavo-section-heading p{color:#686868!important}
+#modavo-store #modavo-ranking{background:transparent!important;color:#242424!important}
+#modavo-store #modavo-ranking .papafpro-layout-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;
+}
+#modavo-store #modavo-ranking .papafpro-card{
+  background:#fff!important;color:#242424!important;
+  border:1px solid #e1e4e8!important;border-radius:7px!important;
+  box-shadow:0 2px 9px rgba(20,30,45,.07)!important;
+  padding:12px!important;
+}
+#modavo-store #modavo-ranking .papafpro-card:hover{
+  border-color:#c5a15d!important;
+  box-shadow:0 8px 22px rgba(20,30,45,.12)!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__image-area,
+#modavo-store #modavo-ranking .papafpro-card__image-link,
+#modavo-store #modavo-ranking .papafpro-card__image{
+  background:#fff!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__image-area{
+  min-height:0!important;aspect-ratio:1/1!important;padding:8px!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__content{
+  background:#fff!important;color:#242424!important;padding:12px 2px 2px!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__title,
+#modavo-store #modavo-ranking .papafpro-card__title a{
+  color:#242424!important;font-size:14px!important;font-weight:650!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__description{
+  color:#666!important;font-size:12px!important;line-height:1.5!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__button{
+  background:#d71920!important;color:#fff!important;border-color:#d71920!important;
+  border-radius:4px!important;min-height:42px!important;
+}
+#modavo-store #modavo-ranking .papafpro-card__button:hover{background:#a90f16!important}
+#modavo-store .modavo-footer{
+  background:#111!important;color:#c9c1b5!important;
+}
+@media(max-width:1050px){
+  #modavo-store #modavo-ranking .papafpro-layout-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+  #modavo-store .modavo-header{background:#111!important}
+  #modavo-store .modavo-brand-signature{min-height:82px!important}
+  #modavo-store #mais-vendidos{padding:16px 10px 30px!important}
+  #modavo-store #modavo-ranking .papafpro-layout-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #modavo-store #modavo-ranking .papafpro-card{padding:7px!important}
+  #modavo-store #modavo-ranking .papafpro-card__title{font-size:12px!important}
+  #modavo-store #modavo-ranking .papafpro-card__description{font-size:10px!important}
+}
