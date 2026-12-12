@@ -3,68 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10100f">
-  <meta name="description" content="ELITE MEN LUXURY — curadoria de estilo masculino, acessórios e peças selecionadas com critério.">
-  <title>ELITE MEN LUXURY | Seu estilo. Sua elite.</title>
+  <meta name="theme-color" content="#102A56">
+  <meta name="description" content="MODAVO — joias masculinas, curadoria de estilo e escolhas com personalidade.">
+  <title>MODAVO | Sua presença merece joias à altura.</title>
   <style>
-    :root{color-scheme:dark;--bg:#10100f;--panel:#191917;--panel2:#20201d;--gold:#d5b46b;--gold2:#b89550;--muted:#aaa69b;--line:#39362e;--white:#f7f4ed}
+    :root{color-scheme:light;--blue:#2457D6;--navy:#102A56;--ink:#172B4D;--sky:#A9C8FF;--paper:#FAF8F3;--white:#fff;--muted:#63718A;--line:#E3E9F2;--soft:#F1F5FC;--shadow:0 18px 50px rgba(16,42,86,.10)}
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;line-height:1.6}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
     a{color:inherit}
-    .wrap{width:min(1120px,calc(100% - 40px));margin:auto}
-    .topline{height:3px;background:linear-gradient(90deg,#80602b,var(--gold),#80602b)}
-    header{border-bottom:1px solid var(--line);background:#10100fee}
-    .nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-    .brand{color:var(--gold);font-size:19px;font-weight:800;letter-spacing:3px;text-decoration:none}
-    .navlinks{display:flex;gap:25px}
-    .navlinks a{font-size:13px;color:#d1cec5;text-decoration:none}
-    .navlinks a:hover,.navlinks a:focus-visible{color:var(--gold)}
-    .hero{padding:92px 0 84px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#3a3020 0%,#191917 42%,var(--bg) 78%)}
-    .eyebrow{color:var(--gold);font-size:11px;font-weight:bold;letter-spacing:3px;text-transform:uppercase}
-    h1{max-width:850px;margin:16px auto;color:var(--white);font-size:clamp(36px,7vw,68px);line-height:1.04;letter-spacing:1px}
-    h1 span{color:var(--gold)}
-    .hero p{max-width:610px;margin:18px auto 30px;color:#c6c1b5;font-size:17px}
-    .button{display:inline-block;padding:13px 22px;border:1px solid var(--gold2);border-radius:3px;background:var(--gold2);color:#111;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:1.2px}
-    .button:hover,.button:focus-visible{background:var(--gold);border-color:var(--gold)}
-    .trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#151512}
-    .trustgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:22px 0;text-align:center}
-    .trust strong{display:block;color:var(--gold);font-size:12px;letter-spacing:1px}
-    .trust span{color:var(--muted);font-size:12px}
-    section{padding:66px 0}
-    .sectionhead{text-align:center;margin-bottom:30px}
-    h2{margin:8px 0;color:var(--gold);font-size:clamp(25px,4vw,34px);line-height:1.2}
-    .sectionhead p{margin:8px auto 0;max-width:620px;color:var(--muted)}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-    .product{min-height:250px;padding:22px 18px;border:1px solid var(--line);border-radius:5px;background:linear-gradient(145deg,var(--panel2),var(--panel));display:flex;flex-direction:column;align-items:flex-start}
-    .product .number{color:#81775f;font-size:11px;letter-spacing:2px}
-    .price{margin:4px 0 14px;color:var(--gold);font-size:20px;font-weight:800}
-    .product-note{margin:0 0 12px;color:#c8ad76;font-size:11px}.commission{margin:0 0 10px;color:#c8ad76;font-size:12px}.commission.priority{color:var(--gold);font-weight:800}
-    .product-link{display:inline-block;margin-top:14px;padding:10px 12px;border:1px solid var(--gold2);border-radius:3px;color:var(--gold);text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.8px}
-    .product-link:hover,.product-link:focus-visible{background:var(--gold2);color:#111}
-    .product h3{margin:18px 0 7px;color:var(--white);font-size:17px}
-    .product p{margin:0 0 18px;color:var(--muted);font-size:13px}
-    .status{margin-top:auto;padding:5px 9px;border:1px solid #655333;border-radius:20px;color:var(--gold);font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
-    .audit{background:#171714;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-    .auditgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-    .audititem{padding:20px;border-left:2px solid var(--gold2);background:#1d1d19}
-    .audititem strong{display:block;margin-bottom:6px;color:var(--white)}
-    .audititem p{margin:0;color:var(--muted);font-size:13px}
-    .closing{text-align:center;padding:58px 0}
-    .closing p{max-width:600px;margin:12px auto 0;color:var(--muted)}
-    footer{padding:25px 0;border-top:1px solid var(--line);text-align:center;color:#898579;font-size:12px}
-    footer strong{display:block;margin-bottom:5px;color:var(--gold);letter-spacing:2px}
-    :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-
-    .catalog-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:0 0 12px}
-    .catalog-tools input,.catalog-tools select{width:100%;min-width:0;padding:13px 12px;border:1px solid var(--line);border-radius:3px;background:#191917;color:var(--white);font:inherit;font-size:13px}
-    .catalog-tools input:focus,.catalog-tools select:focus{outline:2px solid var(--gold);outline-offset:2px}
-    .catalog-status{margin:0 0 18px;color:var(--muted);font-size:12px;text-align:center}
-    .catalog-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line)}
+    .wrap{width:min(1160px,calc(100% - 44px));margin:auto}
+    .topline{height:5px;background:linear-gradient(90deg,var(--navy),var(--blue),var(--sky))}
+    header{position:sticky;top:0;z-index:5;background:rgba(16,42,86,.97);color:var(--white);box-shadow:0 5px 22px rgba(16,42,86,.12)}
+    .nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}
+    .brandmark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(169,200,255,.65);border-radius:12px;color:white;font-weight:900;font-size:21px;letter-spacing:-2px}
+    .brandname{font-size:20px;font-weight:850;letter-spacing:3px;line-height:1}
+    .brandtag{display:block;margin-top:5px;color:#C7D8F6;font-size:9px;letter-spacing:1.8px;text-transform:uppercase}
+    .navlinks{display:flex;align-items:center;gap:28px}
+    .navlinks a{color:#E8F0FF;text-decoration:none;font-size:13px;font-weight:650}
+    .navlinks a:hover,.navlinks a:focus-visible{color:var(--sky)}
+    .navcta{padding:10px 16px;border:1px solid rgba(255,255,255,.5);border-radius:999px}
+    .hero{overflow:hidden;position:relative;padding:76px 0 70px;background:radial-gradient(ellipse at 15% 10%,rgba(169,200,255,.30),transparent 38%),linear-gradient(120deg,#F8FAFF 0%,#EEF4FF 52%,#FAF8F3 100%)}
+    .hero:after{content:"";position:absolute;width:440px;height:440px;border:1px solid rgba(36,87,214,.10);border-radius:50%;right:-160px;top:-210px;box-shadow:0 0 0 42px rgba(36,87,214,.025),0 0 0 86px rgba(36,87,214,.02);pointer-events:none}
+    .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:64px}
+    .hero-art{min-height:360px;display:grid;place-items:center;position:relative}
+    .emblem{width:min(330px,78vw);aspect-ratio:1;border-radius:34% 66% 56% 44% / 43% 39% 61% 57%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#E4EDFF);border:1px solid rgba(36,87,214,.16);box-shadow:var(--shadow);transform:rotate(-5deg)}
+    .emblem-inner{width:72%;height:72%;border:1px solid rgba(36,87,214,.22);border-radius:30% 70% 48% 52% / 45% 36% 64% 55%;display:grid;place-items:center;transform:rotate(5deg);background:linear-gradient(145deg,#F9FBFF,#EAF1FF)}
+    .emblem-m{font-size:clamp(100px,18vw,170px);font-weight:900;line-height:1;letter-spacing:-18px;padding-right:18px;color:var(--blue);text-shadow:8px 10px 0 rgba(16,42,86,.08)}
+    .orbit{position:absolute;width:370px;height:370px;border:1px solid rgba(36,87,214,.15);border-radius:50%;transform:rotate(24deg)}
+    .orbit:before,.orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 7px rgba(36,87,214,.10)}
+    .orbit:before{top:34px;left:66px}.orbit:after{right:28px;bottom:92px;background:var(--navy)}
+    .eyebrow{color:var(--blue);font-size:11px;font-weight:850;letter-spacing:2.7px;text-transform:uppercase}
+    h1{max-width:680px;margin:14px 0 18px;color:var(--navy);font-size:clamp(40px,6.1vw,68px);line-height:1.04;letter-spacing:-2.4px}
+    .hero p{max-width:510px;margin:0 0 28px;color:#53647E;font-size:17px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;border-radius:999px;background:var(--blue);color:white;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.8px;box-shadow:0 10px 22px rgba(36,87,214,.20);transition:transform .2s,background .2s}
+    .button:hover,.button:focus-visible{background:var(--navy);transform:translateY(-2px)}
+    .trust{background:var(--navy);color:white}
+    .trustgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:22px 0;text-align:center}
+    .trust strong{display:block;color:#fff;font-size:12px;letter-spacing:1px}
+    .trust span{color:#C5D5F2;font-size:12px}
+    section{padding:72px 0}
+    .sectionhead{text-align:center;margin:0 auto 34px;max-width:700px}
+    h2{margin:9px 0;color:var(--navy);font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-1px}
+    .sectionhead p{margin:10px auto 0;color:var(--muted);font-size:15px}
+    .categories{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+    .category{min-height:112px;padding:20px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:7px;box-shadow:0 7px 22px rgba(16,42,86,.035)}
+    .category b{color:var(--navy);font-size:14px}
+    .category span{color:var(--muted);font-size:11px}
+    .catalog{background:#fff}
+    .catalog-tools{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:0 0 12px}
+    .catalog-tools input,.catalog-tools select{width:100%;min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:#FBFCFF;color:var(--ink);font:inherit;font-size:14px}
+    .catalog-tools input:focus,.catalog-tools select:focus{outline:2px solid var(--sky);outline-offset:2px}
+    .catalog-status{margin:0 0 22px;color:var(--muted);font-size:12px;text-align:center}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .product{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 9px 26px rgba(16,42,86,.055);display:flex;flex-direction:column;min-height:290px}
+    .product-top{height:112px;display:grid;place-items:center;background:linear-gradient(135deg,#F1F6FF,#E5EEFF);color:var(--blue)}
+    .product-symbol{width:56px;height:56px;border:1px solid rgba(36,87,214,.24);border-radius:18px;display:grid;place-items:center;font-size:26px;font-weight:800}
+    .product-body{padding:20px;display:flex;flex-direction:column;flex:1}
+    .product-kicker{color:var(--blue);font-size:10px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
+    .product h3{margin:9px 0 8px;color:var(--navy);font-size:17px;line-height:1.35}
+    .price{margin:2px 0 16px;color:var(--muted);font-size:13px;font-weight:650;line-height:1.5}
+    .product-link{margin-top:auto;display:flex;justify-content:center;padding:12px;border-radius:999px;background:var(--blue);color:white;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.5px}
+    .product-link:hover,.product-link:focus-visible{background:var(--navy)}
+    .catalog-empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #CBD7EA;border-radius:16px;background:#FBFCFF}
+    .trust-section{background:var(--soft)}
+    .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .benefit{padding:24px;border:1px solid #E0E8F5;border-radius:16px;background:#fff}
+    .benefit strong{display:block;margin-bottom:8px;color:var(--navy);font-size:15px}
+    .benefit p{margin:0;color:var(--muted);font-size:13px}
+    .closing{padding:64px 0;background:linear-gradient(115deg,var(--navy),#183D79);color:white;text-align:center}
+    .closing .eyebrow{color:#BBD1FF}
+    .closing h2{color:white}
+    .closing p{max-width:620px;margin:12px auto 0;color:#D6E2F7}
+    footer{padding:30px 0;background:#0B2044;color:#C8D7F1;text-align:center;font-size:11px}
+    footer .footerbrand{display:block;margin-bottom:7px;color:#fff;font-weight:900;letter-spacing:3px;font-size:15px}
+    footer a{color:#DCE8FF}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    @media(max-width:760px){.catalog-tools{grid-template-columns:1fr}.catalog-tools input,.catalog-tools select{font-size:16px}}
-    @media(max-width:760px){.nav{padding:16px 0;flex-direction:column}.navlinks{gap:18px}.hero{padding:70px 0 62px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.auditgrid{grid-template-columns:1fr}.trustgrid{gap:8px}.trust span{font-size:11px}}
-    @media(max-width:390px){.wrap{width:min(100% - 28px,1120px)}.brand{font-size:16px;letter-spacing:2px}.navlinks{gap:12px}.navlinks a{font-size:12px}.grid{gap:10px}.product{padding:16px 13px}}
+    :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+    @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:18px}.hero-art{min-height:260px;order:2}.hero-copy{order:1;text-align:center}.hero p{margin-left:auto;margin-right:auto}.emblem{width:230px}.orbit{width:270px;height:270px}.categories{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.benefits{grid-template-columns:1fr}.navlinks{gap:14px}}
+    @media(max-width:520px){.wrap{width:min(100% - 30px,1160px)}.nav{min-height:70px}.brandname{font-size:17px}.brandtag{font-size:8px}.navlinks a:not(.navcta){display:none}.hero{padding:55px 0 48px}.hero-art{min-height:225px}.emblem{width:195px}.orbit{width:230px;height:230px}.trustgrid{grid-template-columns:1fr;gap:14px;padding:20px 0}.trustgrid>div{display:flex;justify-content:space-between;gap:10px;text-align:left}.trust span{text-align:right}.categories{grid-template-columns:repeat(2,1fr)}section{padding:55px 0}.catalog-tools{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.product{min-height:0}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   </style>
 </head>
@@ -72,38 +90,66 @@
   <div class="topline" aria-hidden="true"></div>
   <header>
     <div class="wrap nav">
-      <a class="brand" href="#inicio" aria-label="ELITE MEN LUXURY — início">ELITE MEN LUXURY</a>
+      <a class="brand" href="#inicio" aria-label="MODAVO — início">
+        <span class="brandmark" aria-hidden="true">M</span>
+        <span><span class="brandname">MODAVO</span><span class="brandtag">Estilo com personalidade</span></span>
+      </a>
       <nav class="navlinks" aria-label="Navegação principal">
+        <a href="#categorias">Categorias</a>
         <a href="#colecao">Coleção</a>
-        <a href="#criterios">Nossa curadoria</a>
+        <a href="#sobre">Nossa curadoria</a>
+        <a class="navcta" href="#colecao">Explorar</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero" id="inicio">
-      <div class="wrap">
-        <div class="eyebrow">Elegância em cada escolha</div>
-        <h1>SEU ESTILO.<br><span>SUA ELITE.</span></h1>
-        <p>Uma seleção masculina guiada por estilo, presença e atenção aos detalhes. Qualidade vem antes de qualquer oferta.</p>
-        <a class="button" href="#colecao">CONHEÇA A CURADORIA</a>
+  <main id="inicio">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit"></div>
+          <div class="emblem"><div class="emblem-inner"><div class="emblem-m">M</div></div></div>
+        </div>
+        <div class="hero-copy">
+          <div class="eyebrow">Joias masculinas · Curadoria MODAVO</div>
+          <h1>Sua presença merece joias à altura.</h1>
+          <p>Descubra seu estilo. Escolha com confiança. Uma seleção masculina para expressar personalidade em cada detalhe.</p>
+          <a class="button" href="#colecao">ENCONTRE SUA PRÓXIMA ESCOLHA <span aria-hidden="true">→</span></a>
+        </div>
       </div>
     </section>
 
     <div class="trust">
       <div class="wrap trustgrid">
-        <div><strong>CURADORIA CRITERIOSA</strong><span>Seleção antes da publicação</span></div>
-        <div><strong>QUALIDADE EM FOCO</strong><span>Materiais e reputação avaliados</span></div>
-        <div><strong>TRANSPARÊNCIA</strong><span>Relação clara com o público</span></div>
+        <div><strong>CURADORIA COM CRITÉRIO</strong><span>Seleção cuidadosa de produtos</span></div>
+        <div><strong>ESCOLHAS CONSCIENTES</strong><span>Informações claras antes da compra</span></div>
+        <div><strong>TRANSPARÊNCIA</strong><span>Relação aberta com o público</span></div>
       </div>
     </div>
 
-    <section id="colecao">
+    <section id="categorias">
       <div class="wrap">
         <div class="sectionhead">
-          <div class="eyebrow">Catálogo em teste comercial</div>
-          <h2>Joias e acessórios masculinos</h2>
-          <p>Produtos liberados para teste comercial, selecionados a partir do inventário oficial. Preços e disponibilidade podem mudar no Mercado Livre. Os links são de afiliado; podemos receber comissão sem custo adicional ao comprador.</p>
+          <div class="eyebrow">Encontre seu estilo</div>
+          <h2>Detalhes que fazem presença.</h2>
+          <p>Peças masculinas para acompanhar seu jeito de ser, do essencial ao marcante.</p>
+        </div>
+        <div class="categories">
+          <a class="category" href="#colecao"><b>Correntes</b><span>Presença em cada detalhe</span></a>
+          <a class="category" href="#colecao"><b>Pulseiras</b><span>Estilo no pulso</span></a>
+          <a class="category" href="#colecao"><b>Braceletes</b><span>Personalidade marcante</span></a>
+          <a class="category" href="#colecao"><b>Anéis</b><span>Um toque só seu</span></a>
+          <a class="category" href="#colecao"><b>Pingentes</b><span>Significado e expressão</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog" id="colecao">
+      <div class="wrap">
+        <div class="sectionhead">
+          <div class="eyebrow">Seleção MODAVO</div>
+          <h2>Escolhas com personalidade.</h2>
+          <p>Conheça peças selecionadas. Preços, condições e disponibilidade são definidos pelo vendedor e podem mudar no Mercado Livre.</p>
         </div>
         <div class="catalog-tools" aria-label="Ferramentas do catálogo">
           <label class="sr-only" for="product-search">Buscar produtos</label>
@@ -118,62 +164,54 @@
             <option>Kits e conjuntos</option>
             <option>Acessórios</option>
           </select>
-          <label class="sr-only" for="product-sort">Ordenar produtos</label>
-          <select id="product-sort">
-            <option value="default">Ordem do inventário</option>
-            <option value="price-asc">Menor preço</option>
-            <option value="price-desc">Maior preço</option>
-            <option value="commission">Prioridade: comissão ≥32%</option>
-            <option value="name">Nome A–Z</option>
-          </select>
         </div>
-        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Carregando catálogo atualizado…</p>
+        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Preparando a seleção…</p>
         <div class="grid" id="product-grid" aria-live="polite"></div>
-        <div class="catalog-empty" id="catalog-empty" hidden>Nenhum produto encontrado com esses filtros.</div>
+        <div class="catalog-empty" id="catalog-empty" hidden>Nossa seleção está sendo preparada. Volte em breve para conhecer as próximas escolhas.</div>
       </div>
     </section>
 
-    <section class="audit" id="criterios">
+    <section class="trust-section" id="sobre">
       <div class="wrap">
         <div class="sectionhead">
-          <div class="eyebrow">Nosso padrão</div>
-          <h2>Excelência antes da escala</h2>
-          <p>Nenhum link entra no catálogo apenas por oferecer uma comissão alta. Cada oportunidade precisa merecer a confiança da marca.</p>
+          <div class="eyebrow">O jeito MODAVO</div>
+          <h2>Estilo com critério. Escolhas com confiança.</h2>
+          <p>Mais do que encontrar uma peça, queremos que você escolha sabendo o que está levando.</p>
         </div>
-        <div class="auditgrid">
-          <div class="audititem"><strong>01 · Produto e vendedor</strong><p>Análise de materiais, descrição, reputação, avaliações e recorrência de reclamações.</p></div>
-          <div class="audititem"><strong>02 · Viabilidade comercial</strong><p>Preço mínimo operacional de R$ 80. Comissão, vendedor, estoque, reputação e comprovação complementar ficam registrados e monitorados; bloqueios seguem as regras essenciais da operação.</p></div>
-          <div class="audititem"><strong>03 · Validação do link</strong><p>Conferência do destino, funcionamento do link de afiliado e registro dos indicadores.</p></div>
+        <div class="benefits">
+          <div class="benefit"><strong>Curadoria antes da oferta</strong><p>Priorizamos produtos que passam por critérios internos de seleção e conferência.</p></div>
+          <div class="benefit"><strong>Informação transparente</strong><p>Consulte descrição, características, condições e avaliações diretamente na página do vendedor.</p></div>
+          <div class="benefit"><strong>Compra com o parceiro</strong><p>A compra é realizada no Mercado Livre, conforme as condições apresentadas na página do produto.</p></div>
         </div>
       </div>
     </section>
 
     <section class="closing">
       <div class="wrap">
-        <div class="eyebrow">ELITE MEN LUXURY</div>
-        <h2>Estilo com critério. Escolhas com confiança.</h2>
-        <p>Estamos preparando uma vitrine de ofertas selecionadas. Os produtos serão publicados após aprovação, com seus links de afiliado correspondentes.</p>
+        <div class="eyebrow">MODAVO</div>
+        <h2>Seu estilo. Sua escolha. Sua presença.</h2>
+        <p>Explore a seleção e encontre os detalhes que combinam com você.</p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <strong>ELITE MEN LUXURY</strong>
-      <div>Alguns links publicados poderão ser links de afiliados. Podemos receber comissão por compras qualificadas, sem custo adicional ao comprador.</div>
-      <div>© <span id="year">2026</span> ELITE MEN LUXURY. Todos os direitos reservados.</div>
+      <span class="footerbrand">MODAVO</span>
+      <div>Alguns links desta vitrine são links de afiliados. Podemos receber comissão por compras qualificadas, sem custo adicional para você.</div>
+      <div style="margin-top:8px">© <span id="year">2026</span> MODAVO. Todos os direitos reservados.</div>
     </div>
   </footer>
+
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
     (() => {
-      const INVENTORY_URL = 'https://raw.githubusercontent.com/cardelitstorm-beep/elite-men-luxury/main/inventario.csv';
+      const INVENTORY_URL = 'catalogo-publico.json';
       const grid = document.getElementById('product-grid');
       const status = document.getElementById('catalog-status');
       const empty = document.getElementById('catalog-empty');
       const search = document.getElementById('product-search');
       const category = document.getElementById('category-filter');
-      const sort = document.getElementById('product-sort');
       let products = [];
 
       function parseCSV(text) {
@@ -211,35 +249,27 @@
         return Number.isFinite(number) ? number : null;
       }
 
-      function commission(value) {
-        const number = Number(String(value || '').replace('%', '').replace(',', '.').trim());
-        return Number.isFinite(number) ? number : null;
-      }
-
       function safe(value) {
         return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       }
 
       function render() {
         const term = search.value.trim().toLocaleLowerCase('pt-BR');
-        let visible = products.filter(product =>
+        const visible = products.filter(product =>
           (!category.value || product.category === category.value) &&
-          (!term || (product.title + ' ' + product.id + ' ' + product.category).toLocaleLowerCase('pt-BR').includes(term))
+          (!term || (product.title + ' ' + product.category).toLocaleLowerCase('pt-BR').includes(term))
         );
-        if (sort.value === 'price-asc') visible.sort((a,b) => a.price-b.price);
-        if (sort.value === 'price-desc') visible.sort((a,b) => b.price-a.price);
-        if (sort.value === 'commission') visible.sort((a,b) => (Number(b.commission >= 32) - Number(a.commission >= 32)) || ((b.commission ?? -1) - (a.commission ?? -1)));
-        if (sort.value === 'name') visible.sort((a,b) => a.title.localeCompare(b.title,'pt-BR'));
         grid.innerHTML = visible.map(product => `
           <article class="product">
-            <span class="number">${safe(product.category.toLocaleUpperCase('pt-BR'))} · ${safe(product.id)}</span>
-            <h3>${safe(product.title)}</h3>
-            <div class="price">${product.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div>
-            <div class="commission ${product.commission !== null && product.commission >= 32 ? 'priority' : ''}">${product.commission === null ? 'Comissão a confirmar' : `Comissão: ${product.commission.toLocaleString('pt-BR')}%${product.commission >= 32 ? ' · prioridade' : ''}`}</div>
-            <span class="status">Teste comercial</span>
-            <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER OFERTA NO MERCADO LIVRE</a>
+            <div class="product-top" aria-hidden="true"><span class="product-symbol">M</span></div>
+            <div class="product-body">
+              <span class="product-kicker">${safe(product.category)}</span>
+              <h3>${safe(product.title)}</h3>
+              <div class="price">Consulte preço e disponibilidade no anúncio</div>
+              <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>
+            </div>
           </article>`).join('');
-        status.textContent = `${visible.length} de ${products.length} produtos disponíveis · dados sincronizados com o inventário oficial.`;
+        status.textContent = visible.length ? `${visible.length} escolha(s) na seleção MODAVO.` : 'Nenhum produto disponível com este filtro.';
         empty.hidden = visible.length !== 0;
       }
 
@@ -247,33 +277,48 @@
         try {
           const response = await fetch(INVENTORY_URL, {cache:'no-store'});
           if (!response.ok) throw new Error('HTTP ' + response.status);
-          const csv = await response.text();
-          products = parseCSV(csv).filter(row => {
-            const state = (row.status || '').toLocaleLowerCase('pt-BR');
-            const price = money(row.preco_brl);
-            return ['aprovado','liberado para teste'].includes(state) &&
-              price !== null && price >= 80 &&
-              /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.url_original || '') &&
-              Boolean((row.produto_identificado || '').trim()) &&
-              !/envio internacional|origem internacional|china/i.test(row.observacoes || '');
-          }).map(row => ({
-            id: row.id_link || '—',
-            title: row.produto_identificado,
-            url: row.url_original,
-            price: money(row.preco_brl),
-            commission: commission(row.comissao_percentual),
-            category: categoryOf(row.produto_identificado)
-          }));
+          const catalog = await response.json();
+          const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
+          const seen = new Set();
+          const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
+          products = rows.filter(row => {
+            const price = money(row.price);
+            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
+            const sourceTitle = String(row.title || '').trim();
+            const validProduct = Boolean(sourceTitle);
+            const itemId = String(row.item_id || '').trim().toUpperCase();
+            const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
+            const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
+            if (!validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+            seen.add(duplicateKey);
+            return true;
+          }).map(row => {
+            const sourceTitle = String(row.title || '').trim();
+            const seoTitle = String(row.seo_title || '').trim();
+            const inferred = categoryOf(seoTitle || sourceTitle);
+            const savedCategory = String(row.category || '').trim();
+            const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
+            return {
+              title: seoTitle || sourceTitle,
+              sourceTitle,
+              url: row.affiliate_url || row.url,
+              price: money(row.price),
+              category: finalCategory
+            };
+          });
           render();
         } catch (error) {
-          status.textContent = 'Não foi possível atualizar o catálogo agora. Tente novamente em instantes.';
+          status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
           grid.innerHTML = '';
-          console.error('Falha ao carregar inventário ELITE MEN LUXURY:', error);
+          empty.hidden = false;
+          console.error('Falha ao carregar seleção MODAVO:', error);
         }
       }
 
-      [search, category, sort].forEach(control => control.addEventListener('input', render));
-      [category, sort].forEach(control => control.addEventListener('change', render));
+      [search, category].forEach(control => {
+        control.addEventListener('input', render);
+        control.addEventListener('change', render);
+      });
       loadCatalog();
     })();
   </script>
