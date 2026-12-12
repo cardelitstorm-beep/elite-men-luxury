@@ -1,6 +1,17 @@
 name: Preparar importação de produtos MODAVO no PAP
 
 on:
+  push:
+    branches:
+      - modavo-rebrand
+    paths:
+      - 'inventario.csv'
+      - 'auditoria.csv'
+      - 'catalogo/classificacao_inventario.csv'
+      - 'pap/liberacoes.csv'
+      - 'pap/papafpro-export.csv'
+      - 'scripts/preparar_importacao_pap.py'
+      - '.github/workflows/preparar-importacao-pap.yml'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +34,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Verificar sintaxe do gerador
+        run: python -m py_compile scripts/preparar_importacao_pap.py
 
       - name: Validar e preparar CSV PAP
         run: python scripts/preparar_importacao_pap.py
