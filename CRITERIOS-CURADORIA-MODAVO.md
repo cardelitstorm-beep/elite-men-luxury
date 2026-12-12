@@ -16,12 +16,13 @@ Não criar nota mínima ou volume mínimo arbitrários. Comparar os produtos dis
 ## Exclusões obrigatórias
 - Duplicidade: não cadastrar duas vezes o mesmo anúncio, item_id ou URL de afiliado. Também sinalizar possível duplicidade por produto/modelo, mesmo que o link seja diferente; só manter variações reais comprovadas (por exemplo, tamanho ou comprimento) quando fizer sentido comercial.
 - Compra internacional: excluir anúncios com origem, vendedor ou envio internacional/China/importação. Não basta o anúncio estar em português ou aparecer no marketplace brasileiro.
-- Produto sem identificação segura ou sem link de afiliado resolvido: manter pendente, nunca publicar.
+- Produto sem identificação segura: excluir da seleção atual.
+- **Foto utilizável e link de afiliado válido são requisitos de entrada obrigatórios. Se faltar qualquer um dos dois, pular o candidato imediatamente e selecionar outro. Não cadastrar como rascunho, não deixar ocupando vaga como pendência e não tentar completar depois.**
 - Não inserir relógios, usados ou itens fora das cinco categorias oficiais da MODAVO.
 - Manter em quarentena vendedor com alerta relevante de reputação até reauditoria atualizada; não tratar alerta histórico como aprovação nem como reprovação definitiva sem nova evidência.
 
 ## Dados a registrar por produto
-- URL de afiliado recebida e URL de destino resolvida.
+- URL de afiliado válida e testada, com destino resolvido (obrigatória antes do cadastro).
 - ID do anúncio (quando disponível).
 - Título real do anúncio.
 - Categoria oficial: Correntes e colares; Pulseiras; Anéis; Kits; Pingentes e escapulários.
@@ -30,13 +31,14 @@ Não criar nota mínima ou volume mínimo arbitrários. Comparar os produtos dis
 - Volume de vendas, mantendo exatamente a faixa/expressão exibida no anúncio (ex.: +500 vendidos).
 - Vendedor efetivo e evidência de origem/envio nacional.
 - Comissão, somente quando confirmada no painel de afiliados.
-- URL da imagem principal do anúncio, verificada.
+- URL/foto principal utilizável, verificada (obrigatória antes do cadastro).
 - Status de curadoria e motivo objetivo de pendência/exclusão.
 
 ## Estados operacionais
 - recebido: link chegou, ainda não analisado.
 - em análise: anúncio e dados sendo verificados.
-- pendente: falta evidência de vendas, avaliação, vendedor, origem nacional, preço, comissão, imagem ou outro dado essencial.
+- pendente: somente para candidato que já tenha foto utilizável e link de afiliado válido, mas aguarde confirmação de algum dado comercial secundário antes da aprovação.
+- candidato sem foto utilizável OU sem link de afiliado válido: pular e substituir; não criar cadastro.
 - aprovado: produto único, nacional, identificado, preço atual >= R$80, comissão confirmada >=12% e competitivo em vendas/avaliação.
 - excluído: duplicado, internacional ou fora dos critérios.
 
