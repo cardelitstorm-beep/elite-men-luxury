@@ -30,6 +30,11 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 - Preservar URLs afiliadas, MLB, variações, comissão, preço, vendedor, status, datas e observações. Não deduplicar nem reescrever linhas históricas sem comparação por identificador e evidência.
 - A validação de redirecionamento dos links afiliados é uma rotina separada da consulta autenticada da API do Mercado Livre.
 
+## Testes automáticos após a consolidação
+- A validação do catálogo na branch principal foi corrigida e passou: [GitHub Actions run 48907015419](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48907015419).
+- O teste confirmou a validação comercial e a integração da vitrine com `catalogo-publico.json`, incluindo busca, categoria e ordenação alfabética.
+- A auditoria de links afiliados na branch principal também passou: [GitHub Actions run 48906660791](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48906660791).
+
 ## Resultado da auditoria de links na branch principal
 - Execução: [GitHub Actions run 48906660791](https://github.com/cardelitstorm-beep/elite-men-luxury/actions/runs/48906660791), concluída com sucesso.
 - Artefato: `auditoria-links-modavo`, disponível na execução até 11/01/2027.
