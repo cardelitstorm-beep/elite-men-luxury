@@ -163,3 +163,30 @@
  .modavo-category-tile{min-height:138px;padding:16px 8px}
  .modavo-category-tile strong{font-size:15px;min-height:40px}
 }
+
+/* MODAVO 0.1.3 — larger product imagery and accessible zoom */
+.modavo-hero-inner{grid-template-columns:.35fr 1.65fr;gap:28px}
+.modavo-hero-products{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.modavo-hero-product:nth-child(2),.modavo-hero-product:nth-child(3){margin-top:0}
+.modavo-hero-product:nth-child(even){transform:translateY(28px)}
+.modavo-hero-product-image{height:300px}
+.modavo-product-photo{cursor:zoom-in}
+.modavo-product-image{transform-origin:center;transition:transform .35s ease}
+.modavo-product-card:hover .modavo-product-image{transform:scale(1.07)}
+.modavo-product-zoom{position:absolute;right:10px;top:10px;z-index:3;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(197,161,93,.65);border-radius:50%;background:rgba(255,255,255,.94);color:#211a10;font-size:21px;line-height:1;cursor:zoom-in;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.modavo-product-zoom:hover,.modavo-product-zoom:focus{background:#211a10;color:#f2e8d2;outline:2px solid #c5a15d;outline-offset:2px}
+.modavo-zoom-viewer{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(10,9,8,.94);cursor:zoom-out}
+.modavo-zoom-viewer.is-open{display:flex}
+.modavo-zoom-viewer img{display:block;max-width:min(92vw,1200px);max-height:88vh;width:auto;height:auto;object-fit:contain;background:#fff;box-shadow:0 20px 70px rgba(0,0,0,.5)}
+.modavo-zoom-close{position:absolute;top:18px;right:22px;width:46px;height:46px;border:1px solid rgba(229,207,157,.65);border-radius:50%;background:#1b1711;color:#f2e8d2;font-size:28px;cursor:pointer}
+@media(min-width:1001px){.modavo-hero-inner{min-height:570px}.modavo-hero-products{min-height:440px}.modavo-hero-product-image{height:320px}}
+@media(max-width:1000px){.modavo-hero-inner{grid-template-columns:.55fr 1.45fr}.modavo-hero-product-image{height:230px}}
+@media(max-width:720px){
+ .modavo-hero-inner{grid-template-columns:1fr}
+ .modavo-hero-products{grid-template-columns:repeat(2,minmax(0,1fr));max-width:540px;gap:10px}
+ .modavo-hero-product:nth-child(even){transform:none}
+ .modavo-hero-product-image{height:175px}
+ .modavo-hero-product{padding:8px}
+ .modavo-product-zoom{width:34px;height:34px;right:7px;top:7px}
+ .modavo-zoom-viewer{padding:12px}
+}
