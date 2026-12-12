@@ -164,6 +164,11 @@
             <option>Kits e conjuntos</option>
             <option>Acessórios</option>
           </select>
+          <label class="sr-only" for="product-sort">Ordenar produtos</label>
+          <select id="product-sort" aria-label="Ordenar produtos">
+            <option value="name-asc">Nome: A a Z</option>
+            <option value="name-desc">Nome: Z a A</option>
+          </select>
         </div>
         <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Preparando a seleção…</p>
         <div class="grid" id="product-grid" aria-live="polite"></div>
@@ -212,6 +217,7 @@
       const empty = document.getElementById('catalog-empty');
       const search = document.getElementById('product-search');
       const category = document.getElementById('category-filter');
+      const sort = document.getElementById('product-sort');
       let products = [];
 
       function parseCSV(text) {
@@ -259,6 +265,10 @@
           (!category.value || product.category === category.value) &&
           (!term || (product.title + ' ' + product.category).toLocaleLowerCase('pt-BR').includes(term))
         );
+        visible.sort((a, b) => {
+          const comparison = a.title.localeCompare(b.title, 'pt-BR');
+          return sort.value === 'name-desc' ? -comparison : comparison;
+        });
         grid.innerHTML = visible.map(product => `
           <article class="product">
             <div class="product-top" aria-hidden="true"><span class="product-symbol">M</span></div>
@@ -315,7 +325,7 @@
         }
       }
 
-      [search, category].forEach(control => {
+      [search, category, sort].forEach(control => {
         control.addEventListener('input', render);
         control.addEventListener('change', render);
       });
