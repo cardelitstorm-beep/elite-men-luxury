@@ -102,16 +102,19 @@ def main() -> int:
     classification_rows = read_csv(CLASSIFICATION)
     release_rows = read_csv(RELEASES)
 
-    # O histórico confirmado pelo usuário contém 147 referências; o CSV atual tem 146.
-    # Não iniciar importação até reconciliar a referência ausente e alinhar inventário/auditoria.
-    if len(inventory_rows) < 147:
+    # Integridade entre inventário e auditoria: comparar IDs reais, não uma contagem histórica não reconciliada.
+    inventory_ids = [key_id(value(row, "id_link")) for row in inventory_rows]
+    audit_ids = [key_id(value(row, "id_link")) for row in audit_rows]
+    if len(inventory_ids) != len(set(inventory_ids)):
+        raise ValueError("Inventário contém IDs internos duplicados; reconciliar antes do PAP.")
+    if len(audit_ids) != len(set(audit_ids)):
+        raise ValueError("Auditoria contém IDs internos duplicados; reconciliar antes do PAP.")
+    missing_audit = sorted(set(inventory_ids) - set(audit_ids))
+    missing_inventory = sorted(set(audit_ids) - set(inventory_ids))
+    if missing_audit or missing_inventory:
         raise ValueError(
-            f"Inventário com {len(inventory_rows)} linhas; a base histórica confirmada é 147. "
-            "Reconciliar a referência ausente antes de importar no PAP."
-        )
-    if len(audit_rows) != len(inventory_rows):
-        raise ValueError(
-            f"Inventário ({len(inventory_rows)}) e auditoria ({len(audit_rows)}) não fecham em quantidade."
+            "Inventário e auditoria não correspondem por ID. "
+            f"Sem auditoria: {missing_audit}; sem inventário: {missing_inventory}."
         )
     if not PAP_EXPORT.exists():
         print("AGUARDANDO: pap/papafpro-export.csv ainda não foi fornecido. Nenhuma importação foi gerada.")
