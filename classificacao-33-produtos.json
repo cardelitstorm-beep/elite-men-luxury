@@ -1,0 +1,193 @@
+{
+  "brand": "MODAVO",
+  "purpose": "Classificação dos 33 produtos já cadastrados no PAP para sincronização com o catálogo GitHub.",
+  "categories": [
+    "Correntes e colares",
+    "Pulseiras",
+    "Anéis",
+    "Kits",
+    "Pingentes e escapulários"
+  ],
+  "source_reference": "IDs dos registros PAP preservados apenas como referência de correspondência; não são IDs de produto do GitHub.",
+  "classification": [
+    {
+      "pap_reference_id": 98,
+      "title": "Kit de Joias Masculinas Cordão e Pulseira Lacraia 13mm Moeda",
+      "category": "Kits"
+    },
+    {
+      "pap_reference_id": 100,
+      "title": "Corrente Tijolinho 1mm + Pingente Nossa Senhora Aparecida Banhado",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 92,
+      "title": "Dedeira Comendador Ajustável Banhado Ouro 18k Masculina",
+      "category": "Anéis"
+    },
+    {
+      "pap_reference_id": 93,
+      "title": "Corrente masculina com pingente ferradura banhada a ouro",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 94,
+      "title": "Medalha São Bento Duplaface + Cordão 60cm Banhado a Ouro 18K",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 89,
+      "title": "Escapulário masculino São Bento Rei18K Banhado a Ouro 18K, 60 cm",
+      "category": "Pingentes e escapulários"
+    },
+    {
+      "pap_reference_id": 90,
+      "title": "Corrente Masculina Minimalista 1mm Cruz Banhado Ouro 18k 70cm",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 91,
+      "title": "Corrente masculina com pingente Miguel Arcanjo banhada a ouro, 50 cm",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 86,
+      "title": "Kit Completo Colar + Pulseira + Pingente 4mm Banhado a Ouro",
+      "category": "Kits"
+    },
+    {
+      "pap_reference_id": 87,
+      "title": "Corrente masculina + pingente anunciada banhada a ouro 24K",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 88,
+      "title": "Escapulário masculino São Bento Rei18K Banhado a Ouro 18K, 50 cm",
+      "category": "Pingentes e escapulários"
+    },
+    {
+      "pap_reference_id": 83,
+      "title": "Medalha São Bento Duplaface + Cordão Baian 60cm Banhado a Ouro 18K",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 84,
+      "title": "Anel Masculino Banhado Ouro 18 K Pedra Onix Natural",
+      "category": "Anéis"
+    },
+    {
+      "pap_reference_id": 85,
+      "title": "Escapulário São Jorge Banhado a Ouro 18K, 60 cm",
+      "category": "Pingentes e escapulários"
+    },
+    {
+      "pap_reference_id": 80,
+      "title": "Kit Cordão + Pulseira Tijolinho 3mm Masculino Banhados a Ouro",
+      "category": "Kits"
+    },
+    {
+      "pap_reference_id": 81,
+      "title": "Anel Masculino São Bento Cruz Sagrada Banhado Ouro 18k",
+      "category": "Anéis"
+    },
+    {
+      "pap_reference_id": 82,
+      "title": "Kit Corrente + Pulseira + Pingente Banhado a Ouro 18K",
+      "category": "Kits"
+    },
+    {
+      "pap_reference_id": 77,
+      "title": "Pulseira Grumet 13mm Moeda Antiga",
+      "category": "Pulseiras"
+    },
+    {
+      "pap_reference_id": 78,
+      "title": "Escapulário masculino Nossa Senhora + Jesus Banhado a Ouro 18K",
+      "category": "Pingentes e escapulários"
+    },
+    {
+      "pap_reference_id": 79,
+      "title": "Anel Masculino Banhado Ouro 18k Pedra Vermelha Granada",
+      "category": "Anéis"
+    },
+    {
+      "pap_reference_id": 74,
+      "title": "Kit Corrente + Pulseira Banhado a Ouro 18K + Pingente Cruz",
+      "category": "Kits"
+    },
+    {
+      "pap_reference_id": 75,
+      "title": "Pulseira Masculina Grumet Flat 4mm Banhada a Ouro 18k",
+      "category": "Pulseiras"
+    },
+    {
+      "pap_reference_id": 76,
+      "title": "Pulseira Masculina 13mm Grumet Lacraia Banhada a Ouro 18k",
+      "category": "Pulseiras"
+    },
+    {
+      "pap_reference_id": 71,
+      "title": "Pulseira Masculina Grumet Flat 6mm Banhada a Ouro 18K",
+      "category": "Pulseiras"
+    },
+    {
+      "pap_reference_id": 72,
+      "title": "Pulseira bracelete fechado 10 mm banhado",
+      "category": "Pulseiras"
+    },
+    {
+      "pap_reference_id": 73,
+      "title": "Pulseira Masculina Grumet Dupla 13mm + Embalagem Presente",
+      "category": "Pulseiras"
+    },
+    {
+      "pap_reference_id": 70,
+      "title": "Corrente Piastrine 2 mm com pingente Estrela de Davi",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 67,
+      "title": "Corrente Grumet 2,5 mm — 50 cm",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 69,
+      "title": "Escapulário Nossa Senhora Aparecida",
+      "category": "Pingentes e escapulários"
+    },
+    {
+      "pap_reference_id": 64,
+      "title": "Corrente Piastrine 2 mm com pingente Estrela de Davi",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 61,
+      "title": "Corrente Grumet 2,5 mm — 50 cm",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 62,
+      "title": "Corrente Grumet 2,5 mm — 60 cm",
+      "category": "Correntes e colares"
+    },
+    {
+      "pap_reference_id": 63,
+      "title": "Escapulário Nossa Senhora Aparecida",
+      "category": "Pingentes e escapulários"
+    }
+  ],
+  "summary": {
+    "Kits": 5,
+    "Correntes e colares": 12,
+    "Anéis": 4,
+    "Pingentes e escapulários": 6,
+    "Pulseiras": 6
+  },
+  "notes": [
+    "A classificação foi feita pelo tipo principal do produto.",
+    "Corrente com pingente permanece em Correntes e colares.",
+    "Conjuntos com mais de uma peça permanecem em Kits.",
+    "Pingentes e escapulários ficam juntos na categoria Pingentes e escapulários.",
+    "Este arquivo não cria URLs de afiliado nem declara preço, comissão, avaliação ou vendas."
+  ]
+}
