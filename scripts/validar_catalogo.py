@@ -83,29 +83,21 @@ audit_queue = [
     item for item in inventory
     if (item.get("status") or "").strip().lower() not in EXCLUDED_STATUSES
 ]
-# Prioridade principal: vendas decrescentes. Comissão >=32% desempata/ganha prioridade
-# entre itens com volume de vendas equivalente; nunca é requisito de publicação.
+# Prioridade operacional: volume de vendas decrescente. Comissão não altera a ordem
+# nem cria faixa especial; o piso vigente de 12% é verificado para publicação.
 audit_queue.sort(key=lambda item: (
     -(sales_count(item) if sales_count(item) is not None else -1),
-    0 if (number(item.get("comissao_percentual")) or 0) >= 32 else 1,
     item.get("id_link", ""),
 ))
 
-high_commission = sum(
-    1 for item in audit_queue
-    if (number(item.get("comissao_percentual")) or 0) >= 32
-)
-lower_commission = len(audit_queue) - high_commission
 unknown_sales = sum(1 for item in audit_queue if sales_count(item) is None)
 
 print(f"Inventário total: {len(inventory)} registros")
 print(f"Produtos em validação de publicação: {len(publication)}")
 print(f"Fila de auditoria: {len(audit_queue)} produtos elegíveis (inclui bloqueados para investigação)")
 print(f"Excluídos comercialmente: {len(inventory) - len(audit_queue)} registros preservados no histórico")
-print(f"Fila prioritária (comissão >=32%): {high_commission}")
-print(f"Fila seguinte (comissão <32% ou não confirmada): {lower_commission}")
 print(f"Produtos sem número de vendas identificável: {unknown_sales}")
-print("ORDEM DE AUDITORIA (faixa de comissão; vendas decrescentes):")
+print("ORDEM DE AUDITORIA (vendas decrescentes; sem faixa especial de comissão):"
 for position, item in enumerate(audit_queue, 1):
     sold = sales_count(item)
     commission = number(item.get("comissao_percentual"))
@@ -124,7 +116,7 @@ if errors:
         print(f"- {error}")
     sys.exit(1)
 
-print("Validação concluída: comissão abaixo de 32% não é motivo de reprovação.")
+print("Validação concluída: comissão não recebe prioridade especial; o piso vigente para publicação é 12%.")
 if warnings:
     print("Acompanhar:")
     for warning in warnings:
