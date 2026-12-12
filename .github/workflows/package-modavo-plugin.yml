@@ -20,13 +20,13 @@ jobs:
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -r ../dist/modavo-dark-gold-storefront-0.1.3.zip modavo-dark-gold-storefront
+          zip -r ../dist/modavo-dark-gold-storefront-0.1.4.zip modavo-dark-gold-storefront
       - name: Publish installable ZIP
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: modavo-storefront-v0.1.3
-          name: MODAVO Storefront v0.1.3
-          files: dist/modavo-dark-gold-storefront-0.1.3.zip
+          tag_name: modavo-storefront-v0.1.4
+          name: MODAVO Storefront v0.1.4
+          files: dist/modavo-dark-gold-storefront-0.1.4.zip
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
