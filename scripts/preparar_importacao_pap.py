@@ -23,6 +23,7 @@ RELEASES = ROOT / "pap" / "liberacoes.csv"
 PAP_EXPORT = ROOT / "pap" / "papafpro-export.csv"
 KNOWN_PAP = ROOT / "pap" / "registros-existentes-wordpress.csv"
 OUTPUT = ROOT / "dist" / "papafpro-importacao.csv"
+PENDENCIES = ROOT / "dist" / "papafpro-pendencias.csv"
 MAX_AGE_DAYS = 7  # Limite conservador para dados e exportação recentes.
 
 PAP_HEADERS = [
@@ -169,7 +170,7 @@ def main() -> int:
     seen_item_ids: set[str] = set()
     seen_urls: set[str] = set()
     seen_titles: set[str] = set()
-    errors: list[str] = []
+    skipped: list[str] = []
 
     for release in release_rows:
         if not yes(value(release, "liberado_para_pap")):
@@ -177,7 +178,7 @@ def main() -> int:
 
         link_id = key_id(value(release, "id_link"))
         if not link_id:
-            errors.append("Liberação sem id_link.")
+            skipped.append("Liberação sem id_link.")
             continue
         if link_id in seen_ids:
             errors.append(f"Link {link_id}: repetido na planilha de liberações.")
@@ -274,8 +275,12 @@ def main() -> int:
             errors.append(f"Link {link_id}: confirmações obrigatórias ausentes: {', '.join(missing)}.")
             continue
 
-        recent_date(value(release, "data_verificacao"), f"Link {link_id} / data_verificacao")
-        recent_date(value(release, "export_pap_verificado_em"), f"Link {link_id} / export_pap_verificado_em")
+        try:
+            recent_date(value(release, "data_verificacao"), f"Link {link_id} / data_verificacao")
+            recent_date(value(release, "export_pap_verificado_em"), f"Link {link_id} / export_pap_verificado_em")
+        except ValueError as exc:
+            skipped.append(f"Link {link_id}: {exc}")
+            continue
 
         if affiliate_url.rstrip("/") in seen_urls or norm(title) in seen_titles:
             errors.append(f"Link {link_id}: duplicidade dentro do lote selecionado.")
@@ -310,13 +315,18 @@ def main() -> int:
             "Ranking Label": "",
         })
 
-    if errors:
-        raise ValueError("Pré-validação bloqueou a geração:\n- " + "\n- ".join(errors))
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    if skipped:
+        with PENDENCIES.open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.writer(handle, delimiter=";", quoting=csv.QUOTE_ALL)
+            writer.writerow(["Pendência / motivo para pular"])
+            writer.writerows([[item] for item in skipped])
+        print(f"Produtos pulados por pendências: {len(skipped)}. Relatório: {PENDENCIES.relative_to(ROOT)}")
+
     if not selected:
-        print("Nenhum produto explicitamente liberado em pap/liberacoes.csv. Nenhuma importação foi gerada.")
+        print("Nenhum produto liberado passou em todos os critérios. Nenhuma importação foi gerada.")
         return 0
 
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=PAP_HEADERS, delimiter=";", quoting=csv.QUOTE_ALL)
         writer.writeheader()
