@@ -1,0 +1,36 @@
+name: Buscar 10 candidatas a joias MODAVO (PHP)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: modavo-busca-joias-php
+  cancel-in-progress: false
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código da branch operacional
+        uses: actions/checkout@v4
+        with:
+          ref: modavo-rebrand
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl
+          coverage: none
+      - name: Verificar sintaxe PHP
+        run: php -l scripts/buscar_joias_modavo.php
+      - name: Buscar candidatas na API oficial do Mercado Livre
+        env:
+          MERCADOLIBRE_ACCESS_TOKEN: ${{ secrets.MERCADOLIBRE_ACCESS_TOKEN }}
+        run: php scripts/buscar_joias_modavo.php
+      - name: Disponibilizar CSV de candidatos para revisão
+        if: ${{ always() && hashFiles('dist/modavo-candidatos-joias.csv') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-candidatos-joias
+          path: dist/modavo-candidatos-joias.csv
+          if-no-files-found: error
+          retention-days: 7
