@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 /**
  * MODAVO — Descoberta inicial de joias masculinas no Mercado Livre.
+ * Busca limitada a candidatos; link de afiliado e comissão exigem validação separada.
  *
  * Busca anúncios novos pela API oficial do Mercado Livre (MLB).
  * NÃO gera link de afiliado, NÃO confirma comissão e NÃO publica/importa.
