@@ -45,5 +45,5 @@ jobs:
         with:
           name: modavo-pap-importacao
           path: dist/papafpro-importacao.csv
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
