@@ -111,7 +111,7 @@ final class MODAVO_ML_PAP_Resolver {
             'post_status__not_in'=>array('trash')));
         // Use an ID cursor so editing records cannot shift the next batch.
         $ids = get_posts(array('post_type'=>'papafpro_product','post_status'=>array('draft','pending','publish','private'),
-            'numberposts'=>self::BATCH,'orderby'=>'ID','order'=>'ASC','fields'=>'ids','exclude'=>array(),
+            'numberposts'=>-1,'orderby'=>'ID','order'=>'ASC','fields'=>'ids','exclude'=>array(),
             'suppress_filters'=>false, 'meta_query'=>array()));
         $ids = array_values(array_filter($ids, function($id) use ($after_id) { return (int)$id > (int)$after_id; }));
         sort($ids, SORT_NUMERIC); $ids = array_slice($ids, 0, self::BATCH);
