@@ -146,6 +146,19 @@ final class MODAVO_Dark_Gold_Storefront {
             'order' => 'DESC',
             'no_found_rows' => true
         );
+        $category_filter = isset($_GET['categoria']) ? sanitize_title(wp_unslash($_GET['categoria'])) : '';
+        if ($category_filter && taxonomy_exists('papafpro_category')) {
+            $filter = array(
+                'taxonomy' => 'papafpro_category',
+                'field' => 'slug',
+                'terms' => $category_filter
+            );
+            if (!empty($args['tax_query'])) {
+                $args['tax_query'] = array('relation' => 'AND', $args['tax_query'], $filter);
+            } else {
+                $args['tax_query'] = array($filter);
+            }
+        }
         return new WP_Query(wp_parse_args($args, $defaults));
     }
 
