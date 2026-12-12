@@ -2,14 +2,14 @@
 /**
  * Plugin Name: MODAVO — Dark Gold Storefront
  * Description: Vitrine responsiva premium para MODAVO, integrada ao catálogo PAP Afiliados Pro.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Author: MODAVO
  * Text Domain: modavo-dark-gold
  */
 if (!defined('ABSPATH')) { exit; }
 
 final class MODAVO_Dark_Gold_Storefront {
-    const VERSION = '0.1.1';
+    const VERSION = '0.1.2';
     const OPTION_AMBASSADOR = 'modavo_dark_gold_ambassador_id';
 
     public static function init() {
@@ -225,7 +225,7 @@ final class MODAVO_Dark_Gold_Storefront {
             'posts_per_page' => 8,
             'meta_query' => array(array('key' => '_modavo_featured', 'value' => '1', 'compare' => '='))
         ));
-        $latest = self::query_products(array('posts_per_page' => 8));
+        $latest = self::query_products(array('posts_per_page' => 24));
         $best = self::query_products(array(
             'posts_per_page' => 8,
             'meta_key' => '_modavo_sales_count',
@@ -264,7 +264,7 @@ final class MODAVO_Dark_Gold_Storefront {
                         </div>
                         <div class="modavo-hero-products">
                             <?php
-                            $hero_products = self::query_products(array('posts_per_page' => 2));
+                            $hero_products = self::query_products(array('posts_per_page' => 3));
                             if ($hero_products->have_posts()) :
                                 while ($hero_products->have_posts()) : $hero_products->the_post();
                                     $hero_image = get_the_post_thumbnail(get_the_ID(), 'large', array('class' => 'modavo-hero-product-image', 'loading' => 'eager'));
