@@ -4,7 +4,7 @@ O gerador falha fechado: sem exportação atual ou liberação explícita, não 
 
 Fonte: inventario.csv + auditoria.csv + classificacao_inventario.csv.
 Exige liberação explícita em pap/liberacoes.csv e exportação atual do PAP.
-A saída é um artefato para revisão/importação manual no PAP.
+A saída é um artefato para revisão/importação manual no PAP. Itens inválidos são pulados individualmente e listados em relatório.
 """
 from __future__ import annotations
 
