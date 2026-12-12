@@ -21,6 +21,7 @@ AUDIT = ROOT / "auditoria.csv"
 CLASSIFICATION = ROOT / "catalogo" / "classificacao_inventario.csv"
 RELEASES = ROOT / "pap" / "liberacoes.csv"
 PAP_EXPORT = ROOT / "pap" / "papafpro-export.csv"
+KNOWN_PAP = ROOT / "pap" / "registros-existentes-wordpress.csv"
 OUTPUT = ROOT / "dist" / "papafpro-importacao.csv"
 MAX_AGE_DAYS = 7  # Limite conservador para dados e exportação recentes.
 
@@ -120,6 +121,7 @@ def main() -> int:
         print("AGUARDANDO: pap/papafpro-export.csv ainda não foi fornecido. Nenhuma importação foi gerada.")
         return 0
     pap_rows = read_csv(PAP_EXPORT)
+    known_pap_rows = read_csv(KNOWN_PAP) if KNOWN_PAP.exists() else []
 
     if not pap_rows:
         raise ValueError("A exportação atual do PAP está vazia; não é possível verificar duplicidades.")
@@ -151,6 +153,7 @@ def main() -> int:
             category_by_url[url] = category_map[norm(category)]
 
     existing_titles = {norm(pap_field(row, "Titulo")) for row in pap_rows if pap_field(row, "Titulo")}
+    existing_titles.update(norm(value(row, "title", "Titulo")) for row in known_pap_rows if value(row, "title", "Titulo"))
     inventory_url_counts: dict[str, int] = {}
     for row in inventory_rows:
         raw_url = value(row, "url_original").rstrip("/")
