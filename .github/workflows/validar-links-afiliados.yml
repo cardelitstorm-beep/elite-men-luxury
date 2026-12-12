@@ -1,0 +1,37 @@
+name: Validar links afiliados MODAVO
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'auditoria.csv'
+      - 'scripts/validar_links_afiliados.py'
+      - '.github/workflows/validar-links-afiliados.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar inventário sem modificar a origem
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Conferir redirecionamentos dos links meli.la
+        run: python scripts/validar_links_afiliados.py
+      - name: Guardar relatório para conferência
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-links-modavo
+          path: |
+            relatorio-validacao-links.csv
+            resumo-validacao-links.json
+          if-no-files-found: error
+          retention-days: 30
