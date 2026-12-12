@@ -11,7 +11,7 @@ import csv
 import re
 import sys
 import unicodedata
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,6 +132,11 @@ def main() -> int:
             category_by_url[url] = category_map[norm(category)]
 
     existing_titles = {norm(pap_field(row, "Titulo")) for row in pap_rows if pap_field(row, "Titulo")}
+    inventory_url_counts: dict[str, int] = {}
+    for row in inventory_rows:
+        raw_url = value(row, "url_original").rstrip("/")
+        if raw_url:
+            inventory_url_counts[raw_url] = inventory_url_counts.get(raw_url, 0) + 1
     existing_urls = {
         pap_field(row, "Link de Afiliado").rstrip("/")
         for row in pap_rows if pap_field(row, "Link de Afiliado")
@@ -176,7 +181,7 @@ def main() -> int:
         if status in {"excluidocomercial", "bloqueado", "reprovado"}:
             errors.append(f"Link {link_id}: status do inventário impede entrada no PAP.")
             continue
-        if audit_status in {"bloqueado", "reprovado", "emanálise"}:
+        if audit_status in {"bloqueado", "reprovado", "emanalise"}:
             errors.append(f"Link {link_id}: status da auditoria impede entrada no PAP.")
             continue
         if audit_status not in {"liberadoparateste", "aprovadoparateste"}:
@@ -190,6 +195,9 @@ def main() -> int:
             continue
         if not re.fullmatch(r"https://meli\.la/[A-Za-z0-9]+/?", affiliate_url):
             errors.append(f"Link {link_id}: URL afiliada meli.la inválida ou ausente.")
+            continue
+        if inventory_url_counts.get(affiliate_url.rstrip("/"), 0) != 1:
+            errors.append(f"Link {link_id}: URL aparece mais de uma vez no inventário; resolver a duplicidade antes do PAP.")
             continue
         if affiliate_url.rstrip("/") in existing_urls:
             errors.append(f"Link {link_id}: URL afiliada já existe no PAP.")
@@ -212,8 +220,12 @@ def main() -> int:
 
         commission = number(value(release, "comissao_confirmada_percentual"))
         price = number(value(release, "preco_confirmado_brl"))
+        inventory_commission = number(value(inv, "comissao_percentual"))
         if commission is None or commission < 12:
             errors.append(f"Link {link_id}: comissão confirmada deve ser >= 12%.")
+            continue
+        if inventory_commission is None or abs(inventory_commission - commission) > 0.001:
+            errors.append(f"Link {link_id}: comissão confirmada precisa estar sincronizada no inventário.")
             continue
         if price is None or price < 80:
             errors.append(f"Link {link_id}: preço confirmado deve ser >= R$ 80.")
