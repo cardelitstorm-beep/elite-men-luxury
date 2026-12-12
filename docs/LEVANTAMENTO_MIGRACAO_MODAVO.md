@@ -13,6 +13,8 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 - Adicionado `catalogo-publico.json`, ausente da árvore principal.
 - Adicionado `scripts/sincronizar_mercadolivre.py`, ausente da árvore principal.
 - Workflow `.github/workflows/sincronizar-mercadolivre.yml` ajustado para fazer checkout da própria branch `main`, eliminando a dependência cruzada da branch `modavo-rebrand`.
+- Adicionados `scripts/validar_links_afiliados.py` e `.github/workflows/validar-links-afiliados.yml` à branch principal, com checkout em `main`, para centralizar a auditoria dos links afiliados.
+- Documentação ativa de auditoria, protocolo de liberação, Linha Negra, ficha técnica e plano executivo alinhada com a versão MODAVO da branch de trabalho.
 
 ## Situação do repositório e branches
 - Repositório existente preservado: `cardelitstorm-beep/elite-men-luxury`.
@@ -24,7 +26,7 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 ## Inventário e preservação
 - O responsável informa uma base de 147 links de anúncios validados. Esse total é a referência operacional declarada.
 - Os arquivos históricos do repositório apresentam recortes e contagens anteriores divergentes; não usar esses recortes para substituir o total informado nem declarar que a lista integral de 147 já foi reconciliada.
-- `inventario.csv`, `auditoria.csv`, `metricas.csv` e `vendedores.csv` não foram alterados nesta etapa.
+- `inventario.csv`, `auditoria.csv`, `metricas.csv`, `vendedores.csv` e os CSVs auxiliares de catálogo não foram alterados nesta etapa. A varredura textual desses arquivos não encontrou ocorrências do nome comercial anterior.
 - Preservar URLs afiliadas, MLB, variações, comissão, preço, vendedor, status, datas e observações. Não deduplicar nem reescrever linhas históricas sem comparação por identificador e evidência.
 - A validação de redirecionamento dos links afiliados é uma rotina separada da consulta autenticada da API do Mercado Livre.
 
