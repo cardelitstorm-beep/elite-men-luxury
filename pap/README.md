@@ -39,3 +39,7 @@ O gerador usa os 13 cabeçalhos do arquivo de exemplo disponível na Library: 8 
 ## Estado inicial
 
 Nenhum item está pré-liberado em `pap/liberacoes.csv`. A lista começa vazia intencionalmente. Os rascunhos já existentes no PAP não serão recriados. Nenhum produto será importado automaticamente.
+
+## Bloqueio de integridade histórica
+
+O histórico confirmado pelo usuário registra uma base de 147 referências, enquanto `inventario.csv` e `auditoria.csv` atualmente contêm 146 linhas cada. A referência divergente ainda não foi reconciliada. O gerador bloqueia qualquer importação enquanto o inventário não atingir a base de 147 e as quantidades de inventário/auditoria não coincidirem. Não criar uma linha artificial para fechar a contagem.
