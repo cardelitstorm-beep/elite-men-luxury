@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida a publicação e ordena a auditoria da ELITE MEN LUXURY."""
+"""Valida a publicação e ordena a auditoria da MODAVO."""
 import csv
 import re
 import sys
