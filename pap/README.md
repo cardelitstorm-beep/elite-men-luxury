@@ -26,7 +26,7 @@ Este fluxo prepara um CSV compatível com o PAP. Ele **não cadastra diretamente
 
 - A exportação do PAP deve ter sido verificada nos últimos 7 dias; a mesma janela vale para a conferência do produto.
 - A geração bloqueia comissão abaixo de 12%, preço confirmado abaixo de R$ 80, link inválido, auditoria bloqueada, material não comprovado, origem não confirmada e duplicidade.
-- A checagem de duplicidade exige comparar o ID do anúncio, a URL afiliada e o título contra a exportação atual do PAP.
+- A checagem contra a exportação atual do PAP compara a URL afiliada e o título normalizado. O ID MLB é validado no registro de liberação e contra os demais itens do lote, mas o CSV padrão do PAP (13 colunas) não contém um campo próprio para ID MLB; portanto, não afirmar que o ID MLB foi comparado contra os produtos já cadastrados. Para uma trava absoluta por ID MLB entre produtos antigos, será necessário obter esse identificador nos metadados do PAP ou em uma exportação ampliada.
 - O script também bloqueia IDs históricos 020, 033, 034, 037, 040, 042, 120, 137, 195 e 198, além do anúncio MLB3904601045. Não reativar sem orientação explícita.
 - Preço fica vazio no CSV porque é variável e deve ser consultado no anúncio. Imagem, descrição, avaliação, prós/contras e ranking só são preenchidos quando houver dados aprovados; nenhum dado é inventado.
 - O arquivo de exemplo do PAP serve somente para confirmar os cabeçalhos. Nenhum produto fictício ou URL de exemplo é usado.
@@ -35,6 +35,10 @@ Este fluxo prepara um CSV compatível com o PAP. Ele **não cadastra diretamente
 ## Cabeçalho PAP
 
 O gerador usa os 13 cabeçalhos do arquivo de exemplo disponível na Library: 8 campos-base e 5 campos opcionais de rating/prós/contras/ranking. O PAP 2.7.1 está ativo no site MODAVO.
+
+## Limite conhecido da deduplicação
+
+A integração WordPress disponível lista e lê os produtos `papafpro_product`, mas não expõe os metadados internos do PAP; o tipo REST do produto anuncia somente título, editor, imagem destacada, resumo e autosave. A consulta de capacidades remotas não encontrou uma ferramenta de exportação do PAP. A exportação completa do site WordPress envia um link por e-mail e inclui dados de todo o site, por isso não foi iniciada como substituto da exportação específica do PAP. Até obter a exportação do próprio PAP, a geração permanece bloqueada. O CSV de 13 colunas permite deduplicação por URL e título, não por ID MLB histórico.
 
 ## Estado inicial
 
