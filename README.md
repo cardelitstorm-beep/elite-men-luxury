@@ -9,11 +9,11 @@ Vitrine digital MODAVO de curadoria de joias masculinas e operação de afiliado
 - `index.html` lê `catalogo-publico.json`, separado do inventário interno; não expõe comissões nem observações operacionais.
 - A vitrine oferece busca por texto, filtro por categoria e ordenação por preço/nome.
 - O projeto é mantido neste repositório GitHub existente. A vitrine estática consome `catalogo-publico.json`; o inventário operacional permanece separado e não é exposto ao público. A hospedagem final será configurada sem criar outro repositório.
-- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao catálogo público.
+- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao catálogo público. A identidade comercial, os textos, os metadados e as interfaces deste projeto devem usar exclusivamente MODAVO.
 
 ## Regras comerciais vigentes
 
-- Meta operacional: 100 produtos aprovados/liberados.
+- Meta operacional: 50 produtos na vitrine, com distribuição equilibrada entre as cinco categorias oficiais.
 - Piso de preço para entrada no catálogo: R$ 80.
 - Priorizar vendas/velocidade, estoque disponível e reputação do vendedor.
 - Comissão mínima para publicação no site: **12%**, registrada para o link/anúncio específico por confirmação explícita do usuário ou painel. Comissão abaixo de 12%, não confirmada, vazia ou pendente mantém o produto fora da vitrine.
@@ -24,14 +24,13 @@ Vitrine digital MODAVO de curadoria de joias masculinas e operação de afiliado
 
 ## Categorias
 
-- Colares e correntes
-- Pulseiras
+- Correntes e colares (inclui corrente, cordão e colar)
+- Pulseiras (inclui braceletes)
 - Anéis
-- Pingentes
-- Kits e conjuntos
-- Acessórios
+- Kits
+- Pingentes e escapulários
 
-A categoria é inferida a partir do título do produto para navegação da vitrine; o registro completo permanece no inventário.
+A categoria é definida pelo tipo real do produto, não pelo nome promocional usado pelo vendedor. Corrente, cordão e colar pertencem à mesma categoria; bracelete pertence a Pulseiras. O registro completo permanece no inventário.
 
 ## Operação e arquivos
 
