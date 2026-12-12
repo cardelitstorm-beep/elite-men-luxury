@@ -208,11 +208,14 @@ final class MODAVO_Dark_Gold_Storefront {
         <div class="modavo-storefront">
             <div class="modavo-topline"></div>
             <header class="modavo-header"><div class="modavo-header-inner">
-                <a class="modavo-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="MODAVO início">
-                    <?php if ($logo) : echo $logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                    <?php else : ?><span class="modavo-monogram">M</span><?php endif; ?>
-                    <span class="modavo-brand-word">MODAVO<small>JOIAS & ACESSÓRIOS MASCULINOS</small></span>
-                </a>
+                <div class="modavo-header-identity">
+                    <a class="modavo-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="MODAVO início">
+                        <?php if ($logo) : echo $logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        <?php else : ?><span class="modavo-monogram">M</span><?php endif; ?>
+                        <span class="modavo-brand-word">MODAVO<small>JOIAS & ACESSÓRIOS MASCULINOS</small></span>
+                    </a>
+                    <?php if ($ambassador) : ?><span class="modavo-header-ambassador" aria-label="Embaixador MODAVO"><?php echo $ambassador; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span><?php endif; ?>
+                </div>
                 <button class="modavo-menu-toggle" type="button" aria-expanded="false" aria-controls="modavo-navigation">MENU <span>☰</span></button>
                 <nav class="modavo-navigation" id="modavo-navigation" aria-label="Navegação principal">
                     <a href="#modavo-categorias">CATEGORIAS</a><a href="#modavo-destaques">DESTAQUES</a><a href="#modavo-mais-vendidos">MAIS VENDIDOS</a><a href="#modavo-sobre">A MODAVO</a>
@@ -230,11 +233,20 @@ final class MODAVO_Dark_Gold_Storefront {
                             <a class="modavo-cta" href="#modavo-destaques">DESCUBRA A CURADORIA <span>↗</span></a>
                             <div class="modavo-hero-note"><span></span> UMA SELEÇÃO COM IDENTIDADE</div>
                         </div>
-                        <div class="modavo-ambassador-stage">
-                            <div class="modavo-ambassador-halo"></div>
-                            <?php if ($ambassador) : echo $ambassador; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                            <?php else : ?><div class="modavo-ambassador-placeholder"><span class="modavo-placeholder-m">M</span><small>EMBAIXADOR MODAVO</small></div><?php endif; ?>
-                            <div class="modavo-stage-caption">ELEGÂNCIA EM CADA DETALHE</div>
+                        <div class="modavo-hero-products">
+                            <?php
+                            $hero_products = self::query_products(array('posts_per_page' => 2));
+                            if ($hero_products->have_posts()) :
+                                while ($hero_products->have_posts()) : $hero_products->the_post();
+                                    $hero_image = get_the_post_thumbnail(get_the_ID(), 'large', array('class' => 'modavo-hero-product-image', 'loading' => 'eager'));
+                                    if ($hero_image) : ?>
+                                        <div class="modavo-hero-product"><?php echo $hero_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html(get_the_title()); ?></span></div>
+                                    <?php endif;
+                                endwhile;
+                                wp_reset_postdata();
+                            else : ?>
+                                <div class="modavo-hero-product-placeholder"><span>MODAVO</span><small>CURADORIA DE JOIAS MASCULINAS</small></div>
+                            <?php endif; ?>
                         </div>
                     </div>
                     <div class="modavo-hero-bottomline"></div>
