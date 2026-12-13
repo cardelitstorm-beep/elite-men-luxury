@@ -232,8 +232,8 @@
 
       function money(value) {
         if (value === null || value === undefined || value === '') return null;
-        let raw = String(value).trim().replace(/R\\$|\\s/g, '');
-        if (raw.includes(',')) raw = raw.replace(/\\./g, '').replace(',', '.');
+        let raw = String(value).trim().replace(/R\$|\s/g, '');
+        if (raw.includes(',')) raw = raw.replace(/\./g, '').replace(',', '.');
         const number = Number(raw);
         return Number.isFinite(number) && number >= 0 ? number : null;
       }
