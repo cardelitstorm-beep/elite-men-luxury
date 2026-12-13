@@ -77,8 +77,8 @@ final class MODAVO_ML_PAP_Resolver {
         if (!$html) return new WP_Error('empty_page', 'Anúncio sem conteúdo legível.');
         $meta = function($property, $attribute) use ($html) {
             $p = preg_quote($property, '/'); $a = preg_quote($attribute, '/');
-            if (preg_match('/<meta[^>]+'.$a.'=["\\']'.$p.'["\\'][^>]+content=["\\']([^"\\']*)/i', $html, $m) ||
-                preg_match('/<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+'.$a.'=["\\']'.$p.'["\\']/i', $html, $m)) {
+            if (preg_match('/<meta[^>]+'.$a.'=["\\x27]'.$p.'["\\x27][^>]+content=["\\x27]([^"\\']*)/i', $html, $m) ||
+                preg_match('/<meta[^>]+content=["\\x27]([^"\\']*)["\\x27][^>]+'.$a.'=["\\x27]'.$p.'["\\x27]/i', $html, $m)) {
                 return html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
             }
             return '';
@@ -88,10 +88,10 @@ final class MODAVO_ML_PAP_Resolver {
         $description = $meta('description','name');
         $price = '';
         $price_patterns = array(
-            '/<meta[^>]+(?:property|name)=["\\']product:price:amount["\\'][^>]+content=["\\']([0-9]+(?:[.,][0-9]{1,2})?)/i',
+            '/<meta[^>]+(?:property|name)=["\\x27]product:price:amount["\\x27][^>]+content=["\\x27]([0-9]+(?:[.,][0-9]{1,2})?)/i',
             '/"price"\\s*:\\s*"?(\\d+(?:[.,]\\d{1,2})?)/i',
             '/"amount"\\s*:\\s*"?(\\d+(?:[.,]\\d{1,2})?)/i',
-            '/itemprop=["\\']price["\\'][^>]+content=["\\']([0-9]+(?:[.,][0-9]{1,2})?)/i'
+            '/itemprop=["\\x27]price["\\x27][^>]+content=["\\x27]([0-9]+(?:[.,][0-9]{1,2})?)/i'
         );
         foreach ($price_patterns as $pattern) {
             if (preg_match($pattern, $html, $m)) { $price = str_replace(',', '.', $m[1]); break; }
