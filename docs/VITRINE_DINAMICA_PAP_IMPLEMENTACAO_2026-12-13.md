@@ -1,49 +1,50 @@
-# Vitrine dinâmica PAP — implementação inicial
+# Vitrine dinâmica PAP — implementação e validação
 
 Data: 13/12/2026  
 Branch: `modavo-rebrand`  
-Site alvo para validação: staging WordPress ID `259724115`
+Site alvo: staging WordPress ID `259724115`
 
 ## Problema confirmado
 
-A Home (página 6) contém o shortcode estático do PAP com uma lista explícita de 29 IDs. Isso impede que a vitrine acompanhe automaticamente novos produtos elegíveis.
+A Home (página 6) contém shortcode estático do PAP com 29 IDs. Isso impede a atualização automática da vitrine quando novos produtos elegíveis forem aprovados.
 
-O status WordPress `publish` não é suficiente para decidir exposição comercial: a auditoria atual identifica zero aprovações definitivas entre os 29 publicados tecnicamente.
+O status WordPress `publish` não equivale a aprovação comercial. A auditoria disponível registra zero aprovações comerciais definitivas entre os 29 produtos publicados tecnicamente.
 
-## Solução preparada
+## Implementação atual
 
-Foi criado o plugin `modavo-pap-dynamic-showcase` (v0.1.0), que:
+Plugin `modavo-pap-dynamic-showcase`, versão **0.2.1**, instalado e ativo no staging.
 
-1. Consulta o CPT `papafpro_product` no momento da renderização.
-2. Inclui somente registros com status `publish` e meta interna `_modavo_publicacao_aprovada = 1`.
-3. Disponibiliza uma caixa de aprovação manual no editor do produto PAP.
-4. Delega a renderização dos cartões ao shortcode nativo `papafpro_produtos`, sem criar catálogo paralelo.
-5. Exibe uma mensagem neutra quando não há produtos aprovados.
-6. Não altera status, preço, comissão, link afiliado ou conteúdo dos produtos.
+- Consulta o CPT `papafpro_product` na renderização.
+- Produção: somente status `publish` e meta interna `_modavo_publicacao_aprovada = 1`.
+- Usa o shortcode nativo `papafpro_produtos` para renderizar os cartões; não cria catálogo paralelo.
+- Exibe mensagem neutra quando não há produtos elegíveis.
+- A meta de liberação é editável somente no contexto autenticado de edição.
+- Prévia técnica opcional: `[modavo_pap_vitrine modo_teste="1" teste_id="141"]`. Só editores autorizados podem usá-la; consulta um único PAP explicitamente indicado, inclusive se estiver em rascunho.
+- A prévia técnica não altera status e não representa aprovação comercial.
 
-A aprovação é deliberadamente independente do status técnico WordPress. O checkbox só deve ser marcado após a verificação dos critérios comerciais MODAVO.
+## Validações executadas
 
-## Validação executada
+- `php -l`: sem erros de sintaxe na versão 0.2.1.
+- ZIP instalável criado e instalado no staging; WordPress confirmou versão 0.2.1 ativa.
+- Meta interna de liberação foi gravada e lida de volta no PAP 141; depois foi redefinida para `false`.
+- PAP 141 permanece `draft`; não houve mudança de status.
+- Página técnica 554 permanece `draft`, com shortcode de produção e sem publicação.
+- Home 6 permanece `publish` com o shortcode fixo original de 29 IDs; não foi modificada.
+- Coming Soon não foi alterado.
+- Nenhum produto foi aprovado comercialmente, publicado, despublicado, restaurado ou excluído.
 
-- Sintaxe PHP: `php -l` — sem erros.
-- Código commitado na branch `modavo-rebrand`.
-- Workflow de empacotamento ZIP adicionado ao repositório.
-- Plugin ainda **não instalado nem ativado** no WordPress.
-- Home ainda **não alterada**; o shortcode atual permanece intacto.
-- Nenhum produto foi aprovado ou teve status alterado.
-- Coming Soon permanece intacto.
+## Limitação ainda aberta
 
-## Critérios obrigatórios antes da troca na Home
+A leitura autenticada da página técnica privada não devolveu o HTML renderizado do shortcode. Portanto, a seleção de um cartão no teste positivo ainda não foi confirmada visualmente/por HTML final. A instalação e a gravação da flag estão comprovadas; a renderização positiva ponta a ponta permanece pendente.
 
-1. Empacotar o plugin em ZIP instalável e validar a integridade do pacote.
-2. Instalar/ativar somente no staging e confirmar a caixa de aprovação no editor PAP.
-3. Testar que zero produtos aprovados gera estado vazio sem erro PHP.
-4. Aprovar apenas um produto de teste explicitamente autorizado e confirmar que somente ele aparece.
-5. Desmarcar a aprovação e confirmar remoção imediata da vitrine.
-6. Confirmar que a saída usa o shortcode PAP original, sem catálogo ou cards paralelos.
-7. Só então substituir o shortcode fixo da Home por `[modavo_pap_vitrine colunas="4" limite="24"]`.
-8. Verificar desktop/mobile e manter Coming Soon até autorização de lançamento.
+## Critérios antes de trocar a Home
+
+1. Confirmar a renderização de um único cartão em prévia autenticada.
+2. Confirmar que retirar a flag remove o cartão.
+3. Confirmar que a consulta de produção ignora rascunhos e produtos sem flag.
+4. Só depois substituir o shortcode fixo da Home por `[modavo_pap_vitrine colunas="4" limite="24"]`.
+5. Validar desktop/mobile e manter Coming Soon até autorização expressa de lançamento.
 
 ## Regra de segurança
 
-Não marcar nenhum dos 29 produtos atuais como aprovado automaticamente. A auditoria disponível registra zero aprovação comercial definitiva. Produtos com pendência permanecem fora da nova vitrine até validação documental individual.
+Não marcar os 29 produtos publicados como aprovados automaticamente. Produtos com pendências comerciais permanecem fora da vitrine até validação individual documentada.
