@@ -92,3 +92,12 @@ Após autorização do responsável, os dois registros foram consultados diretam
 - **Não foi feita exclusão permanente.** A diferença de título e a mídia 341 do ID 70 são dados históricos exclusivos ainda não conciliados; apagá-lo definitivamente poderia eliminar informação útil. Nenhum registro foi criado, renumerado ou restaurado.
 - O inventário principal e a auditoria não foram alterados nesta etapa. A URL continua pendente de conciliação formal nesses CSVs; a decisão operacional no WordPress está registrada acima.
 - Nenhuma mudança de visibilidade pública foi feita; o site permanece em staging/Coming Soon.
+
+
+## Fechamento da conciliação PAP 64 / PAP 70 — 13/12/2026
+- A ordem-mestra histórica `ORDEM-MESTRA-CRUZAMENTO-PAP-50.md` (commit histórico `fe3b3931a0ff4476c27a6a5b5a54ab56b0d6b97f`) determina expressamente que PAP 61–64 sejam preservados e que o PAP 64, URL `https://meli.la/13tLN2n`, permaneça em conciliação separada por não ter sido localizado no inventário principal.
+- O arquivo histórico `classificacao-33-produtos.json` registra PAP 64 e PAP 70 com o mesmo título/categoria. Esses números são referências de registros PAP, não IDs internos do inventário GitHub.
+- A leitura atual do WordPress confirmou PAP 64 como `publish` no staging e PAP 70 como `trash`, ambos com o mesmo link afiliado; PAP 70 foi preservado na lixeira, sem exclusão permanente.
+- A busca integral atual nos dois CSVs não encontrou a URL `13tLN2n`. Isso é consistente com a ordem-mestra: PAP 64 é uma exceção histórica explicitamente mantida fora do inventário principal até conciliação separada. Não existe evidência suficiente para atribuir-lhe um ID interno de inventário.
+- **Decisão de conciliação:** não criar linha fictícia, não usar 064/070 como ID de inventário, não renumerar nem alterar os CSVs. Registrar PAP 64 como exceção histórica controlada e PAP 70 como referência duplicada preservada em lixeira. A divergência operacional entre os dois registros PAP está resolvida; a ficha comercial do produto continua fora do inventário principal e não está aprovada para produção.
+- **Escopo das alterações:** somente este relatório foi atualizado. Nenhum produto, status, CSV, plugin ou configuração WordPress foi alterado nesta etapa.
