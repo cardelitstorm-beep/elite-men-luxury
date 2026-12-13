@@ -82,3 +82,13 @@ Esta é uma auditoria cruzada inicial baseada no conteúdo WordPress e nos dois 
 
 ### Conciliação adicional do produto WordPress ID 64
 A busca no histórico do repositório localizou a URL `https://meli.la/13tLN2n` em `ORDEM-MESTRA-CRUZAMENTO-PAP-50.md`. Esse documento anterior já registrava que o PAP ID 64 deveria permanecer em conciliação separada, fora do inventário principal, sem duplicação. O arquivo histórico `classificacao-33-produtos.json` contém referências de classificação 64 e 70 para o mesmo título de produto, “Corrente Piastrine 2 mm com pingente Estrela de Davi”. Isso sugere divergência histórica de referência entre artefatos, mas não comprova qual ID é o registro mestre do inventário atual. Portanto, o ID 64 continua preservado e pendente de conciliação; nenhum ID foi renumerado ou criado.
+
+
+## Conciliação executada — duplicidade PAP ID 64 / ID 70 — 13/12/2026
+Após autorização do responsável, os dois registros foram consultados diretamente no CPT `papafpro_product` do WordPress staging:
+- **ID 64** permanece como registro ativo/publicado no staging: título “Corrente Piastrine 2mm com Pingente Estrela de Davi”, URL afiliada `https://meli.la/13tLN2n`, mídia destacada 338.
+- **ID 70** já estava no status `trash` antes desta ação: título “Corrente Piastrine 2mm + Pingente Estrela de Davi Banhado a Ouro - R$ 134,30”, a mesma URL afiliada `https://meli.la/13tLN2n`, mídia destacada 341.
+- A correspondência exata da URL confirma duplicidade operacional entre os dois registros. O ID 64 é mantido como referência ativa porque já está publicado no staging; o ID 70 permanece na lixeira como registro histórico/arquivado.
+- **Não foi feita exclusão permanente.** A diferença de título e a mídia 341 do ID 70 são dados históricos exclusivos ainda não conciliados; apagá-lo definitivamente poderia eliminar informação útil. Nenhum registro foi criado, renumerado ou restaurado.
+- O inventário principal e a auditoria não foram alterados nesta etapa. A URL continua pendente de conciliação formal nesses CSVs; a decisão operacional no WordPress está registrada acima.
+- Nenhuma mudança de visibilidade pública foi feita; o site permanece em staging/Coming Soon.
