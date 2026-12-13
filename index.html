@@ -3,31 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102A56">
-  <meta name="description" content="MODAVO — joias masculinas, curadoria de estilo e escolhas com personalidade.">
-  <title>MODAVO | Sua presença merece joias à altura.</title>
+  <meta name="theme-color" content="#0B0B0B">
+  <meta name="description" content="MODAVO: joias e acessórios masculinos selecionados com critério. Consulte características, preço e disponibilidade no anúncio do vendedor.">
+  <title>MODAVO | Joias e acessórios masculinos</title>
   <style>
-    :root{color-scheme:light;--blue:#2457D6;--navy:#102A56;--ink:#172B4D;--sky:#A9C8FF;--paper:#FAF8F3;--white:#fff;--muted:#63718A;--line:#E3E9F2;--soft:#F1F5FC;--shadow:0 18px 50px rgba(16,42,86,.10)}
+    :root{color-scheme:light;--blue:#C6A15B;--navy:#0B0B0B;--ink:#171614;--sky:#EAD8AD;--paper:#F7F6F2;--white:#fff;--muted:#716D64;--line:#E5E0D5;--soft:#F1EEE7;--shadow:0 18px 50px rgba(0,0,0,.12)}
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
     body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
     a{color:inherit}
     .wrap{width:min(1160px,calc(100% - 44px));margin:auto}
-    .topline{height:5px;background:linear-gradient(90deg,var(--navy),var(--blue),var(--sky))}
-    header{position:sticky;top:0;z-index:5;background:rgba(16,42,86,.97);color:var(--white);box-shadow:0 5px 22px rgba(16,42,86,.12)}
+    .topline{height:4px;background:linear-gradient(90deg,#090909,#8F6B32,var(--sky),#090909)}
+    header{position:sticky;top:0;z-index:5;background:rgba(11,11,11,.98);color:var(--white);box-shadow:0 5px 22px rgba(0,0,0,.18)}
     .nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
     .brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}
-    .brandmark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(169,200,255,.65);border-radius:12px;color:white;font-weight:900;font-size:21px;letter-spacing:-2px}
+    .brandmark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(198,161,91,.8);border-radius:4px;color:var(--sky);font-weight:900;font-size:21px;letter-spacing:-2px}
     .brandname{font-size:20px;font-weight:850;letter-spacing:3px;line-height:1}
-    .brandtag{display:block;margin-top:5px;color:#C7D8F6;font-size:9px;letter-spacing:1.8px;text-transform:uppercase}
+    .brandtag{display:block;margin-top:5px;color:#D8C69F;font-size:9px;letter-spacing:1.8px;text-transform:uppercase}
     .navlinks{display:flex;align-items:center;gap:28px}
     .navlinks a{color:#E8F0FF;text-decoration:none;font-size:13px;font-weight:650}
     .navlinks a:hover,.navlinks a:focus-visible{color:var(--sky)}
     .navcta{padding:10px 16px;border:1px solid rgba(255,255,255,.5);border-radius:999px}
-    .hero{overflow:hidden;position:relative;padding:76px 0 70px;background:radial-gradient(ellipse at 15% 10%,rgba(169,200,255,.30),transparent 38%),linear-gradient(120deg,#F8FAFF 0%,#EEF4FF 52%,#FAF8F3 100%)}
-    .hero:after{content:"";position:absolute;width:440px;height:440px;border:1px solid rgba(36,87,214,.10);border-radius:50%;right:-160px;top:-210px;box-shadow:0 0 0 42px rgba(36,87,214,.025),0 0 0 86px rgba(36,87,214,.02);pointer-events:none}
-    .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:64px}
-    .hero-art{min-height:360px;display:grid;place-items:center;position:relative}
+    .hero{overflow:hidden;position:relative;padding:22px 0 18px;background:linear-gradient(110deg,#0B0B0B 0%,#171512 68%,#282116 100%);color:#fff;border-bottom:1px solid rgba(198,161,91,.4)}
+    .hero:after{content:"";position:absolute;width:320px;height:320px;border:1px solid rgba(198,161,91,.14);border-radius:50%;right:-150px;top:-210px;box-shadow:0 0 0 38px rgba(198,161,91,.025),0 0 0 76px rgba(198,161,91,.02);pointer-events:none}
+    .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:22px;max-width:1160px}
+    .hero-art{min-height:96px;display:grid;place-items:center;position:relative;order:2}
     .emblem{width:min(330px,78vw);aspect-ratio:1;border-radius:34% 66% 56% 44% / 43% 39% 61% 57%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#E4EDFF);border:1px solid rgba(36,87,214,.16);box-shadow:var(--shadow);transform:rotate(-5deg)}
     .emblem-inner{width:72%;height:72%;border:1px solid rgba(36,87,214,.22);border-radius:30% 70% 48% 52% / 45% 36% 64% 55%;display:grid;place-items:center;transform:rotate(5deg);background:linear-gradient(145deg,#F9FBFF,#EAF1FF)}
     .emblem-m{font-size:clamp(100px,18vw,170px);font-weight:900;line-height:1;letter-spacing:-18px;padding-right:18px;color:var(--blue);text-shadow:8px 10px 0 rgba(16,42,86,.08)}
@@ -35,14 +35,14 @@
     .orbit:before,.orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 7px rgba(36,87,214,.10)}
     .orbit:before{top:34px;left:66px}.orbit:after{right:28px;bottom:92px;background:var(--navy)}
     .eyebrow{color:var(--blue);font-size:11px;font-weight:850;letter-spacing:2.7px;text-transform:uppercase}
-    h1{max-width:680px;margin:14px 0 18px;color:var(--navy);font-size:clamp(40px,6.1vw,68px);line-height:1.04;letter-spacing:-2.4px}
-    .hero p{max-width:510px;margin:0 0 28px;color:#53647E;font-size:17px}
-    .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;border-radius:999px;background:var(--blue);color:white;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.8px;box-shadow:0 10px 22px rgba(36,87,214,.20);transition:transform .2s,background .2s}
-    .button:hover,.button:focus-visible{background:var(--navy);transform:translateY(-2px)}
-    .trust{background:var(--navy);color:white}
+    h1{max-width:680px;margin:7px 0 8px;color:var(--sky);font-size:clamp(25px,3.5vw,38px);line-height:1.08;letter-spacing:-.8px}
+    .hero p{max-width:620px;margin:0 0 12px;color:#D6D0C5;font-size:13px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;border-radius:3px;background:var(--blue);color:#111;text-decoration:none;font-size:10px;font-weight:900;letter-spacing:.8px;box-shadow:0 8px 18px rgba(198,161,91,.16);transition:transform .2s,background .2s}
+    .button:hover,.button:focus-visible{background:#EAD8AD;transform:translateY(-1px)}
+    .trust{background:#111;color:white}
     .trustgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:22px 0;text-align:center}
     .trust strong{display:block;color:#fff;font-size:12px;letter-spacing:1px}
-    .trust span{color:#C5D5F2;font-size:12px}
+    .trust span{color:#D8D0C1;font-size:11px}
     section{padding:72px 0}
     .sectionhead{text-align:center;margin:0 auto 34px;max-width:700px}
     h2{margin:9px 0;color:var(--navy);font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-1px}
@@ -51,39 +51,41 @@
     .category{min-height:112px;padding:20px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:7px;box-shadow:0 7px 22px rgba(16,42,86,.035)}
     .category b{color:var(--navy);font-size:14px}
     .category span{color:var(--muted);font-size:11px}
-    .catalog{background:#fff}
+    .catalog{background:#F7F6F2;padding-top:34px;padding-bottom:58px}
     .catalog-tools{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:0 0 12px}
-    .catalog-tools input,.catalog-tools select{width:100%;min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:#FBFCFF;color:var(--ink);font:inherit;font-size:14px}
-    .catalog-tools input:focus,.catalog-tools select:focus{outline:2px solid var(--sky);outline-offset:2px}
-    .catalog-status{margin:0 0 22px;color:var(--muted);font-size:12px;text-align:center}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-    .product{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 9px 26px rgba(16,42,86,.055);display:flex;flex-direction:column;min-height:290px}
-    .product-top{height:112px;display:grid;place-items:center;background:linear-gradient(135deg,#F1F6FF,#E5EEFF);color:var(--blue)}
-    .product-symbol{width:56px;height:56px;border:1px solid rgba(36,87,214,.24);border-radius:18px;display:grid;place-items:center;font-size:26px;font-weight:800}
-    .product-body{padding:20px;display:flex;flex-direction:column;flex:1}
-    .product-kicker{color:var(--blue);font-size:10px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
+    .catalog-tools input,.catalog-tools select,.catalog-sort select{width:100%;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+    .catalog-tools input:focus,.catalog-tools select:focus,.catalog-sort select:focus{outline:2px solid var(--blue);outline-offset:2px}
+    .catalog-sort{display:flex;justify-content:flex-end;margin:0 0 12px}.catalog-sort select{max-width:240px}.catalog-status{margin:0 0 18px;color:var(--muted);font-size:12px;text-align:center}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    .product{overflow:hidden;border:1px solid var(--line);border-radius:5px;background:white;box-shadow:0 9px 26px rgba(0,0,0,.055);display:flex;flex-direction:column;min-height:290px}
+    .product-top{height:190px;display:grid;place-items:center;background:#fff;color:var(--blue);border-bottom:1px solid #eee}.product-top img{width:100%;height:100%;object-fit:contain;background:#fff}
+    .product-symbol{width:56px;height:56px;border:1px solid rgba(198,161,91,.5);border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:900;color:#9B773B}
+    .product-body{padding:15px;display:flex;flex-direction:column;flex:1}
+    .product-kicker{color:#92713C;font-size:10px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
     .product h3{margin:9px 0 8px;color:var(--navy);font-size:17px;line-height:1.35}
     .price{margin:2px 0 16px;color:var(--muted);font-size:13px;font-weight:650;line-height:1.5}
-    .product-link{margin-top:auto;display:flex;justify-content:center;padding:12px;border-radius:999px;background:var(--blue);color:white;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.5px}
-    .product-link:hover,.product-link:focus-visible{background:var(--navy)}
-    .catalog-empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #CBD7EA;border-radius:16px;background:#FBFCFF}
+    .product-link{margin-top:auto;display:flex;justify-content:center;padding:12px;border-radius:3px;background:#111;color:#EAD8AD;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.5px}
+    .product-link:hover,.product-link:focus-visible{background:#8F6B32;color:#fff}
+    .catalog-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #C9B88F;border-radius:4px;background:#fff}
     .trust-section{background:var(--soft)}
     .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
     .benefit{padding:24px;border:1px solid #E0E8F5;border-radius:16px;background:#fff}
     .benefit strong{display:block;margin-bottom:8px;color:var(--navy);font-size:15px}
     .benefit p{margin:0;color:var(--muted);font-size:13px}
-    .closing{padding:64px 0;background:linear-gradient(115deg,var(--navy),#183D79);color:white;text-align:center}
+    .closing{padding:32px 0;background:linear-gradient(115deg,#090909,#242018);color:white;text-align:center}
     .closing .eyebrow{color:#BBD1FF}
     .closing h2{color:white}
     .closing p{max-width:620px;margin:12px auto 0;color:#D6E2F7}
-    footer{padding:30px 0;background:#0B2044;color:#C8D7F1;text-align:center;font-size:11px}
+    footer{padding:26px 0;background:#090909;color:#D6D0C5;text-align:center;font-size:11px;border-top:1px solid rgba(198,161,91,.35)}
     footer .footerbrand{display:block;margin-bottom:7px;color:#fff;font-weight:900;letter-spacing:3px;font-size:15px}
     footer a{color:#DCE8FF}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-    @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:18px}.hero-art{min-height:260px;order:2}.hero-copy{order:1;text-align:center}.hero p{margin-left:auto;margin-right:auto}.emblem{width:230px}.orbit{width:270px;height:270px}.categories{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.benefits{grid-template-columns:1fr}.navlinks{gap:14px}}
-    @media(max-width:520px){.wrap{width:min(100% - 30px,1160px)}.nav{min-height:70px}.brandname{font-size:17px}.brandtag{font-size:8px}.navlinks a:not(.navcta){display:none}.hero{padding:55px 0 48px}.hero-art{min-height:225px}.emblem{width:195px}.orbit{width:230px;height:230px}.trustgrid{grid-template-columns:1fr;gap:14px;padding:20px 0}.trustgrid>div{display:flex;justify-content:space-between;gap:10px;text-align:left}.trust span{text-align:right}.categories{grid-template-columns:repeat(2,1fr)}section{padding:55px 0}.catalog-tools{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.product{min-height:0}}
+    @media(max-width:800px){.hero-grid{grid-template-columns:minmax(0,1fr) 88px;gap:12px}.hero-art{min-height:80px;order:2}.hero-copy{order:1;text-align:left}.hero p{margin-left:0;margin-right:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.benefits{grid-template-columns:1fr}.navlinks{gap:14px}}
+    @media(max-width:520px){.wrap{width:min(100% - 24px,1160px)}.nav{min-height:64px}.brandname{font-size:16px}.brandtag{font-size:7px}.navlinks a:not(.navcta){display:none}.hero{padding:16px 0}.hero-art{min-height:70px}.trustgrid{grid-template-columns:1fr;gap:10px;padding:14px 0}.trustgrid>div{display:flex;justify-content:space-between;gap:10px;text-align:left}.trust span{text-align:right}.catalog-tools{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{min-height:0}.product-top{height:145px}.product-body{padding:10px}.product h3{font-size:13px}.price{font-size:11px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+    .ambassador{display:block;width:112px;height:112px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 14px rgba(0,0,0,.45))}
+    @media(max-width:520px){.ambassador{width:76px;height:76px}}
   </style>
 </head>
 <body>
@@ -95,7 +97,7 @@
         <span><span class="brandname">MODAVO</span><span class="brandtag">Estilo com personalidade</span></span>
       </a>
       <nav class="navlinks" aria-label="Navegação principal">
-        <a href="#categorias">Categorias</a>
+        <a href="#category-filter">Categorias</a>
         <a href="#colecao">Coleção</a>
         <a href="#sobre">Nossa curadoria</a>
         <a class="navcta" href="#colecao">Explorar</a>
@@ -106,15 +108,14 @@
   <main id="inicio">
     <section class="hero">
       <div class="wrap hero-grid">
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit"></div>
-          <div class="emblem"><div class="emblem-inner"><div class="emblem-m">M</div></div></div>
+        <div class="hero-art">
+          <img class="ambassador" src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/modavo-embaixador.jpg" alt="Embaixador MODAVO" width="112" height="112" fetchpriority="high" decoding="async">
         </div>
         <div class="hero-copy">
-          <div class="eyebrow">Joias masculinas · Curadoria MODAVO</div>
-          <h1>Sua presença merece joias à altura.</h1>
-          <p>Descubra seu estilo. Escolha com confiança. Uma seleção masculina para expressar personalidade em cada detalhe.</p>
-          <a class="button" href="#colecao">ENCONTRE SUA PRÓXIMA ESCOLHA <span aria-hidden="true">→</span></a>
+          <div class="eyebrow">JOIAS E ACESSÓRIOS MASCULINOS</div>
+          <h1>MODAVO. Presença em cada detalhe.</h1>
+          <p>Curadoria masculina com critério. Conheça a seleção e confira os dados atualizados diretamente no anúncio.</p>
+          <a class="button" href="#colecao">EXPLORAR PRODUTOS <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -126,23 +127,6 @@
         <div><strong>TRANSPARÊNCIA</strong><span>Relação aberta com o público</span></div>
       </div>
     </div>
-
-    <section id="categorias">
-      <div class="wrap">
-        <div class="sectionhead">
-          <div class="eyebrow">Encontre seu estilo</div>
-          <h2>Detalhes que fazem presença.</h2>
-          <p>Peças masculinas para acompanhar seu jeito de ser, do essencial ao marcante.</p>
-        </div>
-        <div class="categories">
-          <a class="category" href="#colecao"><b>Correntes</b><span>Presença em cada detalhe</span></a>
-          <a class="category" href="#colecao"><b>Pulseiras</b><span>Estilo no pulso</span></a>
-          <a class="category" href="#colecao"><b>Braceletes</b><span>Personalidade marcante</span></a>
-          <a class="category" href="#colecao"><b>Anéis</b><span>Um toque só seu</span></a>
-          <a class="category" href="#colecao"><b>Pingentes</b><span>Significado e expressão</span></a>
-        </div>
-      </div>
-    </section>
 
     <section class="catalog" id="colecao">
       <div class="wrap">
@@ -165,9 +149,10 @@
             <option>Acessórios</option>
           </select>
         </div>
-        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Preparando a seleção…</p>
+        <div class="catalog-sort"><label class="sr-only" for="product-sort">Ordenar produtos</label><select id="product-sort"><option value="recommended">Ordem recomendada</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option><option value="name-asc">Nome A–Z</option></select></div>
+        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Validando produtos aprovados…</p>
         <div class="grid" id="product-grid" aria-live="polite"></div>
-        <div class="catalog-empty" id="catalog-empty" hidden>Nossa seleção está sendo preparada. Volte em breve para conhecer as próximas escolhas.</div>
+        <div class="catalog-empty" id="catalog-empty" hidden>A seleção pública será exibida somente após aprovação comercial e conferência dos dados obrigatórios. Estamos atualizando o catálogo.</div>
       </div>
     </section>
 
@@ -212,6 +197,7 @@
       const empty = document.getElementById('catalog-empty');
       const search = document.getElementById('product-search');
       const category = document.getElementById('category-filter');
+      const sort = document.getElementById('product-sort');
       let products = [];
 
       function parseCSV(text) {
@@ -245,8 +231,42 @@
       }
 
       function money(value) {
-        const number = Number(String(value || '').replace(',', '.'));
-        return Number.isFinite(number) ? number : null;
+        if (value === null || value === undefined || value === '') return null;
+        let raw = String(value).trim().replace(/R\\$|\\s/g, '');
+        if (raw.includes(',')) raw = raw.replace(/\\./g, '').replace(',', '.');
+        const number = Number(raw);
+        return Number.isFinite(number) && number >= 0 ? number : null;
+      }
+
+      function validImageUrl(value) {
+        try { const url = new URL(String(value || '')); return url.protocol === 'https:' ? url.href : ''; }
+        catch (_) { return ''; }
+      }
+
+      function validAffiliateUrl(value) {
+        try {
+          const url = new URL(String(value || ''));
+          return url.protocol === 'https:' && (url.hostname === 'meli.la' || url.hostname === 'mercadolivre.com.br' || url.hostname.endsWith('.mercadolivre.com.br'));
+        } catch (_) { return false; }
+      }
+
+      function isApproved(row) {
+        const statusValue = String(row.publication_status || row.status || '').trim().toLocaleLowerCase('pt-BR');
+        const commission = money(row.commission_percent ?? row.commission);
+        const price = money(row.price);
+        const rating = money(row.rating);
+        const seller = String(row.seller_name || row.seller || '').trim();
+        const origin = String(row.shipping_origin || row.origin || '').trim().toLocaleLowerCase('pt-BR');
+        const technicalClaim = /ouro|banhad[oa]|folhead[oa]|prata|aço|aco|316l|18k|24k/i.test(String(row.seo_title || row.title || ''));
+        return statusValue === 'aprovado'
+          && price !== null && price >= 80
+          && commission !== null && commission >= 12 && row.commission_confirmed === true
+          && rating !== null && rating >= 4
+          && Boolean(seller)
+          && origin === 'nacional'
+          && row.stock_available === true
+          && (!technicalClaim || row.technical_claims_verified === true)
+          && validAffiliateUrl(row.affiliate_url || row.url);
       }
 
       function safe(value) {
@@ -259,9 +279,16 @@
           (!category.value || product.category === category.value) &&
           (!term || (product.title + ' ' + product.category).toLocaleLowerCase('pt-BR').includes(term))
         );
+        const mode = sort.value;
+        visible.sort((a, b) => {
+          if (mode === 'price-asc') return a.price - b.price;
+          if (mode === 'price-desc') return b.price - a.price;
+          if (mode === 'name-asc') return a.title.localeCompare(b.title, 'pt-BR');
+          return (b.sales || 0) - (a.sales || 0);
+        });
         grid.innerHTML = visible.map(product => `
           <article class="product">
-            <div class="product-top" aria-hidden="true"><span class="product-symbol">M</span></div>
+            <div class="product-top">${product.image ? `<img src="${safe(product.image)}" alt="${safe(product.title)}" loading="lazy" decoding="async" width="640" height="640">` : `<span class="product-symbol" aria-hidden="true">M</span>`}</div>
             <div class="product-body">
               <span class="product-kicker">${safe(product.category)}</span>
               <h3>${safe(product.title)}</h3>
@@ -282,14 +309,11 @@
           const seen = new Set();
           const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
           products = rows.filter(row => {
-            const price = money(row.price);
-            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
-            const sourceTitle = String(row.title || '').trim();
-            const validProduct = Boolean(sourceTitle);
+            const sourceTitle = String(row.seo_title || row.title || '').trim();
             const itemId = String(row.item_id || '').trim().toUpperCase();
             const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
             const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+            if (!sourceTitle || !isApproved(row) || seen.has(duplicateKey)) return false;
             seen.add(duplicateKey);
             return true;
           }).map(row => {
@@ -303,10 +327,13 @@
               sourceTitle,
               url: row.affiliate_url || row.url,
               price: money(row.price),
+              image: validImageUrl(row.image_url || row.image),
+              sales: money(row.sales_count) || 0,
               category: finalCategory
             };
           });
           render();
+          if (!products.length) status.textContent = 'Nenhum produto possui, neste momento, todos os dados e aprovações exigidos para publicação.';
         } catch (error) {
           status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
           grid.innerHTML = '';
@@ -315,7 +342,7 @@
         }
       }
 
-      [search, category].forEach(control => {
+      [search, category, sort].forEach(control => {
         control.addEventListener('input', render);
         control.addEventListener('change', render);
       });
