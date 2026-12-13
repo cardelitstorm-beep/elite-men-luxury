@@ -76,10 +76,15 @@ final class MODAVO_ML_PAP_Resolver {
         $html = (string)wp_remote_retrieve_body($response);
         if (!$html) return new WP_Error('empty_page', 'Anúncio sem conteúdo legível.');
         $meta = function($property, $attribute) use ($html) {
-            $p = preg_quote($property, '/'); $a = preg_quote($attribute, '/');
-            if (preg_match('/<meta[^>]+'.$a.'=["\\x27]'.$p.'["\\x27][^>]+content=["\\x27]([^"\\']*)/i', $html, $m) ||
-                preg_match('/<meta[^>]+content=["\\x27]([^"\\']*)["\\x27][^>]+'.$a.'=["\\x27]'.$p.'["\\x27]/i', $html, $m)) {
-                return html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
+            $a = preg_quote($attribute, '~');
+            if (!preg_match_all('~<meta\\b[^>]*>~i', $html, $tags)) return '';
+            foreach ($tags[0] as $tag) {
+                if (!preg_match("~\\b".$a."\\s*=\\s*([\"'])(.*?)\\1~i", $tag, $attribute_match)) continue;
+                $found = html_entity_decode($attribute_match[2], ENT_QUOTES, 'UTF-8');
+                if (strcasecmp($found, $property) !== 0) continue;
+                if (preg_match("~\\bcontent\\s*=\\s*([\"'])(.*?)\\1~i", $tag, $content_match)) {
+                    return html_entity_decode($content_match[2], ENT_QUOTES, 'UTF-8');
+                }
             }
             return '';
         };
@@ -175,17 +180,22 @@ final class MODAVO_ML_PAP_Resolver {
         return array('status'=>$status, 'score'=>$score, 'message'=>$message, 'price'=>$data['price']);
     }
     private static function process_batch($after_id) {
-        $ids = get_posts(array('post_type'=>'papafpro_product','post_status'=>'draft','numberposts'=>-1,
+        $all_ids = get_posts(array('post_type'=>'papafpro_product','post_status'=>'draft','numberposts'=>-1,
             'orderby'=>'ID','order'=>'ASC','fields'=>'ids','suppress_filters'=>false));
-        $ids = array_values(array_filter($ids, function($id) use ($after_id) { return (int)$id > (int)$after_id; }));
-        sort($ids, SORT_NUMERIC); $ids = array_slice($ids, 0, self::BATCH);
-        $report = array(); $last = (int)$after_id; $counts = array('candidate_match'=>0,'mismatch'=>0,'failed'=>0,'skipped'=>0);
+        sort($all_ids, SORT_NUMERIC);
+        // Only completed audits are excluded. Failed or interrupted records remain eligible for retry.
+        $pending_ids = array_values(array_filter($all_ids, function($id) {
+            $status = get_post_meta($id, '_modavo_audit_status', true);
+            return !in_array($status, array('candidate_match','mismatch'), true);
+        }));
+        $after_id = max(0, (int)$after_id);
+        $after_cursor = array_values(array_filter($pending_ids, function($id) use ($after_id) { return (int)$id > $after_id; }));
+        $before_cursor = array_values(array_filter($pending_ids, function($id) use ($after_id) { return (int)$id <= $after_id; }));
+        $ids = array_slice(array_merge($after_cursor, $before_cursor), 0, self::BATCH);
+        $report = array(); $last = $after_id;
+        $counts = array('candidate_match'=>0,'mismatch'=>0,'failed'=>0,'skipped'=>0);
         foreach ($ids as $id) {
             $last = (int)$id;
-            $existing = get_post_meta($id, '_modavo_audit_status', true);
-            if (in_array($existing, array('candidate_match','mismatch'), true)) {
-                $counts['skipped']++; $report[] = 'PAP #'.$id.': já auditado anteriormente ('.$existing.'); sem nova consulta.'; continue;
-            }
             $url = self::find_affiliate_url($id);
             if (!$url) { $counts['failed']++; $report[] = 'PAP #'.$id.': falha — nenhum link Mercado Livre encontrado.'; continue; }
             $data = self::resolve($url);
@@ -197,7 +207,7 @@ final class MODAVO_ML_PAP_Resolver {
             $report[] = 'PAP #'.$id.': '.$saved['status'].'; similaridade textual '.$saved['score'].'%; preço '.$price.'. '.$saved['message'];
         }
         update_option(self::CURSOR_OPTION, $last, false);
-        return array('report'=>$report,'last_id'=>$last,'count'=>count($ids),'done'=>count($ids)<self::BATCH,'counts'=>$counts);
+        return array('report'=>$report,'last_id'=>$last,'count'=>count($ids),'done'=>count($ids)===0,'counts'=>$counts);
     }
     public static function render() {
         if (!current_user_can('manage_options')) return;
