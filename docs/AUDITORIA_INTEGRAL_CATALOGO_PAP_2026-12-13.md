@@ -126,3 +126,32 @@ Preencher os campos Jetpack SEO individuais e reescrever títulos/resumos soment
 
 ### Bloqueio para fechar a validação de HTML
 A página está protegida por `Coming Soon` e o endpoint de captura não expõe o HTML-fonte. Para comprovar as tags, é necessário acesso de preview/autenticado que permita obter o código-fonte da página ou disponibilizar temporariamente uma URL de pré-visualização acessível ao inspetor. Não abrir o site ao público para contornar esse bloqueio.
+
+
+## Correção de arquitetura editorial MODAVO — 2026-12-13
+
+### Regra de produto e conteúdo
+A MODAVO não é uma reprodução de anúncios do Mercado Livre. O marketplace é fonte de referência e canal de afiliado; a página MODAVO deve ter identidade editorial própria. Para cada produto, manter campos separados:
+1. título original do marketplace (referência técnica, não headline pública);
+2. headline/título comercial MODAVO (H1 e título de vitrine, reescrito com palavra-chave principal no início, sem alegações não comprovadas);
+3. descrição editorial MODAVO (texto original, legível, escaneável, com atributos confirmados e limitações explícitas);
+4. preço e disponibilidade (campos próprios, atualizados da fonte, nunca embutidos no corpo editorial);
+5. SEO title e meta description (metadados próprios, diferentes da headline e da descrição integral);
+6. link afiliado e identificador do anúncio (campos técnicos separados, preservando o link meli.la).
+
+### Evidência concreta do PAP ID 100
+O REST em contexto `view` mostra o título como "Corrente Tijolinho 1mm com Pingente Nossa Senhora Aparecida 60 cm"; o corpo HTML contém preço em um parágrafo `modavo-card-price`, seguido de texto genérico/cautelar e link de parceiro. O excerpt repete preço + frase genérica. Os metadados `jetpack_seo_html_title` e `advanced_seo_description` estão vazios. Assim, o preço está misturado ao conteúdo editorial e o texto não funciona como descrição comercial própria. Não editar este ou outros produtos publicados sem revalidar a oferta e seus atributos.
+
+### Auditoria de plugins SEO ativos
+A lista de plugins ao vivo retornou:
+- `MODAVO — Integração SEO Individual do PAP` 1.0.0: ativo.
+- `MODAVO — SEO Individual para PAP` 1.0.0: inativo.
+- Jetpack 16.5: ativo.
+
+O código versionado do plugin ativo `modavo-pap-seo-bridge.php` adiciona suporte `custom-fields` e registra os campos Jetpack para REST. O código lido não contém hooks de saída no `wp_head`, filtro de document title, canonical, Open Graph ou schema. Portanto, comprova a exposição dos campos para edição, mas não comprova que as tags SEO sejam renderizadas no HTML. O plugin inativo tem descrição de catálogo que promete renderização de title/description/OG; não ativar nem presumir seu comportamento sem revisar seu código e testar compatibilidade com Jetpack.
+
+### Diretriz de correção antes de qualquer lote
+A integração deve ser única e cobrir separadamente: persistência dos campos, renderização HTML, apresentação editorial e sincronização dos dados do anúncio. Não usar o título do marketplace como headline final nem colocar preço dentro do campo de descrição. O resolvedor pode buscar/atualizar dados de origem, mas não deve substituir o texto editorial MODAVO por conteúdo bruto do marketplace. A sincronização precisa preservar os campos editoriais e o link afiliado.
+
+### Estado de execução
+Nenhum produto foi editado nesta auditoria. Nenhum status foi alterado. A vitrine permanece Coming Soon. O plugin SEO bridge ativo foi apenas inspecionado; não foi ativado/desativado nesta etapa. A correção do template da vitrine permanece pendente porque o código do plugin ativo `MODAVO Dark Gold Storefront 0.1.4` não está presente no repositório versionado consultado, e não foi obtido seu código-fonte instalado.
