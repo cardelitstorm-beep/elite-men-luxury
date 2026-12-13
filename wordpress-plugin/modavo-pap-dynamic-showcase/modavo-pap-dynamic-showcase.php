@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MODAVO — Vitrine Dinâmica PAP
  * Description: Vitrine dinâmica baseada no PAP, com aprovação interna e prévia técnica restrita.
- * Version: 0.2.1
+ * Version: 0.2.2
  * Author: MODAVO
  * Requires PHP: 8.0
  */
@@ -86,7 +86,7 @@ add_action( 'save_post_papafpro_product', 'modavo_pap_showcase_save_metabox' );
 /**
  * Production: [modavo_pap_vitrine colunas="4" limite="24"]
  * Restricted test preview: [modavo_pap_vitrine modo_teste="1" teste_id="141"]
- * Test mode is editor-only and queries only the explicitly named PAP record.
+ * Test mode is restricted to a logged-in user who can edit the exact PAP record.
  */
 function modavo_pap_showcase_shortcode( $atts ) {
     if ( ! post_type_exists( 'papafpro_product' ) || ! shortcode_exists( 'papafpro_produtos' ) ) {
@@ -99,17 +99,22 @@ function modavo_pap_showcase_shortcode( $atts ) {
 
     if ( $test_mode ) {
         $test_id = absint( $atts['teste_id'] );
-        if ( ! current_user_can( 'edit_posts' ) || ! $test_id || ! current_user_can( 'edit_post', $test_id ) || 'papafpro_product' !== get_post_type( $test_id ) ) {
+        $test_post = $test_id ? get_post( $test_id ) : null;
+        if ( ! is_user_logged_in() || ! $test_post || 'papafpro_product' !== $test_post->post_type || ! current_user_can( 'edit_post', $test_id ) ) {
             return '';
         }
-        $statuses = array( 'publish', 'draft' );
-        $limit = 1;
-        $post__in = array( $test_id );
-    } else {
-        $limit = max( 1, min( 100, absint( $atts['limite'] ) ) );
-        $statuses = array( 'publish' );
-        $post__in = array();
+        if ( ! in_array( $test_post->post_status, array( 'publish', 'draft' ), true ) ) {
+            return '';
+        }
+        if ( '1' !== (string) get_post_meta( $test_id, MODAVO_PAP_SHOWCASE_META, true ) ) {
+            return '<p class="modavo-vitrine-teste-bloqueado">Prévia técnica: o produto não está liberado na vitrine de teste.</p>';
+        }
+        // Bypass WP_Query front-end draft filtering only after exact-record capability checks.
+        $ids = (string) absint( $test_id );
+        return do_shortcode( sprintf( '[papafpro_produtos ids="%s" colunas="%d"]', esc_attr( $ids ), $columns ) );
     }
+
+    $limit = max( 1, min( 100, absint( $atts['limite'] ) ) );
 
     $args = array(
         'post_type' => 'papafpro_product',
