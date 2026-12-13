@@ -1,0 +1,46 @@
+# Diagnóstico operacional MODAVO — 13/12/2026
+
+## Escopo desta verificação
+Leitura do WordPress.com/PAP Afiliados Pro e do repositório `cardelitstorm-beep/elite-men-luxury`, branch `modavo-rebrand`. Este documento registra fatos observados; não autoriza lançamento público nem alteração destrutiva do catálogo.
+
+## WordPress / PAP — estado observado
+- Site: MODAVO, ID 259724115, endereço de staging `selfless-hologram-tastemaker.wpcomstaging.com`.
+- Tipo de conteúdo PAP: `papafpro_product`, nome “Produtos”; suporta título, editor, imagem destacada, resumo e autosave; taxonomias `papafpro_category` e `papafpro_tag`.
+- Produtos no estado `publish`: 29.
+- Produtos em `draft`: 3 (IDs 127, 130 e 141).
+- Produtos em `trash`: 154 (100 na primeira página e 54 na segunda).
+- A contagem da lixeira deve ser reconciliada com o inventário antes de restaurar ou excluir qualquer registro.
+- Plugins ativos incluem PAP Afiliados Pro 2.7.1, MODAVO — Resolvedor Mercado Livre para PAP 0.3.1 e MODAVO — Dark Gold Storefront 0.1.4.
+- A lista de capacidades remotas do site não expõe ferramentas PAP específicas. A integração disponível para esta verificação é a API geral de conteúdo WordPress.
+
+## Publicação PAP — causa provável delimitada
+O código 0.3.1 do resolvedor, localizado na branch `deploy/modavo-ml-pap-resolver`, declara expressamente que audita/corrige produtos PAP existentes mantendo-os como rascunho. O método de gravação rejeita registros que não estejam em `draft`; não há rotina de transição para `publish`. Portanto, esse plugin não é o mecanismo de publicação e não pode resolver sozinho a transição de status. A causa exata da recusa do endpoint WordPress ainda requer diagnóstico do mapeamento de capacidades do CPT e da resposta completa da API.
+
+## GitHub — inventário e auditoria
+- `inventario.csv`: 146 registros, 146 IDs únicos, 1 URL ausente, nenhuma URL duplicada.
+- Status no inventário: 97 em análise; 36 liberados para teste; 10 excluídos comercialmente; 3 em triagem comercial positiva.
+- `auditoria.csv`: 146 registros; 145 URLs únicas; nenhuma URL duplicada.
+- Decisões: 88 não aprovados; 2 reprovados; 8 pendências monitoráveis; 33 liberados para teste com pendências monitoráveis; 1 aprovado para teste; 5 bloqueados por piso R$80; 2 liberados para teste; 4 em análise com pendências monitoráveis; 3 históricos preservados/substituídos.
+- Não interpretar “aprovado para teste” como aprovação final de produção.
+
+## Divergência de arquitetura
+O README declara o inventário como fonte operacional e descreve `catalogo-publico.json` como artefato separado. Porém, a Home estática `index.html` ainda usa paleta azul/marinho, estrutura de vitrine própria e grade de três colunas no desktop; o arquivo `catalogo-publico.json` contém apenas 10 produtos e não demonstra sincronização automática com os 29 produtos publicados no PAP. Esses arquivos não devem ser tratados como a vitrine WordPress atual nem como fonte de verdade do catálogo PAP. Antes de reutilizar/publicar a vitrine GitHub, é necessário provar geração automatizada a partir do PAP e aplicar a identidade visual aprovada.
+
+## Riscos técnicos no resolvedor 0.3.1
+- O plugin procura o primeiro URL do Mercado Livre encontrado no conteúdo/metadados, sem distinguir de forma robusta URL afiliada de URL canônica. Pode registrar o URL errado em `_modavo_affiliate_url`.
+- Em redirecionamentos, revalida o domínio permitido, mas não revalida HTTPS/porta em cada salto.
+- A consulta de lote carrega todos os rascunhos antes de filtrar por cursor, o que escala mal.
+- Preço extraído de HTML/JSON é apenas observado e não prova preço atual, estoque, comissão, vendedor ou elegibilidade comercial.
+- O plugin não publica produtos; foi concebido para manter rascunhos.
+
+## Próximas ações seguras
+1. Reconciliar os 154 itens na lixeira com IDs/links do inventário; não restaurar nem excluir em massa.
+2. Diagnosticar capacidades REST do CPT `papafpro_product` e capturar a resposta completa da tentativa de publicação.
+3. Auditar os 29 publicados individualmente contra preço, comissão confirmada >=12%, URL afiliada, origem nacional e demais critérios do projeto.
+4. Definir PAP/WordPress como fonte única de cadastro; qualquer JSON público deve ser exportação automatizada, de leitura, validada e sem dados internos.
+5. Corrigir o resolvedor em branch de teste, com validação de redirects, identificação segura do link afiliado e paginação eficiente; testar antes de substituir a versão ativa.
+6. Consolidar a Home WordPress com a identidade preta/dourada/branca, fundo branco nas fotos, cartões e mobile; não substituir o site por `index.html` estático.
+7. Manter Coming Soon até autorização expressa de lançamento.
+
+## Alterações realizadas nesta auditoria
+Nenhuma alteração em produtos, status, plugins, configurações do WordPress ou catálogo. Este arquivo é somente um registro de diagnóstico.
