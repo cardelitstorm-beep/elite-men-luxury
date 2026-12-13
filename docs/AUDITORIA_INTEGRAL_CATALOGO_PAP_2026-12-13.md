@@ -81,3 +81,13 @@ O registro PAP 130 tem decisão `aprovado_para_teste`, preço R$ 610 e comissão
 
 ## Conclusão
 A base WordPress/PAP contém 29 produtos publicados no staging, 3 rascunhos e 154 itens na lixeira. Dos 29 publicados, nenhum está aprovado para produção segundo a auditoria GitHub atualmente conciliada. O principal bloqueio não é quantidade de cadastro: é qualidade/comprovação comercial e falta de SEO individual verificável nos 32 registros ativos/rascunhos. A correção deve começar pela integração de metadados SEO do CPT e pela validação comercial, sem publicar em lote.
+
+
+## 7. Correção da integração SEO individual — 13/12/2026
+- Instalado e ativado no staging o plugin MODAVO — Integração SEO Individual do PAP v1.0.0 (`modavo-pap-seo-bridge`).
+- O plugin acrescenta suporte `custom-fields` ao CPT `papafpro_product` e expõe os metadados individuais Jetpack SEO (`jetpack_seo_html_title` e `advanced_seo_description`) via REST, preservando registros nativos já existentes.
+- Verificação posterior: o CPT passou a declarar `custom-fields`; o produto PAP 100 passou a retornar os dois campos SEO em `meta`.
+- Teste de gravação realizado no rascunho PAP 130: os dois campos aceitaram gravação via REST e foram lidos de volta; os valores temporários foram imediatamente limpos. O item permaneceu `draft` e seu título/conteúdo não foram alterados.
+- Nenhum título SEO ou meta description comercial foi preenchido em definitivo. Nenhum produto, status, preço, link ou dado comercial foi alterado.
+- Pendente de validação final: inspeção do HTML renderizado de uma URL de produto para confirmar title, meta description, canonical e schema. O endpoint de leitura pública do staging não pôde ser acessado pela ferramenta de inspeção nesta execução.
+- Próximo passo após a inspeção do HTML: preencher SEO individual dos produtos com conteúdo factual; depois revisar títulos/excerpts e validar cada requisito comercial antes de qualquer mudança de publicação.
