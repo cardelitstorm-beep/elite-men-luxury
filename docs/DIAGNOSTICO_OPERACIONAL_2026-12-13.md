@@ -78,3 +78,7 @@ Foi feita leitura individual dos 29 registros publicados no CPT `papafpro_produc
 4. **19 registros** — decisão atual `nao_aprovado`; manter fora de qualquer fila de publicação comercial até nova evidência e reavaliação.
 
 Esta é uma auditoria cruzada inicial baseada no conteúdo WordPress e nos dois CSVs versionados. Não houve alteração de produto, status, metadado ou plugin. O catálogo continua com 29 publicados e 3 rascunhos; a contagem de publicados é técnica, não uma declaração de elegibilidade comercial.
+
+
+### Conciliação adicional do produto WordPress ID 64
+A busca no histórico do repositório localizou a URL `https://meli.la/13tLN2n` em `ORDEM-MESTRA-CRUZAMENTO-PAP-50.md`. Esse documento anterior já registrava que o PAP ID 64 deveria permanecer em conciliação separada, fora do inventário principal, sem duplicação. O arquivo histórico `classificacao-33-produtos.json` contém referências de classificação 64 e 70 para o mesmo título de produto, “Corrente Piastrine 2 mm com pingente Estrela de Davi”. Isso sugere divergência histórica de referência entre artefatos, mas não comprova qual ID é o registro mestre do inventário atual. Portanto, o ID 64 continua preservado e pendente de conciliação; nenhum ID foi renumerado ou criado.
