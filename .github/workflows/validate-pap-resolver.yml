@@ -27,7 +27,7 @@ jobs:
       - name: Verify audit persistence and duplicate controls
         run: |
           grep -F "register_post_meta('papafpro_product'" modavo-ml-pap-resolver.php
-          grep -F "get_post_meta($post_id, $key, true)" modavo-ml-pap-resolver.php
+          grep -F 'get_post_meta($post_id, $key, true)' modavo-ml-pap-resolver.php
           grep -F "meta_verify_failed" modavo-ml-pap-resolver.php
           grep -F "_modavo_audit_status" modavo-ml-pap-resolver.php
           grep -F "candidate_match" modavo-ml-pap-resolver.php
