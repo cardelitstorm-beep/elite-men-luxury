@@ -63,3 +63,18 @@ Foram identificadas 16 divergências de status entre inventário e auditoria.
 - conciliacao-frente1-inventario-pap-2026-12-13.csv
 - conciliacao-frente1-lixeira-pap-revisada-2026-12-13.csv
 - investigacao-21-candidatos-sem-vinculo-pap-2026-12-13.csv
+
+ 
+## Investigação complementar dos 21 candidatos — rodada 2
+- A busca foi refeita diretamente no tipo PAP `papafpro_product`, cobrindo os status publish, draft, pending, private e trash.
+- Cobertura por título: 21/21 candidatos pesquisados (100% da investigação por título).
+- Cobertura por URL curta: 20/20 URLs existentes no inventário consultadas exatamente. Nenhuma gerou correspondência PAP exata; portanto, não foi confirmado vínculo PAP novo para esses 20 candidatos.
+- Três resultados por semelhança de título foram rejeitados como falsos positivos por divergência do link afiliado:
+  - Link 121 (`1dTjNnU`) versus PAP 74 (`33kBhKf`).
+  - Link 162 (`2aGMr5X`) versus PAP 486 (`2RYKQKe`).
+  - Link 214 (`1Eu3G6K`) versus PAP 90 (`13wDN3T`).
+  Nenhum desses pares foi associado.
+- Link 043: o histórico de conversa registra o envio de `https://meli.la/1y31wAx` em 09/12/2026 durante a conversa de registro do 043. A associação ao 043 foi feita pelo assistente, sem confirmação explícita do usuário; o destino do link não foi recuperado. A busca no PAP e no repositório não encontrou esse código. A comissão final registrada é 22%, após correção explícita do usuário de 32% para 22%. Produto, preço e vendedor não estão confirmados. Hipóteses de produto/preço/vendedor geradas anteriormente pelo assistente não são evidência.
+- A URL `https://meli.la/33L5teK` é um registro separado: histórico do inventário ID 142, Corrente masculina Grumet 2,5 mm Rei18K, 60 cm, preço histórico R$161,50. No PAP atual, o ID 62 está publicado com essa URL; o ID 466 está na lixeira e contém a mesma URL no conteúdo. Isso não comprova relação com o Link 043. Ambos os registros foram preservados; nenhuma restauração, exclusão ou alteração de status foi feita.
+- Resultado desta rodada: investigação de títulos e links disponíveis concluída; resolução dos vínculos dos 21 candidatos permanece 0/21 confirmada. Não foram criados produtos nem alterados status no PAP.
+- Próxima ação específica do Link 043: validar se `1y31wAx` é de fato a URL daquele registro e, em seguida, recuperar o destino do anúncio. Até lá, manter identidade e produto em aberto.
