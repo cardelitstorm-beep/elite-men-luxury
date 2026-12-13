@@ -184,16 +184,22 @@ final class MODAVO_ML_PAP_Resolver {
             'orderby'=>'ID','order'=>'ASC','fields'=>'ids','suppress_filters'=>false));
         sort($all_ids, SORT_NUMERIC);
         // Only completed audits are excluded. Failed or interrupted records remain eligible for retry.
-        $pending_ids = array_values(array_filter($all_ids, function($id) {
+        $completed_count = 0;
+        // Produtos já auditado anteriormente (candidate_match/mismatch) ficam fora da fila.
+        $pending_ids = array_values(array_filter($all_ids, function($id) use (&$completed_count) {
             $status = get_post_meta($id, '_modavo_audit_status', true);
-            return !in_array($status, array('candidate_match','mismatch'), true);
+            if (in_array($status, array('candidate_match','mismatch'), true)) {
+                $completed_count++;
+                return false;
+            }
+            return true;
         }));
         $after_id = max(0, (int)$after_id);
         $after_cursor = array_values(array_filter($pending_ids, function($id) use ($after_id) { return (int)$id > $after_id; }));
         $before_cursor = array_values(array_filter($pending_ids, function($id) use ($after_id) { return (int)$id <= $after_id; }));
         $ids = array_slice(array_merge($after_cursor, $before_cursor), 0, self::BATCH);
         $report = array(); $last = $after_id;
-        $counts = array('candidate_match'=>0,'mismatch'=>0,'failed'=>0,'skipped'=>0);
+        $counts = array('candidate_match'=>0,'mismatch'=>0,'failed'=>0,'skipped'=>$completed_count);
         foreach ($ids as $id) {
             $last = (int)$id;
             $url = self::find_affiliate_url($id);
