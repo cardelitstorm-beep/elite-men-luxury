@@ -30,14 +30,15 @@ Plugin `modavo-pap-dynamic-showcase`, versão **0.2.3**, instalado e ativo no st
 - O código atualizado foi relido no GitHub e a versão 0.2.3 foi confirmada no retorno de instalação do WordPress.
 - Meta interna de liberação foi gravada e lida de volta no PAP 141; depois foi redefinida para `false`.
 - PAP 141 permanece `draft`; não houve mudança de status.
-- Página técnica 554 permanece `draft`, com shortcode de produção e sem publicação; a renderização devolve a mensagem vazia esperada.
+- Página técnica 554 permanece `draft`; está preparada temporariamente com a prévia restrita do PAP 141, sem publicação.
+- PAP 141 permanece `draft`; a flag `_modavo_publicacao_aprovada` foi marcada temporariamente como `true` somente para a prévia técnica. Isso não é aprovação comercial e será revertido após a inspeção.
 - Home 6 permanece `publish` com o shortcode fixo original de 29 IDs; não foi modificada.
 - Coming Soon não foi alterado.
 - Nenhum produto foi aprovado comercialmente, publicado, despublicado, restaurado ou excluído.
 
 ## Limitação ainda aberta
 
-A ferramenta de leitura de página executa shortcodes em contexto de visualização sem fornecer uma sessão de editor autenticada. Por isso, ela confirma a vitrine vazia, mas não pode validar a prévia positiva protegida por `is_user_logged_in()` e `current_user_can('edit_post', ID)`. A correção 0.2.3 remove a permissão genérica redundante e lê diretamente o ID exato após validar a permissão individual. Ainda falta abrir a prévia em uma sessão real de editor para confirmar o cartão visualmente/por HTML final.
+A ferramenta de leitura de página executa shortcodes em contexto de visualização sem fornecer uma sessão de editor autenticada. Por isso, ela não pode validar a prévia positiva protegida por `is_user_logged_in()` e `current_user_can('edit_post', ID)`. A correção 0.2.3 remove a permissão genérica redundante e lê diretamente o ID exato após validar a permissão individual. A página técnica 554 e a flag temporária do PAP 141 estão preparadas para inspeção numa sessão real de editor. Ainda falta abrir a prévia nessa sessão para confirmar o cartão visualmente/por HTML final; depois disso, a flag e a página de teste serão restauradas.
 
 ## Critérios antes de trocar a Home
 
