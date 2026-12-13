@@ -1,0 +1,25 @@
+name: Package MODAVO dynamic PAP showcase
+on:
+  push:
+    branches: [modavo-rebrand]
+    paths:
+      - 'wordpress-plugin/modavo-pap-dynamic-showcase/**'
+      - '.github/workflows/package-modavo-pap-dynamic-showcase.yml'
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: modavo-rebrand
+      - name: Build installable plugin ZIP
+        run: |
+          mkdir -p dist
+          cd wordpress-plugin
+          zip -r ../dist/modavo-pap-dynamic-showcase.zip modavo-pap-dynamic-showcase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modavo-pap-dynamic-showcase
+          path: dist/modavo-pap-dynamic-showcase.zip
+          if-no-files-found: error
