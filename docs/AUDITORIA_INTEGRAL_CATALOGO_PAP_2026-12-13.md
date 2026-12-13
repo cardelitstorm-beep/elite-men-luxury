@@ -113,3 +113,16 @@ Preencher os campos Jetpack SEO individuais e reescrever títulos/resumos soment
 - O endpoint de captura não fornece o HTML-fonte da página. A resposta REST em contexto `view` devolve conteúdo renderizado, mas não inclui o cabeçalho HTML (`<title>`, meta description, canonical e Open Graph). Portanto, a presença e unicidade dessas tags ainda não foram comprovadas.
 - O produto PAP ID 100 foi lido em contexto `view`; título e resumo atuais continuam genéricos e com texto de cautela, mas não foram modificados nesta etapa por falta de validação comercial/fonte completa.
 - Próxima ação técnica: obter o HTML-fonte real de uma página PAP por método autenticado/preview compatível com staging e validar as tags SEO antes de qualquer preenchimento em lote.
+
+
+## Verificação aprofundada do produto PAP ID 100 — 2026-12-13
+
+- Endpoint REST em contexto `view` confirmou URL individual: `https://selfless-hologram-tastemaker.wpcomstaging.com/?post_type=papafpro_product&p=100`.
+- Metadados Jetpack retornados para o ID 100: `jetpack_seo_html_title=""` e `advanced_seo_description=""`. Portanto, este produto publicado não tem valores individuais preenchidos nesses campos no registro.
+- Captura WordPress MShots retornou `status=ready`, `capture_shows=site`, `site_visibility=coming_soon`. Isso confirma captura visual, mas não fornece HTML-fonte.
+- A tentativa de abrir a URL individual pela ferramenta de leitura web retornou inacessível. Não foi possível ler `<head>`, `<title>`, meta description, canonical, Open Graph ou schema no HTML efetivamente entregue.
+- O conteúdo visível no REST inclui o nome do produto, preço textual de R$ 200,64, descrição cautelar e link de afiliado `https://meli.la/2osA5uj`. Esses elementos são dados do registro, não comprovação atual do anúncio externo.
+- Nenhum campo, título, descrição, preço, URL, status ou metadado do produto 100 foi alterado.
+
+### Bloqueio para fechar a validação de HTML
+A página está protegida por `Coming Soon` e o endpoint de captura não expõe o HTML-fonte. Para comprovar as tags, é necessário acesso de preview/autenticado que permita obter o código-fonte da página ou disponibilizar temporariamente uma URL de pré-visualização acessível ao inspetor. Não abrir o site ao público para contornar esse bloqueio.
