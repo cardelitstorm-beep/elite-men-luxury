@@ -58,3 +58,23 @@ A leitura das capacidades remotas do site retornou 18 ações disponíveis e nen
 
 ## Próximo passo técnico delimitado
 Obter o código efetivamente instalado/registrado do CPT PAP e a resposta integral do endpoint REST para a transição de status, ou testar o fluxo nativo de publicação no painel PAP com um registro de teste não elegível para produção. Não contornar permissões via alteração direta de banco nem publicar produto sem validação comercial.
+
+
+## Auditoria cruzada inicial dos 29 publicados — 13/12/2026
+Foi feita leitura individual dos 29 registros publicados no CPT `papafpro_product`, extraindo os links curtos presentes no conteúdo e cruzando-os com `inventario.csv` e `auditoria.csv` da branch `modavo-rebrand`.
+
+### Resultado do cruzamento por URL afiliada
+- 28 dos 29 produtos publicados encontraram correspondência exata na auditoria.
+- 1 produto ficou sem correspondência exata: WordPress ID 64, “Corrente Piastrine 2mm com Pingente Estrela de Davi”, URL `https://meli.la/13tLN2n`. Precisa ser conciliado com o inventário antes de qualquer decisão.
+- Entre os 28 correspondentes: 19 estão classificados como `nao_aprovado`; 4 como `pendencia_monitoravel`; 5 como `liberado_para_teste_com_pendencias_monitoraveis`.
+- Nenhum dos 29 foi identificado como aprovação final para produção por esse cruzamento. “Liberado para teste” não significa validação final.
+- Nos campos de comissão dos 28 correspondentes: 8 estão como `pendente_reconfirmacao`, 5 como `pendente`, 5 como `sim`, 5 como `confirmada`, e 5 têm valores informados pelo usuário/confirmados no histórico, mas que exigem leitura cuidadosa do campo e reconfirmação conforme a regra de evidência. Não tratar automaticamente os estados históricos ou relatos do usuário como confirmação atual do painel PAP.
+- Os conteúdos atuais exibem preço textual e link de afiliado, mas isso não comprova preço atual, estoque, origem do envio, prazo por CEP, composição/material-base, garantia ou comissão vigente.
+
+### Itens que exigem atenção imediata
+1. **ID 64** — cadastrar/conciliar a referência de inventário e auditoria da URL `13tLN2n`, preservando histórico.
+2. **IDs 98, 91, 77 e 78** — classificados como pendência monitorável; revisar pendências específicas antes de qualquer nova decisão.
+3. **IDs 90, 82, 74, 73 e 72** — liberados apenas para teste com pendências monitoráveis; não elevar a produção sem comprovar os requisitos comerciais essenciais.
+4. **19 registros** — decisão atual `nao_aprovado`; manter fora de qualquer fila de publicação comercial até nova evidência e reavaliação.
+
+Esta é uma auditoria cruzada inicial baseada no conteúdo WordPress e nos dois CSVs versionados. Não houve alteração de produto, status, metadado ou plugin. O catálogo continua com 29 publicados e 3 rascunhos; a contagem de publicados é técnica, não uma declaração de elegibilidade comercial.
