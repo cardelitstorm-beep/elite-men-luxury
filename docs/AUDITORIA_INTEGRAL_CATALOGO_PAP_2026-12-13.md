@@ -91,3 +91,16 @@ A base WordPress/PAP contém 29 produtos publicados no staging, 3 rascunhos e 15
 - Nenhum título SEO ou meta description comercial foi preenchido em definitivo. Nenhum produto, status, preço, link ou dado comercial foi alterado.
 - Pendente de validação final: inspeção do HTML renderizado de uma URL de produto para confirmar title, meta description, canonical e schema. O endpoint de leitura pública do staging não pôde ser acessado pela ferramenta de inspeção nesta execução.
 - Próximo passo após a inspeção do HTML: preencher SEO individual dos produtos com conteúdo factual; depois revisar títulos/excerpts e validar cada requisito comercial antes de qualquer mudança de publicação.
+
+
+## Correção da integração SEO individual do CPT — 2026-12-13 (18:28 BRT)
+
+- O CPT `papafpro_product` passou a declarar suporte a `custom-fields` após a integração MODAVO de SEO individual estar ativa.
+- O REST de edição agora expõe os metadados Jetpack SEO `jetpack_seo_html_title` e `advanced_seo_description` nos produtos PAP.
+- Teste controlado no produto PAP ID 141 (rascunho): gravação REST dos dois campos, leitura de confirmação e limpeza dos valores de teste. Resultado final: ambos os campos vazios; status permaneceu `draft`; título, conteúdo, resumo, mídia e link de afiliado não foram alterados.
+- Foi instalado um pacote redundante de integração SEO durante o diagnóstico e imediatamente desativado após confirmar que a integração Jetpack/PAP já ativa mantinha `custom-fields` e os metadados REST disponíveis. Não deixar duas integrações SEO concorrentes ativas.
+- Limitação ainda aberta: o HTML público/renderizado de uma página individual não pôde ser inspecionado porque a URL de staging não ficou acessível pela ferramenta de leitura externa. Portanto, a escrita REST está comprovada; a presença final de title/meta description no HTML e a ausência de duplicidade de tags ainda precisam de validação no frontend.
+- Nenhum dos 29 produtos publicados foi alterado, aprovado ou republicado nesta etapa. Nenhum produto teve status comercial alterado.
+
+### Próxima etapa
+Preencher os campos Jetpack SEO individuais e reescrever títulos/resumos somente depois de validar cada ficha do anúncio e as condições comerciais. Em seguida, inspecionar o HTML renderizado para confirmar title, description, canonical e tags sociais.
