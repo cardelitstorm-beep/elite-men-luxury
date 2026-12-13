@@ -81,36 +81,25 @@ final class MODAVO_ML_PAP_Resolver {
         return '';
     }
     private static function update_existing($post_id, $affiliate_url, $data) {
-        if (empty($data['title']) || empty($data['image'])) return new WP_Error('missing_fields', 'Anúncio sem título ou foto utilizável; cadastro ignorado.');
-        require_once ABSPATH.'wp-admin/includes/media.php';
-        require_once ABSPATH.'wp-admin/includes/file.php';
-        require_once ABSPATH.'wp-admin/includes/image.php';
-        $image_id = media_sideload_image($data['image'], $post_id, $data['title'], 'id');
-        if (is_wp_error($image_id) || !$image_id) return new WP_Error('image_import_failed', 'Não foi possível importar a foto; produto não alterado.');
         $post = get_post($post_id);
-        $content = (string)$post->post_content;
-        $marker = '<!-- MODAVO_AFILIADO: '.esc_url($affiliate_url).' -->';
-        if (strpos($content, 'MODAVO_AFILIADO:') === false) $content = $marker."\n".$content;
-        $updated = wp_update_post(array('ID'=>$post_id, 'post_status'=>'draft', 'post_title'=>$data['title'],
-            'post_content'=>$content, 'post_excerpt'=>$data['description'] ? $data['description'] : $post->post_excerpt), true);
-        if (is_wp_error($updated)) { wp_delete_attachment($image_id, true); return $updated; }
-        set_post_thumbnail($post_id, $image_id);
+        if (!$post || $post->post_type !== 'papafpro_product' || $post->post_status !== 'draft') {
+            return new WP_Error('unsafe_status', 'Somente rascunhos PAP podem ser processados; registro preservado.');
+        }
+        if (empty($data['title']) || empty($data['final_url'])) {
+            return new WP_Error('missing_fields', 'Anúncio sem título ou URL final; cadastro preservado.');
+        }
+        // Auditoria somente: preserva título SEO, descrição, conteúdo, link afiliado e imagem já cadastrados.
         update_post_meta($post_id, '_modavo_affiliate_url', $affiliate_url);
         update_post_meta($post_id, '_modavo_final_url', $data['final_url']);
         update_post_meta($post_id, '_modavo_source', 'mercadolivre');
         update_post_meta($post_id, '_modavo_checked_at', current_time('mysql'));
-        if ($data['price'] !== '') update_post_meta($post_id, '_modavo_observed_price', $data['price']);
+        update_post_meta($post_id, '_modavo_resolved_title', $data['title']);
+        if (!empty($data['price'])) update_post_meta($post_id, '_modavo_observed_price', $data['price']);
         return true;
     }
     private static function process_batch($after_id) {
-        $q = new WP_Query(array('post_type'=>'papafpro_product','post_status'=>array('draft','pending','publish','private'),
-            'posts_per_page'=>self::BATCH,'orderby'=>'ID','order'=>'ASC','fields'=>'ids','no_found_rows'=>true,
-            'post__not_in'=>array(), 'date_query'=>array(), 'meta_query'=>array(),
-            'post__in'=>array(), 'ignore_sticky_posts'=>true,
-            'paged'=>1, 'suppress_filters'=>false,
-            'post_status__not_in'=>array('trash')));
         // Use an ID cursor so editing records cannot shift the next batch.
-        $ids = get_posts(array('post_type'=>'papafpro_product','post_status'=>array('draft','pending','publish','private'),
+        $ids = get_posts(array('post_type'=>'papafpro_product','post_status'=>'draft',
             'numberposts'=>-1,'orderby'=>'ID','order'=>'ASC','fields'=>'ids','exclude'=>array(),
             'suppress_filters'=>false, 'meta_query'=>array()));
         $ids = array_values(array_filter($ids, function($id) use ($after_id) { return (int)$id > (int)$after_id; }));
@@ -131,7 +120,7 @@ final class MODAVO_ML_PAP_Resolver {
     public static function render() {
         if (!current_user_can('manage_options')) return;
         echo '<div class="wrap"><h1>MODAVO — Revisão de produtos PAP pelo Mercado Livre</h1>';
-        echo '<p>Processa os produtos existentes em lotes de 10. Atualiza apenas quando o link retorna título e foto utilizável. Mantém todos em rascunho; não publica nem exclui produtos.</p>';
+        echo '<p>Audita somente rascunhos PAP em lotes de 10. Preserva título SEO, descrição, conteúdo, link afiliado e imagem existentes. Não publica, não exclui e não altera produtos já publicados.</p>';
         if (isset($_POST['modavo_run_batch']) && check_admin_referer(self::PAGE)) {
             $after = isset($_POST['after_id']) ? max(0, (int)$_POST['after_id']) : 0;
             $result = self::process_batch($after);

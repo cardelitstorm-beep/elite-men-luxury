@@ -1,0 +1,20 @@
+name: Validate MODAVO PAP resolver
+on:
+  pull_request:
+    paths:
+      - 'modavo-ml-pap-resolver.php'
+      - '.github/workflows/validate-pap-resolver.yml'
+  workflow_dispatch:
+jobs:
+  php-lint-and-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax check
+        run: php -l modavo-ml-pap-resolver.php
+      - name: Ensure batch is draft-only
+        run: |
+          grep -F "post_status'=>'draft'" modavo-ml-pap-resolver.php
+          ! grep -F "post_status'=>array('draft','pending','publish','private')" modavo-ml-pap-resolver.php
+          grep -F "Somente rascunhos PAP podem ser processados" modavo-ml-pap-resolver.php
+          grep -F "Preserva título SEO, descrição, conteúdo, link afiliado e imagem existentes" modavo-ml-pap-resolver.php
