@@ -104,3 +104,12 @@ A base WordPress/PAP contém 29 produtos publicados no staging, 3 rascunhos e 15
 
 ### Próxima etapa
 Preencher os campos Jetpack SEO individuais e reescrever títulos/resumos somente depois de validar cada ficha do anúncio e as condições comerciais. Em seguida, inspecionar o HTML renderizado para confirmar title, description, canonical e tags sociais.
+
+
+## Avanço estratégico — validação da página individual (2026-12-13)
+
+- O WordPress identificou o template efetivo do PAP ID 100 como `single` do tema Twenty Twenty-Five.
+- A captura visual via WordPress Screenshot foi concluída com `status=ready` e `capture_shows=site`; a visibilidade geral do site continua `coming_soon`.
+- O endpoint de captura não fornece o HTML-fonte da página. A resposta REST em contexto `view` devolve conteúdo renderizado, mas não inclui o cabeçalho HTML (`<title>`, meta description, canonical e Open Graph). Portanto, a presença e unicidade dessas tags ainda não foram comprovadas.
+- O produto PAP ID 100 foi lido em contexto `view`; título e resumo atuais continuam genéricos e com texto de cautela, mas não foram modificados nesta etapa por falta de validação comercial/fonte completa.
+- Próxima ação técnica: obter o HTML-fonte real de uma página PAP por método autenticado/preview compatível com staging e validar as tags SEO antes de qualquer preenchimento em lote.
