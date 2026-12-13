@@ -101,3 +101,12 @@ Após autorização do responsável, os dois registros foram consultados diretam
 - A busca integral atual nos dois CSVs não encontrou a URL `13tLN2n`. Isso é consistente com a ordem-mestra: PAP 64 é uma exceção histórica explicitamente mantida fora do inventário principal até conciliação separada. Não existe evidência suficiente para atribuir-lhe um ID interno de inventário.
 - **Decisão de conciliação:** não criar linha fictícia, não usar 064/070 como ID de inventário, não renumerar nem alterar os CSVs. Registrar PAP 64 como exceção histórica controlada e PAP 70 como referência duplicada preservada em lixeira. A divergência operacional entre os dois registros PAP está resolvida; a ficha comercial do produto continua fora do inventário principal e não está aprovada para produção.
 - **Escopo das alterações:** somente este relatório foi atualizado. Nenhum produto, status, CSV, plugin ou configuração WordPress foi alterado nesta etapa.
+
+
+## Ajuste SEO da página inicial — 13/12/2026
+- Página inicial WordPress ID 6 (`inicio-modavo`) teve o título SEO atualizado para: “MODAVO | Joias Masculinas, Correntes e Pulseiras”.
+- Meta description definida e confirmada: “Encontre joias masculinas na MODAVO: correntes, pulseiras, anéis e pingentes selecionados para destacar seu estilo. Confira produtos e ofertas.”
+- A descrição geral do site foi alinhada para “Joias masculinas: correntes, pulseiras, anéis e pingentes com curadoria de estilo pela MODAVO.”
+- `jetpack_seo_noindex` permanece `false` na página, mas isso não significa que o site esteja publicamente indexável: o endereço continua sendo staging e o modo Coming Soon permanece ativo.
+- Escopo: somente metadados SEO da Home e descrição geral do site foram alterados. Nenhum produto, link afiliado, conteúdo comercial ou status de publicação foi alterado.
+- Próxima etapa técnica necessária: auditoria SEO individual dos produtos PAP (título, descrição exclusiva, canonical/schema, indexabilidade e dados estruturados), após confirmar o mecanismo de saída de metadados do CPT PAP.
