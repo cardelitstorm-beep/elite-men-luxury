@@ -162,11 +162,12 @@ final class MODAVO_ML_PAP_Resolver {
             '_modavo_checked_at'=>current_time('mysql'),
             '_modavo_resolved_title'=>$data['title'],
             '_modavo_observed_price'=>$data['price'],
-            '_modavo_audit_status'=>$status,
             '_modavo_audit_score'=>(string)$score,
             '_modavo_audit_message'=>$message,
             '_modavo_audit_http_code'=>(string)$data['http_code'],
-            '_modavo_audit_currency'=>$data['currency']
+            '_modavo_audit_currency'=>$data['currency'],
+            // Completion marker is deliberately last: partial writes must remain retryable.
+            '_modavo_audit_status'=>$status
         );
         foreach ($values as $key=>$value) {
             if (!self::save_and_verify($post_id, $key, $value)) return new WP_Error('meta_verify_failed', 'Falha ao confirmar gravação do campo '.$key.'.');
