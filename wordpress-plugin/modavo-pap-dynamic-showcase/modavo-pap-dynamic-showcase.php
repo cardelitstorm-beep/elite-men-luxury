@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MODAVO — Vitrine Dinâmica PAP
  * Description: Vitrine dinâmica baseada no PAP, com aprovação interna e prévia técnica restrita.
- * Version: 0.2.0
+ * Version: 0.2.1
  * Author: MODAVO
  * Requires PHP: 8.0
  */
@@ -15,7 +15,7 @@ function modavo_pap_showcase_register_meta() {
     register_post_meta( 'papafpro_product', MODAVO_PAP_SHOWCASE_META, array(
         'type' => 'boolean',
         'single' => true,
-        'show_in_rest' => false,
+        'show_in_rest' => array( 'schema' => array( 'type' => 'boolean', 'context' => array( 'edit' ) ) ),
         'sanitize_callback' => 'rest_sanitize_boolean',
         'auth_callback' => function ( $allowed, $meta_key, $post_id ) {
             return $post_id && current_user_can( 'edit_post', $post_id );
