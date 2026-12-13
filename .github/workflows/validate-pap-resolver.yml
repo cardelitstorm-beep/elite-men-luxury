@@ -1,5 +1,11 @@
-name: Validate MODAVO PAP resolver
+name: Validate and package MODAVO PAP resolver
 on:
+  push:
+    branches:
+      - deploy/modavo-ml-pap-resolver
+    paths:
+      - 'modavo-ml-pap-resolver.php'
+      - '.github/workflows/validate-pap-resolver.yml'
   pull_request:
     paths:
       - 'modavo-ml-pap-resolver.php'
@@ -18,3 +24,18 @@ jobs:
           ! grep -F "post_status'=>array('draft','pending','publish','private')" modavo-ml-pap-resolver.php
           grep -F "Somente rascunhos PAP podem ser processados" modavo-ml-pap-resolver.php
           grep -F "Preserva título SEO, descrição, conteúdo, link afiliado e imagem existentes" modavo-ml-pap-resolver.php
+      - name: Package plugin with existing WordPress folder name
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p dist/elite-men-luxury-deploy-modavo-ml-pap-resolver
+          cp modavo-ml-pap-resolver.php dist/elite-men-luxury-deploy-modavo-ml-pap-resolver/
+          cd dist
+          zip -r modavo-pap-resolver.zip elite-men-luxury-deploy-modavo-ml-pap-resolver
+      - name: Upload installable plugin ZIP
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-pap-resolver-installable
+          path: dist/modavo-pap-resolver.zip
+          if-no-files-found: error
+          retention-days: 1
