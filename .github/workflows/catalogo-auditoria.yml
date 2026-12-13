@@ -28,6 +28,23 @@ jobs:
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
+      - name: Configurar Node para validar JavaScript
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validar sintaxe JavaScript do index
+        shell: bash
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script>([\\s\\S]*?)</script>', html)
+          if len(scripts) != 1:
+              raise SystemExit(f'Esperado 1 script inline; encontrados: {len(scripts)}')
+          Path('/tmp/modavo-index-inline.js').write_text(scripts[0], encoding='utf-8')
+          PY
+          node --check /tmp/modavo-index-inline.js
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
