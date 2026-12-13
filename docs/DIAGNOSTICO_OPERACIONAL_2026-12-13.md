@@ -44,3 +44,17 @@ O README declara o inventário como fonte operacional e descreve `catalogo-publi
 
 ## Alterações realizadas nesta auditoria
 Nenhuma alteração em produtos, status, plugins, configurações do WordPress ou catálogo. Este arquivo é somente um registro de diagnóstico.
+
+
+## Atualização de verificação — 13/12/2026, 17:53 (BRT)
+Nova leitura ao vivo do WordPress confirmou novamente 29 produtos em `publish` e 3 em `draft`; os três rascunhos continuam com os mesmos IDs:
+- **127 — Pulseira Masculina Esteira 16 mm Dourada**: conteúdo mantém o link afiliado `https://meli.la/2JyRCyp`; descrição informa largura de 16 mm e acabamento anunciado como banho de ouro 18K. Composição/material-base, vendedor, comissão confirmada, estoque, envio/origem e garantia não foram comprovados nesta leitura.
+- **130 — Corrente Masculina São Jorge 60 cm, Pingente 30 mm**: link afiliado `https://meli.la/2zmRmTT`; descrição informa pingente de 30 mm, corrente de 60 cm e acabamento anunciado como banho de ouro 18K. Largura da corrente, material-base, vendedor, comissão confirmada, estoque, envio/origem e garantia não foram comprovados nesta leitura.
+- **141 — Pulseira Masculina Cadeado 6 mm com Fecho Duplo**: link afiliado `https://meli.la/1fYVTig`; descrição informa largura de 6 mm, fecho duplo, comprimento de 19 cm e acabamento anunciado como banho de ouro 18K. Material-base, vendedor, comissão confirmada, estoque, envio/origem e garantia não foram comprovados nesta leitura.
+
+A consulta REST em contexto de edição não retornou o objeto `meta` dos três itens, apesar de solicitado. Isso não prova que os metadados não existam no banco; significa apenas que não foram expostos nessa resposta. O endpoint de tipos confirma o slug `papafpro_product` e os campos suportados, mas não revela `capability_type`, `map_meta_cap` nem as capacidades específicas do CPT. A causa da recusa de publicação, portanto, continua **não determinada**; não foi feita nova tentativa de publicar produtos.
+
+A leitura das capacidades remotas do site retornou 18 ações disponíveis e nenhuma ação PAP específica. PAP Afiliados Pro 2.7.1 e os dois plugins MODAVO (Resolvedor 0.3.1 e Dark Gold Storefront 0.1.4) permanecem ativos. Nenhum status, conteúdo, plugin, configuração ou registro de produto foi alterado nesta atualização.
+
+## Próximo passo técnico delimitado
+Obter o código efetivamente instalado/registrado do CPT PAP e a resposta integral do endpoint REST para a transição de status, ou testar o fluxo nativo de publicação no painel PAP com um registro de teste não elegível para produção. Não contornar permissões via alteração direta de banco nem publicar produto sem validação comercial.
