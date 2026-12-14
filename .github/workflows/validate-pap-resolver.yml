@@ -4,9 +4,11 @@ on:
     branches:
       - deploy/modavo-ml-pap-resolver
       - fix/pap-price-native-and-readonly-audit-v0-4
+      - fix/v0.4.1-brl-price-parser
     paths:
       - 'modavo-ml-pap-resolver.php'
       - 'tests/validate_pap_resolver_safety.py'
+      - 'tests/test_price_parser.php'
       - '.github/workflows/validate-pap-resolver.yml'
   pull_request:
     paths:
@@ -25,6 +27,8 @@ jobs:
           php-version: '8.2'
       - name: PHP syntax check
         run: php -l modavo-ml-pap-resolver.php
+      - name: Test Brazilian price parsing
+        run: php tests/test_price_parser.php
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

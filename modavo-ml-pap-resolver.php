@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MODAVO — Resolvedor Mercado Livre para PAP
  * Description: Audita produtos publicados somente leitura e corrige campos de preço em rascunhos PAP usando links do Mercado Livre.
- * Version: 0.4.0
+ * Version: 0.4.1
  * Author: MODAVO
  */
 if (!defined('ABSPATH')) { exit; }
@@ -53,13 +53,69 @@ final class MODAVO_ML_PAP_Resolver {
         $title = $meta('og:title','property');
         $image = $meta('og:image','property');
         $description = $meta('description','name');
-        $price = '';
-        if (preg_match('/"price"\\s*:\\s*"?(\\d+(?:\\.\\d{1,2})?)/i', $html, $m)) $price = $m[1];
+        $price = self::extract_price($html);
         if (!$title && preg_match('/<title[^>]*>(.*?)<\\/title>/is', $html, $m)) $title = trim(html_entity_decode(wp_strip_all_tags($m[1]), ENT_QUOTES, 'UTF-8'));
         if ($image && !wp_http_validate_url($image)) $image = '';
         return array('final_url'=>esc_url_raw($current), 'title'=>sanitize_text_field($title), 'image'=>esc_url_raw($image),
             'description'=>sanitize_textarea_field($description), 'price'=>$price, 'currency'=>'BRL',
             'http_code'=>(int)wp_remote_retrieve_response_code($response));
+    }
+    private static function normalize_price($raw) {
+        $value = html_entity_decode(wp_strip_all_tags((string)$raw), ENT_QUOTES, 'UTF-8');
+        $value = str_replace(array("\xc2\xa0", "\xe2\x80\xaf"), ' ', $value);
+        $value = preg_replace('/\s+/u', '', trim($value));
+        $value = preg_replace('/^(?:R\$|BRL)/i', '', $value);
+        $value = preg_replace('/[^0-9,.\-]/', '', $value);
+        if ($value === '' || strpos($value, '-') !== false) return '';
+
+        $comma = strrpos($value, ',');
+        $dot = strrpos($value, '.');
+        if ($comma !== false && $dot !== false) {
+            if ($comma > $dot) {
+                $value = str_replace('.', '', $value);
+                $value = str_replace(',', '.', $value);
+            } else {
+                $value = str_replace(',', '', $value);
+            }
+        } elseif ($comma !== false) {
+            $value = str_replace(',', '.', $value);
+        } elseif ($dot !== false && preg_match('/\.\d{3}$/', $value)) {
+            $value = str_replace('.', '', $value);
+        }
+
+        if (!preg_match('/^\d+(?:\.\d{1,2})?$/', $value)) return '';
+        $number = (float)$value;
+        return $number > 0 ? number_format($number, 2, '.', '') : '';
+    }
+    private static function extract_price($html) {
+        // Prefer structured product data, where decimal separators are unambiguous.
+        if (preg_match('/"price"\s*:\s*"?([0-9]+(?:[.,][0-9]{1,2})?)"?/i', $html, $m)) {
+            $price = self::normalize_price($m[1]);
+            if ($price !== '') return $price;
+        }
+
+        // Product price metadata is also preferred over visible promotional/installment text.
+        if (preg_match_all('/<meta\b[^>]*(?:itemprop|property)=["\'](?:price|product:price:amount)["\'][^>]*>/i', $html, $tags)) {
+            foreach ($tags[0] as $tag) {
+                if (preg_match('/content=["\']([^"\']+)["\']/i', $tag, $m)) {
+                    $price = self::normalize_price($m[1]);
+                    if ($price !== '') return $price;
+                }
+            }
+        }
+
+        // Fallback for Brazilian visible prices such as R$ 183,90 or R$ 1.234,56.
+        $visible = html_entity_decode(wp_strip_all_tags($html), ENT_QUOTES, 'UTF-8');
+        if (preg_match_all('~R\s*\$\s*([0-9]+(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)~u', $visible, $matches, PREG_OFFSET_CAPTURE)) {
+            foreach ($matches[0] as $index => $whole_match) {
+                $prefix = substr($visible, max(0, $whole_match[1] - 40), min(40, $whole_match[1]));
+                // Never mistake an installment amount for the full product price.
+                if (preg_match('/(?:\d+\s*x\s*de|parcelas?\s+de|por\s+parcela)\s*$/iu', $prefix)) continue;
+                $price = self::normalize_price($matches[1][$index][0]);
+                if ($price !== '') return $price;
+            }
+        }
+        return '';
     }
     private static function strings_from_value($value, &$out) {
         if (is_string($value)) $out[] = $value;
