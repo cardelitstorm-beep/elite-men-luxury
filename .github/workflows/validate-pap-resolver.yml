@@ -18,21 +18,34 @@ jobs:
       - uses: actions/checkout@v4
       - name: PHP syntax check
         run: php -l modavo-ml-pap-resolver.php
-      - name: Ensure batch is draft-only
+      - name: Verify draft-only and non-destructive behavior
         run: |
           grep -F "post_status'=>'draft'" modavo-ml-pap-resolver.php
           ! grep -F "post_status'=>array('draft','pending','publish','private')" modavo-ml-pap-resolver.php
-          grep -F "Somente rascunhos PAP podem ser processados" modavo-ml-pap-resolver.php
-          grep -F "Preserva título SEO, descrição, conteúdo, link afiliado e imagem existentes" modavo-ml-pap-resolver.php
+          grep -F "post->post_status !== 'draft'" modavo-ml-pap-resolver.php
+          ! grep -E "wp_update_post|set_post_thumbnail|wp_delete_post" modavo-ml-pap-resolver.php
+      - name: Run isolated regression tests
+        run: php tests/test-pap-resolver.php
+      - name: Verify completed sweeps cannot loop
+        run: |
+          grep -F 'if ($show_next_batch)' modavo-ml-pap-resolver.php
+          grep -F "done'=>count(\$ids)<self::BATCH" modavo-ml-pap-resolver.php
+      - name: Verify audit persistence and duplicate controls
+        run: |
+          grep -F "register_post_meta('papafpro_product'" modavo-ml-pap-resolver.php
+          grep -F 'get_post_meta($post_id, $key, true)' modavo-ml-pap-resolver.php
+          grep -F "meta_verify_failed" modavo-ml-pap-resolver.php
+          grep -F "_modavo_audit_status" modavo-ml-pap-resolver.php
+          grep -F "candidate_match" modavo-ml-pap-resolver.php
+          grep -F "já auditado anteriormente" modavo-ml-pap-resolver.php
+          grep -F "CURSOR_OPTION" modavo-ml-pap-resolver.php
       - name: Package plugin with existing WordPress folder name
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p dist/elite-men-luxury-deploy-modavo-ml-pap-resolver
           cp modavo-ml-pap-resolver.php dist/elite-men-luxury-deploy-modavo-ml-pap-resolver/
           cd dist
           zip -r modavo-pap-resolver.zip elite-men-luxury-deploy-modavo-ml-pap-resolver
       - name: Upload installable plugin ZIP
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: modavo-pap-resolver-installable
