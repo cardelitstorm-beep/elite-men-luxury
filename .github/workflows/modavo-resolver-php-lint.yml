@@ -1,0 +1,23 @@
+name: MODAVO PAP resolver PHP lint
+on:
+  pull_request:
+    paths:
+      - 'modavo-ml-pap-resolver.php'
+      - '.github/workflows/modavo-resolver-php-lint.yml'
+  push:
+    branches:
+      - 'fix/pap-price-native-and-readonly-audit-v0-4'
+    paths:
+      - 'modavo-ml-pap-resolver.php'
+      - '.github/workflows/modavo-resolver-php-lint.yml'
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Check PHP syntax
+        run: php -l modavo-ml-pap-resolver.php
