@@ -83,6 +83,11 @@ $archive = new ModavoTestQuery( array( 'tax_query' => array( array( 'taxonomy' =
 $archive_where = call_user_func( $posts_where, ' WHERE 1=1', $archive );
 modavo_test_assert( false !== strpos( $archive_where, "meta_value = '1'" ), 'PAP category archive receives the approval gate' );
 
+$category_var = new ModavoTestQuery( array( 'papafpro_category' => 'aneis' ) );
+call_user_func( $pre_get_posts, $category_var );
+modavo_test_assert( 'papafpro_product' === $category_var->get( 'post_type' ), 'direct MODAVO category query var is scoped to PAP products' );
+modavo_test_assert( MODAVO_PAP_SHOWCASE_META === $category_var->get( 'meta_query' )[0]['key'], 'direct MODAVO category query var receives approval=true gate' );
+
 // Non-PAP queries and ordinary wp-admin queries are unchanged.
 $ordinary = new ModavoTestQuery( array( 'post_type' => 'post' ) );
 modavo_test_assert( ' WHERE 1=1' === call_user_func( $posts_where, ' WHERE 1=1', $ordinary ), 'ordinary post query remains unchanged' );
