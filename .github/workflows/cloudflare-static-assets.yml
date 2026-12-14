@@ -1,0 +1,59 @@
+name: Validate Cloudflare static assets
+
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'catalogo-publico.json'
+      - 'public/**'
+      - 'wrangler.jsonc'
+      - '.github/workflows/cloudflare-static-assets.yml'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'catalogo-publico.json'
+      - 'public/**'
+      - 'wrangler.jsonc'
+      - '.github/workflows/cloudflare-static-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-static-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Verify Cloudflare config and public bundle
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path("wrangler.jsonc").read_text(encoding="utf-8"))
+          assert config["name"] == "elite-men-luxury"
+          assert config["assets"]["directory"] == "./public"
+          assert config["assets"]["binding"] == "ASSETS"
+
+          public = Path("public")
+          expected = {"index.html", "catalogo-publico.json"}
+          actual = {p.name for p in public.iterdir() if p.is_file()}
+          assert actual == expected, f"Public bundle has unexpected/missing files: {actual}"
+
+          for name in expected:
+              assert (public / name).read_bytes() == Path(name).read_bytes(), f"public/{name} is stale"
+
+          catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
+          assert isinstance(catalog.get("products"), list), "Catalog products must be a list"
+          html = (public / "index.html").read_text(encoding="utf-8")
+          assert "catalogo-publico.json" in html
+          assert "papApproval.source === 'PAP'" in html
+          assert "papApproval.meta_key === '_modavo_publicacao_aprovada'" in html
+          assert "String(papApproval.meta_value || '') === '1'" in html
+
+          print("Cloudflare static bundle is isolated, synchronized, and PAP-gated.")
+          PY
