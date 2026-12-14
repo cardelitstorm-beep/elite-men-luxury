@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Valida a publicação e ordena a auditoria da MODAVO."""
 import csv
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLICATION_STATUSES = {"aprovado", "liberado para teste"}
+PUBLICATION_STATUSES = {"aprovado"}
 EXCLUDED_STATUSES = {"excluido comercial"}
 SALES_PATTERN = re.compile(r"(\d[\d.]*)\s*\+?\s*(?:vendidos?|vendas?)", re.I)
 
@@ -14,6 +15,63 @@ SALES_PATTERN = re.compile(r"(\d[\d.]*)\s*\+?\s*(?:vendidos?|vendas?)", re.I)
 def rows(name):
     with (ROOT / name).open(encoding="utf-8-sig", newline="") as file:
         return list(csv.DictReader(file))
+
+
+def pap_approval_is_verified(item):
+    """Fail-closed contract: approval must be verifiable from a PAP snapshot."""
+    approval = item.get("pap_approval")
+    if not isinstance(approval, dict):
+        return False
+    return (
+        approval.get("source") == "PAP"
+        and approval.get("meta_key") == "_modavo_publicacao_aprovada"
+        and str(approval.get("meta_value") or "") == "1"
+        and str(approval.get("pap_id") or "").strip().isdigit()
+        and bool(str(approval.get("verified_at") or "").strip())
+        and bool(str(approval.get("evidence_ref") or "").strip())
+    )
+
+
+def validate_public_catalog(errors):
+    catalog_path = ROOT / "catalogo-publico.json"
+    try:
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"Catálogo público inválido ou indisponível: {exc}")
+        return 0
+    products = catalog.get("products", []) if isinstance(catalog, dict) else catalog
+    if not isinstance(products, list):
+        errors.append("Catálogo público precisa conter uma lista products.")
+        return 0
+    seen_items, seen_urls = set(), set()
+    for position, item in enumerate(products, 1):
+        if not isinstance(item, dict) or not pap_approval_is_verified(item):
+            errors.append(f"Catálogo público item {position}: sem evidência de aprovação PAP verificada.")
+            continue
+        item_id = str(item.get("item_id") or "").strip().upper()
+        url = str(item.get("affiliate_url") or item.get("url") or "").strip().lower()
+        if not item_id or not re.fullmatch(r"MLB\\d+", item_id):
+            errors.append(f"Catálogo público item {position}: item_id MLB ausente ou inválido.")
+        elif item_id in seen_items:
+            errors.append(f"Catálogo público item {position}: anúncio duplicado {item_id}.")
+        else:
+            seen_items.add(item_id)
+        if not re.fullmatch(r"https://meli\\.la/[a-z0-9]+", url):
+            errors.append(f"Catálogo público item {position}: link afiliado inválido.")
+        elif url in seen_urls:
+            errors.append(f"Catálogo público item {position}: URL afiliada duplicada.")
+        else:
+            seen_urls.add(url)
+    index_source = (ROOT / "index.html").read_text(encoding="utf-8")
+    required_gate = (
+        "papApproval.source === 'PAP'",
+        "papApproval.meta_key === '_modavo_publicacao_aprovada'",
+        "String(papApproval.meta_value || '') === '1'",
+        "papApproval.evidence_ref",
+    )
+    if not all(token in index_source for token in required_gate):
+        errors.append("index.html não contém o contrato completo fail-closed de aprovação PAP.")
+    return len(products)
 
 
 def number(value):
@@ -41,10 +99,18 @@ def sales_count(item):
     return int(match.group(1).replace(".", ""))
 
 
+# Self-test do contrato: positivo explícito passa; false/ausente não passam.
+_valid_approval = {"pap_approval": {"source": "PAP", "meta_key": "_modavo_publicacao_aprovada", "meta_value": "1", "pap_id": "123", "verified_at": "2026-12-14T00:00:00Z", "evidence_ref": "snapshot:abc"}}
+assert pap_approval_is_verified(_valid_approval)
+assert not pap_approval_is_verified({"pap_approval": {**_valid_approval["pap_approval"], "meta_value": "0"}})
+assert not pap_approval_is_verified({"pap_approval": {**_valid_approval["pap_approval"], "meta_value": ""}})
+assert not pap_approval_is_verified({})
+
 inventory = rows("inventario.csv")
 errors = []
 warnings = []
 seen = {}
+public_catalog_count = validate_public_catalog(errors)
 
 publication = [
     item for item in inventory
@@ -92,6 +158,7 @@ audit_queue.sort(key=lambda item: (
 
 unknown_sales = sum(1 for item in audit_queue if sales_count(item) is None)
 
+print(f"Catálogo público: {public_catalog_count} produtos com contrato de aprovação PAP")
 print(f"Inventário total: {len(inventory)} registros")
 print(f"Produtos em validação de publicação: {len(publication)}")
 print(f"Fila de auditoria: {len(audit_queue)} produtos elegíveis (inclui bloqueados para investigação)")
