@@ -106,8 +106,14 @@ final class MODAVO_ML_PAP_Resolver {
 
         // Fallback for Brazilian visible prices such as R$ 183,90 or R$ 1.234,56.
         $visible = html_entity_decode(wp_strip_all_tags($html), ENT_QUOTES, 'UTF-8');
-        if (preg_match('/R\s*\$\s*([0-9][0-9.,\s]*)/u', $visible, $m)) {
-            return self::normalize_price($m[1]);
+        if (preg_match_all('/R\s*\$\s*([0-9][0-9.,\s]*)/u', $visible, $matches, PREG_OFFSET_CAPTURE)) {
+            foreach ($matches[0] as $index => $whole_match) {
+                $prefix = substr($visible, max(0, $whole_match[1] - 40), min(40, $whole_match[1]));
+                // Never mistake an installment amount for the full product price.
+                if (preg_match('/(?:\d+\s*x\s*de|parcelas?\s+de|por\s+parcela)\s*$/iu', $prefix)) continue;
+                $price = self::normalize_price($matches[1][$index][0]);
+                if ($price !== '') return $price;
+            }
         }
         return '';
     }
