@@ -52,6 +52,14 @@ def commission_is_publishable(value):
     return commission is not None and commission >= MINIMUM_COMMISSION_PERCENT
 
 
+def inventory_record_is_publishable(record):
+    """O inventário mestre precisa estar aprovado e cumprir o piso de comissão."""
+    return (
+        str(record.get("status") or "").strip().lower() in PUBLICATION_STATUSES
+        and commission_is_publishable(record.get("comissao_percentual"))
+    )
+
+
 def validate_public_catalog(errors, inventory):
     catalog_path = ROOT / "catalogo-publico.json"
     try:
@@ -141,6 +149,11 @@ assert not commission_is_publishable("11.99%")
 assert not commission_is_publishable("0%")
 assert not commission_is_publishable("")
 assert not commission_is_publishable("pendente")
+assert inventory_record_is_publishable({"status": "aprovado", "comissao_percentual": "12%"})
+assert inventory_record_is_publishable({"status": "aprovado", "comissao_percentual": "32%"})
+assert not inventory_record_is_publishable({"status": "liberado para teste", "comissao_percentual": "32%"})
+assert not inventory_record_is_publishable({"status": "aprovado", "comissao_percentual": "11%"})
+assert not inventory_record_is_publishable({"status": "aprovado", "comissao_percentual": ""})
 
 inventory = rows("inventario.csv")
 errors = []
@@ -173,7 +186,6 @@ for item in publication:
     elif url:
         seen[url] = link_id
 
-    commission = number(item.get("comissao_percentual"))
     if not commission_is_publishable(item.get("comissao_percentual")):
         errors.append(
             f"Link {link_id}: comissão ausente, não confirmada ou abaixo do piso de "
