@@ -51,13 +51,13 @@ def validate_public_catalog(errors):
             continue
         item_id = str(item.get("item_id") or "").strip().upper()
         url = str(item.get("affiliate_url") or item.get("url") or "").strip().lower()
-        if not item_id or not re.fullmatch(r"MLB\\d+", item_id):
+        if not item_id or not re.fullmatch(r"MLB\d+", item_id):
             errors.append(f"Catálogo público item {position}: item_id MLB ausente ou inválido.")
         elif item_id in seen_items:
             errors.append(f"Catálogo público item {position}: anúncio duplicado {item_id}.")
         else:
             seen_items.add(item_id)
-        if not re.fullmatch(r"https://meli\\.la/[a-z0-9]+", url):
+        if not re.fullmatch(r"https://meli\.la/[a-z0-9]+", url):
             errors.append(f"Catálogo público item {position}: link afiliado inválido.")
         elif url in seen_urls:
             errors.append(f"Catálogo público item {position}: URL afiliada duplicada.")
