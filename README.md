@@ -53,3 +53,12 @@ Não colocar tokens, chaves privadas, cookies ou credenciais em arquivos públic
 ## Coleção Linha Negra
 
 A Linha Negra é uma coleção de joias masculinas da MODAVO, com critérios próprios de material, acabamento, durabilidade e reputação. A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
+
+
+## Trava obrigatória de publicação PAP
+
+- `liberado para teste` é status de avaliação, **não** aprovação final de publicação.
+- O catálogo estático só aceita produtos com objeto `pap_approval` contendo: `source: "PAP"`, `meta_key: "_modavo_publicacao_aprovada"`, `meta_value: "1"`, `pap_id`, `verified_at` e `evidence_ref`.
+- Campo ausente, falso, zero, status de teste ou evidência incompleta mantém o produto fora da vitrine.
+- Até existir exportação autenticada e verificável do PAP, `catalogo-publico.json` permanece com `products: []`.
+- Não copiar candidatos do inventário para o feed público manualmente.
