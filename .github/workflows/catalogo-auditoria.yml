@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'catalogo-publico.json'
       - 'scripts/validar_catalogo.py'
+      - 'tests/**'
       - '.github/workflows/catalogo-auditoria.yml'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - 'index.html'
       - 'catalogo-publico.json'
       - 'scripts/validar_catalogo.py'
+      - 'tests/**'
       - '.github/workflows/catalogo-auditoria.yml'
   workflow_dispatch:
 
