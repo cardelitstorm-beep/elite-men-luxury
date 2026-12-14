@@ -252,13 +252,21 @@
 
       function isApproved(row) {
         const statusValue = String(row.publication_status || row.status || '').trim().toLocaleLowerCase('pt-BR');
+        const papApproval = row.pap_approval || {};
+        const papApproved = papApproval.source === 'PAP'
+          && papApproval.meta_key === '_modavo_publicacao_aprovada'
+          && String(papApproval.meta_value || '') === '1'
+          && /^\\d+$/.test(String(papApproval.pap_id || '').trim())
+          && Boolean(String(papApproval.verified_at || '').trim())
+          && Boolean(String(papApproval.evidence_ref || '').trim());
         const commission = money(row.commission_percent ?? row.commission);
         const price = money(row.price);
         const rating = money(row.rating);
         const seller = String(row.seller_name || row.seller || '').trim();
         const origin = String(row.shipping_origin || row.origin || '').trim().toLocaleLowerCase('pt-BR');
         const technicalClaim = /ouro|banhad[oa]|folhead[oa]|prata|aço|aco|316l|18k|24k/i.test(String(row.seo_title || row.title || ''));
-        return statusValue === 'aprovado'
+        return papApproved
+          && statusValue === 'aprovado'
           && price !== null && price >= 80
           && commission !== null && commission >= 12 && row.commission_confirmed === true
           && rating !== null && rating >= 4
