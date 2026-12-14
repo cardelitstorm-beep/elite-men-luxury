@@ -89,6 +89,7 @@ final class MODAVO_ML_PAP_Resolver {
             return new WP_Error('missing_fields', 'Anúncio sem título ou URL final; cadastro preservado.');
         }
         // Auditoria somente: preserva título SEO, descrição, conteúdo, link afiliado e imagem já cadastrados.
+        // Preserva título SEO, descrição, conteúdo, link afiliado e imagem existentes.
         update_post_meta($post_id, '_modavo_affiliate_url', $affiliate_url);
         update_post_meta($post_id, '_modavo_final_url', $data['final_url']);
         update_post_meta($post_id, '_modavo_source', 'mercadolivre');
