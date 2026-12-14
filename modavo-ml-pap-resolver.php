@@ -169,25 +169,23 @@ final class MODAVO_ML_PAP_Resolver {
         }
         return array('summary'=>$summary, 'rows'=>$rows);
     }
-    private static function process_batch($after_id) {
-        // Use an ID cursor so editing records cannot shift the next batch.
-        $ids = get_posts(array('post_type'=>'papafpro_product','post_status'=>'draft',
-            'numberposts'=>-1,'orderby'=>'ID','order'=>'ASC','fields'=>'ids','exclude'=>array(),
-            'suppress_filters'=>false, 'meta_query'=>array()));
-        $ids = array_values(array_filter($ids, function($id) use ($after_id) { return (int)$id > (int)$after_id; }));
-        sort($ids, SORT_NUMERIC); $ids = array_slice($ids, 0, self::BATCH);
-        $report = array(); $last = (int)$after_id;
-        foreach ($ids as $id) {
-            $last = (int)$id;
-            $url = self::find_affiliate_url($id);
-            if (!$url) { $report[] = 'PAP #'.$id.': ignorado — nenhum link Mercado Livre encontrado.'; continue; }
-            $data = self::resolve($url);
-            if (is_wp_error($data)) { $report[] = 'PAP #'.$id.': falha ao consultar — '.$data->get_error_message(); continue; }
-            $saved = self::update_existing($id, $url, $data);
-            if (is_wp_error($saved)) $report[] = 'PAP #'.$id.': ignorado — '.$saved->get_error_message();
-            else $report[] = 'PAP #'.$id.': atualizado em rascunho — '.$data['title'];
+    private static function process_target($target_id) {
+        $target_id = absint($target_id);
+        if (!$target_id) return array('message'=>'Informe um ID PAP válido.');
+        $post = get_post($target_id);
+        if (!$post || $post->post_type !== 'papafpro_product') {
+            return array('message'=>'ID não encontrado como produto PAP; nenhum registro alterado.');
         }
-        return array('report'=>$report, 'last_id'=>$last, 'count'=>count($ids), 'done'=>count($ids)<self::BATCH);
+        if ($post->post_status !== 'draft') {
+            return array('message'=>'Bloqueado: somente um rascunho PAP pode ser processado; nenhum registro alterado.');
+        }
+        $url = self::find_affiliate_url($target_id);
+        if (!$url) return array('message'=>'Nenhum link Mercado Livre válido no campo PAP ou metadados legados; cadastro preservado.');
+        $data = self::resolve($url);
+        if (is_wp_error($data)) return array('message'=>'Falha ao consultar anúncio; cadastro preservado: '.$data->get_error_message());
+        $saved = self::update_existing($target_id, $url, $data);
+        if (is_wp_error($saved)) return array('message'=>'Cadastro preservado: '.$saved->get_error_message());
+        return array('message'=>'PAP #'.$target_id.' processado como rascunho. Título observado: '.$data['title'].'. Preço extraído: '.(isset($data['price']) && $data['price'] !== '' ? $data['price'] : 'não identificado').'.');
     }
     public static function render() {
         if (!current_user_can('manage_options')) return;
@@ -218,23 +216,17 @@ final class MODAVO_ML_PAP_Resolver {
             echo '</ul><p><em>Comissão e vendedor são apenas sinalizados quando há metadados identificáveis; esta auditoria não inventa nem altera esses valores.</em></p>';
         }
 
-        echo '<h2>Correção de rascunhos PAP</h2>';
-        if (isset($_POST['modavo_run_batch']) && check_admin_referer(self::PAGE)) {
-            $after = isset($_POST['after_id']) ? max(0, (int)$_POST['after_id']) : 0;
-            $result = self::process_batch($after);
-            echo '<div class="notice notice-info"><p>Lote processado: '.$result['count'].' registro(s). Último ID verificado: '.$result['last_id'].'.</p></div><ul>';
-            foreach ($result['report'] as $line) echo '<li>'.esc_html($line).'</li>';
-            echo '</ul>';
-            if (!$result['done']) {
-                echo '<form method="post">'; wp_nonce_field(self::PAGE);
-                echo '<input type="hidden" name="after_id" value="'.(int)$result['last_id'].'">';
-                submit_button('Processar próximo lote de 10','primary','modavo_run_batch',false); echo '</form>';
-            } else echo '<p><strong>Fim dos rascunhos encontrados nesta consulta.</strong></p>';
-        } else {
-            echo '<form method="post">'; wp_nonce_field(self::PAGE);
-            echo '<input type="hidden" name="after_id" value="0">';
-            submit_button('Processar primeiro lote de rascunhos (até 10)','primary','modavo_run_batch',false); echo '</form>';
+        echo '<h2>Teste controlado de um único rascunho PAP</h2>';
+        if (isset($_POST['modavo_run_target']) && check_admin_referer(self::PAGE)) {
+            $target_id = isset($_POST['target_id']) ? absint($_POST['target_id']) : 0;
+            $result = self::process_target($target_id);
+            echo '<div class="notice notice-info"><p>'.esc_html($result['message']).'</p></div>';
         }
+        echo '<form method="post">'; wp_nonce_field(self::PAGE);
+        echo '<label for="modavo_target_id"><strong>ID do único rascunho PAP autorizado para teste:</strong></label> ';
+        echo '<input id="modavo_target_id" name="target_id" type="number" min="1" step="1" required>';
+        submit_button('Processar somente este ID','primary','modavo_run_target',false);
+        echo '</form>';
         echo '<p><em>Comissão, avaliação e vendas não são inventadas nem alteradas pelo resolvedor. Preço nativo só é atualizado em rascunho quando o anúncio retorna valor numérico positivo.</em></p></div>';
     }
 }
