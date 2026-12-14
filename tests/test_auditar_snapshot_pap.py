@@ -21,8 +21,9 @@ class PapSnapshotAuditTests(unittest.TestCase):
         self.assertEqual(row["displayed_price"], 200.64)
         self.assertIn("preco_estruturado_ausente", row["issues"])
         self.assertIn("preco_no_conteudo_nao_substitui_campo_estruturado", row["issues"])
+        self.assertIn("campo_comissao_nao_mapeado_no_pap", row["issues"])
 
-    def test_user_missing_evidence_stays_pending(self):
+    def test_confirmed_mapping_with_missing_seller_and_evidence_stays_pending(self):
         row = audit_item({
             "id": 101,
             "title": "Produto",
@@ -31,11 +32,16 @@ class PapSnapshotAuditTests(unittest.TestCase):
             "meta": {
                 "papafpro_affiliate_link": "https://meli.la/Ab123",
                 "papafpro_affiliate_price": "100,00",
-                "papafpro_commission": "15",
-                "papafpro_seller": "",
                 "papafpro_rating": 5,
-                "_modavo_publicacao_aprovada": False
+                "_modavo_publicacao_aprovada": False,
+                "commission_verified": "15",
+                "seller_verified": "",
+                "evidence_verified": ""
             }
+        }, {
+            "commission": "commission_verified",
+            "seller": "seller_verified",
+            "evidence": "evidence_verified"
         })
         self.assertEqual(row["decision"], "pendente")
         self.assertIn("vendedor_ausente", row["issues"])
