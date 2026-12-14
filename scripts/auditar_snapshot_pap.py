@@ -24,6 +24,8 @@ DEFAULT_FIELD_MAP = {
     "structured_price": "papafpro_affiliate_price",
     "rating": "papafpro_rating",
     "approval": "_modavo_publicacao_aprovada",
+    "seo_title": "jetpack_seo_html_title",
+    "seo_description": "advanced_seo_description",
 }
 
 
@@ -35,6 +37,16 @@ def parse_brl(value):
         return None
     if "," in raw:
         raw = raw.replace(".", "").replace(",", ".")
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
+def parse_percentage(value):
+    if value is None:
+        return None
+    raw = str(value).strip().replace("%", "").replace(",", ".")
     try:
         return float(raw)
     except ValueError:
@@ -60,11 +72,20 @@ def audit_item(item, field_map=None):
     commission_key = field_map.get("commission")
     seller_key = field_map.get("seller")
     evidence_key = field_map.get("evidence")
-    commission = parse_brl(meta.get(commission_key)) if commission_key else None
+    commission = parse_percentage(meta.get(commission_key)) if commission_key else None
     seller = (meta.get(seller_key) or "").strip() if seller_key else ""
     evidence = meta.get(evidence_key) or "" if evidence_key else ""
+    rating_evidence_key = field_map.get("rating_evidence")
+    rating_evidence = (meta.get(rating_evidence_key) or "").strip() if rating_evidence_key else ""
     affiliate_url = meta.get(field_map["affiliate_url"]) or ""
-    rating = meta.get(field_map["rating"], 0)
+    rating_raw = meta.get(field_map["rating"], 0)
+    try:
+        rating = float(rating_raw or 0)
+    except (TypeError, ValueError):
+        rating = 0
+    featured_media = item.get("featured_media") or 0
+    seo_title = (meta.get(field_map["seo_title"]) or "").strip()
+    seo_description = (meta.get(field_map["seo_description"]) or "").strip()
     approved = meta.get(field_map["approval"]) is True
 
     if not valid_affiliate_url(affiliate_url):
@@ -87,10 +108,20 @@ def audit_item(item, field_map=None):
         issues.append("campo_evidencia_nao_mapeado_no_pap")
     elif not evidence:
         issues.append("evidencia_ausente")
-    if (rating or 0) < 4:
+    if rating < 4:
         issues.append("avaliacao_minima_nao_comprovada_no_pap")
+    if not rating_evidence:
+        issues.append("avaliacao_sem_evidencia_de_origem")
+    if not featured_media:
+        issues.append("imagem_destacada_ausente")
+    if not seo_title:
+        issues.append("seo_title_ausente")
+    if not seo_description:
+        issues.append("seo_description_ausente")
     if not approved:
         issues.append("aprovacao_interna_desligada")
+        if item.get("status") == "publish":
+            issues.append("publicado_sem_liberacao_interna")
 
     return {
         "id": item.get("id"),
@@ -98,6 +129,9 @@ def audit_item(item, field_map=None):
         "status": item.get("status") or "",
         "modified": item.get("modified") or "",
         "affiliate_url": affiliate_url,
+        "featured_media": featured_media,
+        "seo_title": seo_title,
+        "seo_description": seo_description,
         "structured_price": structured_price,
         "displayed_price": displayed_price,
         "commission": commission,
