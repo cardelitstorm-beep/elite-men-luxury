@@ -23,6 +23,29 @@ class PapSnapshotAuditTests(unittest.TestCase):
         self.assertIn("preco_no_conteudo_nao_substitui_campo_estruturado", row["issues"])
         self.assertIn("campo_comissao_nao_mapeado_no_pap", row["issues"])
 
+
+    def test_live_pap_product_61_price_in_content_is_not_native_price(self):
+        # Sanitized fixture based on the live PAP read for product 61.
+        # The actual affiliate URL is intentionally not copied into the test.
+        row = audit_item({
+            "id": 61,
+            "title": "Corrente Masculina Grumet 2,5mm 50 cm Banhada a Ouro 18K",
+            "status": "publish",
+            "featured_media": 335,
+            "content": "<p class=\"modavo-card-price\"><strong>R$ 152,00</strong></p>",
+            "meta": {
+                "papafpro_affiliate_link": "https://meli.la/Test123",
+                "papafpro_affiliate_price": "",
+                "papafpro_marketplace": "mercadolivre",
+                "_modavo_publicacao_aprovada": False
+            }
+        })
+        self.assertIsNone(row["structured_price"])
+        self.assertEqual(row["displayed_price"], 152.00)
+        self.assertIn("preco_estruturado_ausente", row["issues"])
+        self.assertIn("preco_no_conteudo_nao_substitui_campo_estruturado", row["issues"])
+        self.assertEqual(row["decision"], "pendente")
+
     def test_confirmed_mapping_with_missing_seller_and_evidence_stays_pending(self):
         row = audit_item({
             "id": 101,
