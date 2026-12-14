@@ -18,6 +18,7 @@ function expect_price($html, $expected, $label) {
 expect_price('<script type="application/ld+json">{"offers":{"price":"183.90","priceCurrency":"BRL"}}</script>', '183.90', 'JSON-LD decimal');
 expect_price('<div class="price">R$ 183,90</div>', '183.90', 'Brazilian visible decimal');
 expect_price('<div class="price">R$ 1.234,56</div>', '1234.56', 'Brazilian thousands and decimal');
+expect_price('<div class="price">R$ 183,90 2 cores disponíveis</div>', '183.90', 'price extraction stops before following digits');
 expect_price('<meta itemprop="price" content="183.90">', '183.90', 'product price metadata');
 expect_price('<div>R$ 183</div>', '183.00', 'Brazilian integer price');
 expect_price('<div>R$ 0,00</div>', '', 'zero price rejected');
