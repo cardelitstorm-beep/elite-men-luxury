@@ -37,7 +37,7 @@ jobs:
           config = json.loads(Path("wrangler.jsonc").read_text(encoding="utf-8"))
           assert config["name"] == "elite-men-luxury"
           assert config["assets"]["directory"] == "./public"
-assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
+          assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
           assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
 
           public = Path("public")
