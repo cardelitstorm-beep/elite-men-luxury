@@ -64,3 +64,30 @@ Não marcar os 29 produtos publicados como aprovados automaticamente. Produtos c
 - Home ID 6 permaneceu `publish`, sem alteração; `modified` permaneceu `2026-12-13T18:08:32`.
 - Observação de qualidade visual: a saída atual do PAP mostrou textos padrão em inglês (`Check the price!`, `Learn more`) e o preço não foi renderizado no campo próprio do cartão, apesar de constar no conteúdo/excerpt. São pendências de configuração/apresentação, não falha do shortcode dinâmico.
 - Limitação de validação externa: a ferramenta de navegação não conseguiu abrir diretamente o encurtador `meli.la`; o link foi confirmado no HTML do cartão, mas o destino final/redirect e a oferta atual não foram validados nesta etapa.
+
+
+## Diagnóstico e correção de apresentação comercial — 13/12/2026
+
+### Diagnóstico confirmado no HTML renderizado do PAP 2.7.1
+- Cartão PAP ID 100 renderizado com `papafpro-card__price` contendo o literal inglês `Check the price!`.
+- Botão `papafpro-card__button` contendo o literal inglês `Learn more`.
+- O preço real (R$ 200,64) está no excerpt/descrição do produto, mas `papafpro_affiliate_price` está vazio; portanto o PAP usa o fallback genérico em inglês.
+- O link afiliado `https://meli.la/2osA5uj` aparece nos atributos e destinos do cartão (imagem, título, botão e badge).
+
+### Correção aplicada na Home ID 6
+- Acrescentado CSS final, escopado à vitrine MODAVO, para ocultar o fallback em inglês `Check the price!` e substituir visualmente `Learn more` por `VER OFERTA NO PARCEIRO`.
+- O preço R$ 200,64 permanece visível na descrição/excerpt, sem preencher o campo PAP com dado não confirmado por integração.
+- CSS gravado e relido; Home permanece `publish`; shortcode fixo dos 29 IDs não foi alterado. Esta correção não substitui a Home pela Vitrine Dinâmica.
+- Não foi possível confirmar o CSS calculado/renderizado no navegador nesta execução; requer conferência visual em desktop e mobile.
+
+### Destinos afiliados
+- Teste de abertura direta de `https://meli.la/2osA5uj` pela ferramenta de navegação não foi acessível; a busca pelo código curto também não produziu destino inequívoco.
+- O resultado público de busca encontrou um anúncio compatível com o produto e preço de R$ 200,64, mas isso não prova que o link curto cadastrado redireciona para aquele anúncio.
+- Portanto: link presente no HTML = confirmado; destino final e rastreamento de afiliado = pendentes. Não marcar como validado.
+- O resolvedor interno MODAVO foi inspecionado: faz requisição HTTPS com limite de redirecionamentos e host permitido, mas sua tela é administrativa (manage_options); a execução automatizada não dispõe dessa sessão interativa nesta etapa.
+
+### Estado de segurança
+- PAP ID 100 permanece `publish`, com `_modavo_publicacao_aprovada=false`.
+- Página técnica 554 permanece `draft`, com shortcode de produção.
+- Home ID 6 permanece `publish`, IDs fixos preservados; apenas o CSS de tradução foi atualizado.
+- Nenhum link afiliado foi reescrito e nenhum produto foi aprovado/publicado nesta correção.
