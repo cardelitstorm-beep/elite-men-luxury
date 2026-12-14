@@ -91,3 +91,24 @@ Não marcar os 29 produtos publicados como aprovados automaticamente. Produtos c
 - Página técnica 554 permanece `draft`, com shortcode de produção.
 - Home ID 6 permanece `publish`, IDs fixos preservados; apenas o CSS de tradução foi atualizado.
 - Nenhum link afiliado foi reescrito e nenhum produto foi aprovado/publicado nesta correção.
+
+
+## Auditoria operacional dos 29 produtos da Home — 13/12/2026
+
+Consulta individual ao WordPress/PAP dos 29 IDs presentes no shortcode atual da Home (100, 98, 94, 93, 92, 91, 90, 89, 88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 63, 62, 61, 64):
+
+- 29/29 estão com status `publish` e possuem link em `papafpro_affiliate_link` e imagem destacada.
+- 29/29 estão com `papafpro_affiliate_price` vazio.
+- 26/29 têm `papafpro_rating=0`; 3/29 têm `papafpro_rating=5`. A nota 5 no campo, sem prova independente do anúncio e contagem de avaliações, não é suficiente para aprovação.
+- A chave de comissão individual não foi retornada nos metadados consultados; comissão individual ≥12% não está comprovada.
+- Logo, a auditoria dos campos PAP confirma cadastro técnico, mas não fornece preço estruturado, comissão individual ou avaliação verificável suficientes para aprovar qualquer um dos 29. Não aprovar nem trocar a Home por vitrine dinâmica vazia.
+
+### Seletor CSS e teste real
+- O cartão PAP 100 renderizado tem classes `.papafpro-card__price` e `.papafpro-card__button`.
+- A Home contém os wrappers `#modavo-store` e `#modavo-ranking`; portanto, os seletores CSS adicionados à Home correspondem à estrutura real prevista.
+- O CSS foi gravado e relido. A renderização HTML do shortcode de teste confirma os elementos-alvo, mas não fornece CSS calculado do navegador; conferência visual desktop/mobile continua pendente.
+- Limpeza após o novo teste: PAP 100 `publish`, flag interna `false`; página 554 `draft` com shortcode de produção; Home 6 `publish` e shortcode dos 29 IDs preservado.
+
+### Links afiliados
+- 29/29 URLs curtas `meli.la` estão presentes no campo afiliado. A tentativa de abrir cinco URLs representativas pela navegação web foi recusada como inacessível pela ferramenta. Não foi possível provar destino final, anúncio ativo nem atribuição de comissão.
+- Não registrar esses 29 destinos como validados. Próxima etapa operacional é executar o resolvedor dentro de sessão administrativa WordPress ou obter confirmação dos destinos/links pelo próprio usuário em navegação autenticada.
