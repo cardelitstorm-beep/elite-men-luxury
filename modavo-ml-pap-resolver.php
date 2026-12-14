@@ -220,6 +220,7 @@ final class MODAVO_ML_PAP_Resolver {
     public static function render() {
         if (!current_user_can('manage_options')) return;
         $cursor = (int)get_option(self::CURSOR_OPTION, 0);
+        $show_next_batch = true;
         echo '<div class="wrap"><h1>MODAVO — Auditoria de integridade PAP</h1>';
         echo '<p>Auditoria somente de rascunhos. Não altera título, descrição, conteúdo, link afiliado, imagem ou status; não publica nem exclui.</p>';
         if (isset($_POST['modavo_reset_cursor']) && check_admin_referer(self::PAGE)) {
@@ -233,12 +234,16 @@ final class MODAVO_ML_PAP_Resolver {
             foreach ($result['report'] as $line) echo '<li>'.esc_html($line).'</li>';
             echo '</ul><p><strong>Resumo:</strong> candidatos '.$result['counts']['candidate_match'].'; divergências '.$result['counts']['mismatch'].'; falhas '.$result['counts']['failed'].'; ignorados por já auditados '.$result['counts']['skipped'].'.</p>';
             if ($result['done']) echo '<p><strong>Varredura concluída.</strong> Para tentar novamente apenas os registros ainda pendentes, reinicie o cursor.</p>';
+            $show_next_batch = !$result['done'];
             $cursor = $result['last_id'];
         }
+        if ($show_next_batch) {
+            echo '<form method="post">'; wp_nonce_field(self::PAGE);
+            echo '<input type="hidden" name="after_id" value="'.(int)$cursor.'">';
+            submit_button('Processar próximo lote de 5','primary','modavo_run_batch',false);
+            echo '</form>';
+        }
         echo '<form method="post">'; wp_nonce_field(self::PAGE);
-        echo '<input type="hidden" name="after_id" value="'.(int)$cursor.'">';
-        submit_button('Processar próximo lote de 5','primary','modavo_run_batch',false);
-        echo '</form><form method="post">'; wp_nonce_field(self::PAGE);
         submit_button('Reiniciar cursor (sem apagar auditorias)','secondary','modavo_reset_cursor',false);
         echo '</form>';
         echo '<p><em>Compatibilidade textual é apenas triagem, não prova de identidade. Produtos candidatos e divergentes exigem confirmação de características e imagem. Preço vazio significa que a página não forneceu um valor identificável.</em></p></div>';
