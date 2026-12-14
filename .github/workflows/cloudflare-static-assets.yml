@@ -57,3 +57,5 @@ jobs:
 
           print("Cloudflare static bundle is isolated, synchronized, and PAP-gated.")
           PY
+      - name: Validate Wrangler deployment bundle (dry run)
+        run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
