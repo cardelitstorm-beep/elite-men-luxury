@@ -10,19 +10,20 @@ if not source_path.is_file():
 source = source_path.read_text(encoding="utf-8")
 
 
-def method_body(name, next_name):
-    pattern = (
-        rf"private static function {re.escape(name)}\([^)]*\)\s*\{{"
-        rf"(.*?)\n    \}}\n    private static function {re.escape(next_name)}\("
-    )
-    match = re.search(pattern, source, re.S)
+def method_body(name):
+    pattern = rf"\b(?:private|public|protected)\s+static\s+function\s+{re.escape(name)}\s*\([^)]*\)\s*\{{"
+    match = re.search(pattern, source)
     if not match:
         sys.exit(f"FAIL: could not locate method {name}()")
-    return match.group(1)
+    next_method = re.search(
+        r"\n\s{4}(?:private|public|protected)\s+static\s+function\s+",
+        source[match.end():],
+    )
+    end = match.end() + next_method.start() if next_method else len(source)
+    return source[match.end():end]
 
 
-# The single-record entry point must reject every non-draft status before resolving.
-process_target = method_body("process_target", "render")
+process_target = method_body("process_target")
 assert "$post->post_status !== 'draft'" in process_target, (
     "process_target() must reject non-draft PAP records"
 )
@@ -30,14 +31,12 @@ assert "$post->post_type !== 'papafpro_product'" in process_target, (
     "process_target() must restrict processing to PAP products"
 )
 
-# The final write function must independently enforce the same guard.
-update_existing = method_body("update_existing", "audit_published")
+update_existing = method_body("update_existing")
 assert "$post->post_type !== 'papafpro_product'" in update_existing
 assert "$post->post_status !== 'draft'" in update_existing
 assert "update_post_meta($post_id, 'papafpro_affiliate_price'" in update_existing
 
-# Published audit must query only published PAP products and remain read-only.
-audit = method_body("audit_published", "process_target")
+audit = method_body("audit_published")
 assert "'post_type'=>'papafpro_product'" in audit
 assert "'post_status'=>'publish'" in audit
 for forbidden in ("update_post_meta(", "add_post_meta(", "delete_post_meta(",
@@ -46,7 +45,6 @@ for forbidden in ("update_post_meta(", "add_post_meta(", "delete_post_meta(",
         f"audit_published() must remain read-only; found {forbidden}"
     )
 
-# Native price writes must be conditional on a positive numeric value.
 assert "is_numeric($data['price'])" in update_existing
 assert "(float)$data['price'] > 0" in update_existing
 
