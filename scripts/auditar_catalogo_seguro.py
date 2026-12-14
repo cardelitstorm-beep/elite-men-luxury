@@ -20,7 +20,7 @@ def parse_number(value):
     if not raw:
         return None
     # Aceita R$ 1.234,56, 1234.56 e valores seguidos de observações.
-    match = re.search(r"-?\d[\d.]*?(?:,\d+)?", raw)
+    match = re.search(r"-?\d[\d.]*(?:,\d+)?", raw)
     if not match:
         return None
     raw = match.group(0)
