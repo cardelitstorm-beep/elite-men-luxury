@@ -25,8 +25,11 @@ jobs:
         run: |
           php -l wordpress-plugin/modavo-pap-dynamic-showcase/modavo-pap-dynamic-showcase.php
           php -l tests/test-public-approval-gate.php
+          php -l tests/test-rest-editor-bypass.php
       - name: Approval gate contract tests
-        run: php tests/test-public-approval-gate.php
+        run: |
+          php tests/test-public-approval-gate.php
+          php tests/test-rest-editor-bypass.php
       - name: Build installable plugin ZIP
         run: |
           mkdir -p dist
