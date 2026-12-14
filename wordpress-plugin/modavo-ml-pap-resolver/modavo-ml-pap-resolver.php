@@ -101,29 +101,122 @@ final class MODAVO_ML_PAP_Resolver {
     }
 
 
+    /**
+     * Canonicaliza apenas a representação da URL; preserva query string,
+     * pois ela pode carregar parâmetros de atribuição afiliada.
+     */
+    private static function normalize_affiliate_url($url) {
+        $url = html_entity_decode(trim((string) $url), ENT_QUOTES, 'UTF-8');
+        $url = esc_url_raw($url);
+        if (!$url) return '';
+        $parts = wp_parse_url($url);
+        if (empty($parts['scheme']) || empty($parts['host'])) return '';
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+        $port = isset($parts['port']) ? (int) $parts['port'] : 0;
+        if (($scheme === 'https' && $port === 443) || ($scheme === 'http' && $port === 80)) $port = 0;
+        $path = isset($parts['path']) ? $parts['path'] : '';
+        if ($path !== '/') $path = rtrim($path, '/');
+        $normalized = $scheme . '://' . $host . ($port ? ':' . $port : '') . $path;
+        if (isset($parts['query']) && $parts['query'] !== '') $normalized .= '?' . $parts['query'];
+        return $normalized;
+    }
+
+    /**
+     * Procura o mesmo link em todos os estados, inclusive lixeira.
+     * Verifica metadados PAP/Resolvedor e URLs legadas no conteúdo.
+     */
+    private static function find_duplicate_product($affiliate_url) {
+        global $wpdb;
+        $needle = self::normalize_affiliate_url($affiliate_url);
+        if (!$needle) return 0;
+
+        $parts = wp_parse_url($needle);
+        $host = !empty($parts['host']) ? $parts['host'] : '';
+        if (!$host) return 0;
+
+        $statuses = array('publish', 'future', 'draft', 'pending', 'private', 'trash');
+        $status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
+        $like = '%' . $wpdb->esc_like($host) . '%';
+        $sql = "SELECT DISTINCT p.ID, p.post_content, p.post_excerpt, pm.meta_value
+            FROM {$wpdb->posts} p
+            LEFT JOIN {$wpdb->postmeta} pm
+                ON pm.post_id = p.ID
+                AND pm.meta_key IN ('papafpro_affiliate_link', '_modavo_affiliate_url')
+            WHERE p.post_type = %s
+                AND p.post_status IN ($status_placeholders)
+                AND (
+                    pm.meta_value LIKE %s
+                    OR p.post_content LIKE %s
+                    OR p.post_excerpt LIKE %s
+                )
+            ORDER BY p.ID ASC";
+        $params = array_merge(array('papafpro_product'), $statuses, array($like, $like, $like));
+        $rows = $wpdb->get_results($wpdb->prepare($sql, $params));
+        if (!$rows) return 0;
+
+        foreach ($rows as $row) {
+            $candidates = array();
+            if (!empty($row->meta_value)) $candidates[] = $row->meta_value;
+            foreach (array($row->post_content, $row->post_excerpt) as $text) {
+                if (!$text) continue;
+                if (preg_match_all("~https?://[^\\s\\"'<>]+~i", $text, $matches)) {
+                    foreach ($matches[0] as $match) {
+                        $candidates[] = rtrim($match, ".,;:!?)\\]}");
+                    }
+                }
+            }
+            foreach ($candidates as $candidate) {
+                if (self::normalize_affiliate_url($candidate) === $needle) {
+                    return (int) $row->ID;
+                }
+            }
+        }
+        return 0;
+    }
+
     private static function save_draft($result, $affiliate_url) {
         if (empty($result['title']) || empty($result['image']) || empty($affiliate_url)) return new WP_Error('missing_product_data', 'Título, foto e link de afiliado são obrigatórios.');
         $affiliate_url = esc_url_raw(trim($affiliate_url));
         $parts = wp_parse_url($affiliate_url);
         if (!$affiliate_url || empty($parts['scheme']) || strtolower($parts['scheme']) !== 'https' || empty($parts['host']) || !self::allowed_host($parts['host'])) return new WP_Error('invalid_affiliate_url', 'O link precisa ser HTTPS do Mercado Livre.');
-        $existing = new WP_Query(array('post_type'=>'papafpro_product','post_status'=>array('draft','pending','publish','private'),'posts_per_page'=>1,'s'=>$affiliate_url,'fields'=>'ids'));
-        if (!empty($existing->posts)) return new WP_Error('duplicate_product', 'Este link já aparece no produto PAP ID ' . (int)$existing->posts[0] . '. Nenhum duplicado foi criado.');
-        require_once ABSPATH . 'wp-admin/includes/media.php';
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/image.php';
-        $image_id = media_sideload_image($result['image'], 0, $result['title'], 'id');
-        if (is_wp_error($image_id) || !$image_id) return new WP_Error('image_import_failed', 'A foto não pôde ser importada. O produto não foi criado.');
-        $content = '<!-- MODAVO_AFILIADO: ' . esc_url($affiliate_url) . ' -->' . "\n";
-        if (!empty($result['description'])) $content .= '<!-- wp:paragraph --><p>' . esc_html($result['description']) . '</p><!-- /wp:paragraph -->' . "\n";
-        if (!empty($result['price'])) $content .= '<!-- wp:paragraph --><p><strong>Preço observado:</strong> ' . esc_html($result['price']) . ' ' . esc_html($result['currency']) . ' (confirmar no anúncio antes de publicar).</p><!-- /wp:paragraph -->' . "\n";
-        $content .= '<!-- wp:paragraph --><p><a href="' . esc_url($affiliate_url) . '" target="_blank" rel="nofollow sponsored noopener">Ver oferta no Mercado Livre</a></p><!-- /wp:paragraph -->';
-        $post_id = wp_insert_post(array('post_type'=>'papafpro_product','post_status'=>'draft','post_title'=>sanitize_text_field($result['title']),'post_content'=>$content,'post_excerpt'=>sanitize_textarea_field($result['description'])), true);
-        if (is_wp_error($post_id)) { wp_delete_attachment($image_id, true); return $post_id; }
-        set_post_thumbnail($post_id, $image_id);
-        update_post_meta($post_id, '_modavo_affiliate_url', $affiliate_url);
-        update_post_meta($post_id, '_modavo_final_url', esc_url_raw($result['final_url']));
-        update_post_meta($post_id, '_modavo_source', 'mercadolivre');
-        return (int)$post_id;
+
+        $normalized_url = self::normalize_affiliate_url($affiliate_url);
+        if (!$normalized_url) return new WP_Error('invalid_affiliate_url', 'Não foi possível normalizar o link afiliado.');
+
+        // add_option é atômico no WordPress e evita duas submissões simultâneas
+        // do mesmo link criarem dois rascunhos antes da consulta de duplicidade.
+        $lock_key = 'modavo_ml_pap_lock_' . md5($normalized_url);
+        if (!add_option($lock_key, time(), '', 'no')) {
+            return new WP_Error('duplicate_check_busy', 'Este link está sendo processado em outra solicitação. Aguarde e tente novamente.');
+        }
+
+        try {
+            $duplicate_id = self::find_duplicate_product($affiliate_url);
+            if ($duplicate_id) {
+                return new WP_Error('duplicate_product', 'Este link já aparece no produto PAP ID ' . $duplicate_id . ' (incluindo registros na lixeira). Nenhum duplicado foi criado.');
+            }
+
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+            $image_id = media_sideload_image($result['image'], 0, $result['title'], 'id');
+            if (is_wp_error($image_id) || !$image_id) return new WP_Error('image_import_failed', 'A foto não pôde ser importada. O produto não foi criado.');
+
+            $content = '<!-- MODAVO_AFILIADO: ' . esc_url($affiliate_url) . ' -->' . "\\n";
+            if (!empty($result['description'])) $content .= '<!-- wp:paragraph --><p>' . esc_html($result['description']) . '</p><!-- /wp:paragraph -->' . "\\n";
+            if (!empty($result['price'])) $content .= '<!-- wp:paragraph --><p><strong>Preço observado:</strong> ' . esc_html($result['price']) . ' ' . esc_html($result['currency']) . ' (confirmar no anúncio antes de publicar).</p><!-- /wp:paragraph -->' . "\\n";
+            $content .= '<!-- wp:paragraph --><p><a href="' . esc_url($affiliate_url) . '" target="_blank" rel="nofollow sponsored noopener">Ver oferta no Mercado Livre</a></p><!-- /wp:paragraph -->';
+            $post_id = wp_insert_post(array('post_type'=>'papafpro_product','post_status'=>'draft','post_title'=>sanitize_text_field($result['title']),'post_content'=>$content,'post_excerpt'=>sanitize_textarea_field($result['description'])), true);
+            if (is_wp_error($post_id)) { wp_delete_attachment($image_id, true); return $post_id; }
+            set_post_thumbnail($post_id, $image_id);
+            update_post_meta($post_id, '_modavo_affiliate_url', $affiliate_url);
+            update_post_meta($post_id, '_modavo_final_url', esc_url_raw($result['final_url']));
+            update_post_meta($post_id, '_modavo_source', 'mercadolivre');
+            return (int)$post_id;
+        } finally {
+            delete_option($lock_key);
+        }
     }
 
 
