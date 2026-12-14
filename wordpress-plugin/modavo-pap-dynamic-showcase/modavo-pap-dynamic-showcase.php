@@ -176,16 +176,34 @@ function modavo_pap_showcase_enforce_query_approval( $query ) {
     $exact_pap_query = 'papafpro_product' === $post_type
         || ( is_array( $post_type ) && 1 === count( $post_type ) && in_array( 'papafpro_product', $post_type, true ) );
 
-    if ( ! $exact_pap_query ) { return; }
+    if ( $exact_pap_query ) {
+        $meta_query = $query->get( 'meta_query' );
+        if ( ! is_array( $meta_query ) ) { $meta_query = array(); }
+        $meta_query[] = array(
+            'key' => MODAVO_PAP_SHOWCASE_META,
+            'value' => '1',
+            'compare' => '=',
+        );
+        $query->set( 'meta_query', $meta_query );
+        return;
+    }
 
-    $meta_query = $query->get( 'meta_query' );
-    if ( ! is_array( $meta_query ) ) { $meta_query = array(); }
-    $meta_query[] = array(
-        'key' => MODAVO_PAP_SHOWCASE_META,
-        'value' => '1',
-        'compare' => '=',
-    );
-    $query->set( 'meta_query', $meta_query );
+    // posts_where is suppressed when suppress_filters=true. In that rare
+    // mixed/any case, remove PAP from the query rather than risk a leak.
+    $mixed_query_includes_pap = 'any' === $post_type
+        || ( is_array( $post_type ) && in_array( 'papafpro_product', $post_type, true ) );
+    if ( ! $mixed_query_includes_pap || ! $query->get( 'suppress_filters' ) ) { return; }
+
+    if ( 'any' === $post_type ) {
+        $public_types = function_exists( 'get_post_types' )
+            ? get_post_types( array( 'public' => true, 'exclude_from_search' => false ), 'names' )
+            : array( 'post', 'page' );
+        $public_types = array_values( array_diff( (array) $public_types, array( 'papafpro_product' ) ) );
+        $query->set( 'post_type', $public_types ? $public_types : array( 'post' ) );
+    } else {
+        $remaining_types = array_values( array_diff( $post_type, array( 'papafpro_product' ) ) );
+        $query->set( 'post_type', $remaining_types ? $remaining_types : array( 'post' ) );
+    }
 }
 add_action( 'pre_get_posts', 'modavo_pap_showcase_enforce_query_approval', 20 );
 
