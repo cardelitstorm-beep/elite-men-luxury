@@ -160,7 +160,7 @@ final class MODAVO_ML_PAP_Resolver {
             if (!empty($row->meta_value)) $candidates[] = $row->meta_value;
             foreach (array($row->post_content, $row->post_excerpt) as $text) {
                 if (!$text) continue;
-                if (preg_match_all("~https?://[^\\s\\"'<>]+~i", $text, $matches)) {
+                if (preg_match_all('~https?://[^\s"\'<>]+~i', $text, $matches)) {
                     foreach ($matches[0] as $match) {
                         $candidates[] = rtrim($match, ".,;:!?)\\]}");
                     }
@@ -203,9 +203,9 @@ final class MODAVO_ML_PAP_Resolver {
             $image_id = media_sideload_image($result['image'], 0, $result['title'], 'id');
             if (is_wp_error($image_id) || !$image_id) return new WP_Error('image_import_failed', 'A foto não pôde ser importada. O produto não foi criado.');
 
-            $content = '<!-- MODAVO_AFILIADO: ' . esc_url($affiliate_url) . ' -->' . "\\n";
-            if (!empty($result['description'])) $content .= '<!-- wp:paragraph --><p>' . esc_html($result['description']) . '</p><!-- /wp:paragraph -->' . "\\n";
-            if (!empty($result['price'])) $content .= '<!-- wp:paragraph --><p><strong>Preço observado:</strong> ' . esc_html($result['price']) . ' ' . esc_html($result['currency']) . ' (confirmar no anúncio antes de publicar).</p><!-- /wp:paragraph -->' . "\\n";
+            $content = '<!-- MODAVO_AFILIADO: ' . esc_url($affiliate_url) . ' -->' . "\n";
+            if (!empty($result['description'])) $content .= '<!-- wp:paragraph --><p>' . esc_html($result['description']) . '</p><!-- /wp:paragraph -->' . "\n";
+            if (!empty($result['price'])) $content .= '<!-- wp:paragraph --><p><strong>Preço observado:</strong> ' . esc_html($result['price']) . ' ' . esc_html($result['currency']) . ' (confirmar no anúncio antes de publicar).</p><!-- /wp:paragraph -->' . "\n";
             $content .= '<!-- wp:paragraph --><p><a href="' . esc_url($affiliate_url) . '" target="_blank" rel="nofollow sponsored noopener">Ver oferta no Mercado Livre</a></p><!-- /wp:paragraph -->';
             $post_id = wp_insert_post(array('post_type'=>'papafpro_product','post_status'=>'draft','post_title'=>sanitize_text_field($result['title']),'post_content'=>$content,'post_excerpt'=>sanitize_textarea_field($result['description'])), true);
             if (is_wp_error($post_id)) { wp_delete_attachment($image_id, true); return $post_id; }
