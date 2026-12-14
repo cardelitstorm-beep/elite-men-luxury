@@ -167,7 +167,7 @@ function modavo_pap_showcase_tax_query_has_pap_category( $clauses ) {
  * their normal visibility while PAP rows require the explicit true flag.
  */
 function modavo_pap_showcase_enforce_query_approval( $query ) {
-    if ( ( is_admin() && ! ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) )
+    if ( ( is_admin() && ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() || ( function_exists( 'current_user_can' ) && current_user_can( 'edit_posts' ) ) ) )
         || ! is_object( $query ) || ! method_exists( $query, 'get' ) || ! method_exists( $query, 'set' ) ) {
         return;
     }
@@ -191,7 +191,7 @@ add_action( 'pre_get_posts', 'modavo_pap_showcase_enforce_query_approval', 20 );
 
 /** Protect mixed post-type and post_type=any queries without hiding other post types. */
 function modavo_pap_showcase_enforce_mixed_query_approval( $where, $query ) {
-    if ( ( is_admin() && ! ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) )
+    if ( ( is_admin() && ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() || ( function_exists( 'current_user_can' ) && current_user_can( 'edit_posts' ) ) ) )
         || ! is_object( $query ) || ! method_exists( $query, 'get' ) ) {
         return $where;
     }
