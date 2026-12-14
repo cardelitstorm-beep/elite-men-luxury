@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MODAVO — Vitrine Dinâmica PAP
  * Description: Vitrine dinâmica baseada no PAP, com aprovação interna e prévia técnica restrita.
- * Version: 0.2.4
+ * Version: 0.2.5
  * Author: MODAVO
  * Requires PHP: 8.0
  */
@@ -139,6 +139,22 @@ add_shortcode( 'modavo_pap_vitrine', 'modavo_pap_showcase_shortcode' );
 
 
 /**
+ * Keep editor/admin and authenticated REST editing workflows readable.
+ * Public REST requests remain customer-facing and continue through the gate.
+ */
+function modavo_pap_showcase_skip_approval_gate() {
+    if ( is_admin() ) {
+        if ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() ) { return true; }
+        if ( function_exists( 'current_user_can' ) && current_user_can( 'edit_posts' ) ) { return true; }
+    }
+    if ( defined( 'REST_REQUEST' ) && REST_REQUEST
+        && function_exists( 'current_user_can' ) && current_user_can( 'edit_posts' ) ) {
+        return true;
+    }
+    return false;
+}
+
+/**
  * Detect a PAP category in nested taxonomy query clauses.
  * This is used to protect archive/custom queries that do not declare
  * post_type explicitly in their query vars.
@@ -167,7 +183,7 @@ function modavo_pap_showcase_tax_query_has_pap_category( $clauses ) {
  * their normal visibility while PAP rows require the explicit true flag.
  */
 function modavo_pap_showcase_enforce_query_approval( $query ) {
-    if ( ( is_admin() && ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() || ( function_exists( 'current_user_can' ) && current_user_can( 'edit_posts' ) ) ) )
+    if ( modavo_pap_showcase_skip_approval_gate() 
         || ! is_object( $query ) || ! method_exists( $query, 'get' ) || ! method_exists( $query, 'set' ) ) {
         return;
     }
@@ -209,7 +225,7 @@ add_action( 'pre_get_posts', 'modavo_pap_showcase_enforce_query_approval', 20 );
 
 /** Protect mixed post-type and post_type=any queries without hiding other post types. */
 function modavo_pap_showcase_enforce_mixed_query_approval( $where, $query ) {
-    if ( ( is_admin() && ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() || ( function_exists( 'current_user_can' ) && current_user_can( 'edit_posts' ) ) ) )
+    if ( modavo_pap_showcase_skip_approval_gate() 
         || ! is_object( $query ) || ! method_exists( $query, 'get' ) ) {
         return $where;
     }
