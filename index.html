@@ -256,7 +256,7 @@
         const papApproved = papApproval.source === 'PAP'
           && papApproval.meta_key === '_modavo_publicacao_aprovada'
           && String(papApproval.meta_value || '') === '1'
-          && /^\\d+$/.test(String(papApproval.pap_id || '').trim())
+          && /^\d+$/.test(String(papApproval.pap_id || '').trim())
           && Boolean(String(papApproval.verified_at || '').trim())
           && Boolean(String(papApproval.evidence_ref || '').trim());
         const commission = money(row.commission_percent ?? row.commission);
