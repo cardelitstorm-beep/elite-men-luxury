@@ -38,6 +38,10 @@ jobs:
         shell: bash
         run: |
           grep -q 'catalogo-publico.json' index.html
+          grep -q "papApproval.source === 'PAP'" index.html
+          grep -q "papApproval.meta_key === '_modavo_publicacao_aprovada'" index.html
+          grep -q "String(papApproval.meta_value || '') === '1'" index.html
+          grep -q "papApproval.evidence_ref" index.html
           grep -q 'id="product-search"' index.html
           grep -q 'id="category-filter"' index.html
           grep -q 'id="product-sort"' index.html
