@@ -66,15 +66,31 @@ final class MODAVO_ML_PAP_Resolver {
         elseif (is_array($value)) foreach ($value as $v) self::strings_from_value($v, $out);
     }
     private static function find_affiliate_url($post_id) {
+        // The PAP native affiliate-link field is the source of truth. Do not let
+        // unrelated URLs in the description or other metadata take precedence.
+        $native_url = trim((string)get_post_meta($post_id, 'papafpro_affiliate_link', true));
+        if ($native_url !== '' && wp_http_validate_url($native_url)) {
+            $native_parts = wp_parse_url($native_url);
+            if (!empty($native_parts['scheme']) && strtolower($native_parts['scheme']) === 'https' &&
+                !empty($native_parts['host']) && self::allowed_host($native_parts['host'])) {
+                return esc_url_raw($native_url);
+            }
+        }
+
+        // Legacy fallback only when the PAP native field is empty or invalid.
         $values = array();
         $post = get_post($post_id);
         if ($post) $values[] = $post->post_content;
         self::strings_from_value(get_post_meta($post_id), $values);
         foreach ($values as $value) {
-            if (preg_match_all('~https://(?:meli\\.la|(?:www\\.)?mercadolivre\\.com(?:\\.br)?)/[^\\s"<>]+~i', $value, $matches)) {
+            if (preg_match_all('~https://(?:[a-z0-9-]+\\.)*(?:meli\\.la|mercadolivre\\.com(?:\\.br)?)/[^\\s"<>]+~i', $value, $matches)) {
                 foreach ($matches[0] as $url) {
                     $url = esc_url_raw(rtrim($url, '.,;)]}'));
-                    if ($url) return $url;
+                    $parts = wp_parse_url($url);
+                    if (!$url || empty($parts['host']) || !self::allowed_host($parts['host']) || !wp_http_validate_url($url)) {
+                        continue;
+                    }
+                    return $url;
                 }
             }
         }
