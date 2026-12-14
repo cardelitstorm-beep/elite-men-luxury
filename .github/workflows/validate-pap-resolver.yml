@@ -28,8 +28,8 @@ jobs:
         run: php tests/test-pap-resolver.php
       - name: Verify completed sweeps cannot loop
         run: |
-          grep -F "if ($show_next_batch)" modavo-ml-pap-resolver.php
-          grep -F "done'=>count($ids)<self::BATCH" modavo-ml-pap-resolver.php
+          grep -F 'if ($show_next_batch)' modavo-ml-pap-resolver.php
+          grep -F "done'=>count(\$ids)<self::BATCH" modavo-ml-pap-resolver.php
       - name: Verify audit persistence and duplicate controls
         run: |
           grep -F "register_post_meta('papafpro_product'" modavo-ml-pap-resolver.php
