@@ -3,12 +3,15 @@ on:
   push:
     branches:
       - deploy/modavo-ml-pap-resolver
+      - fix/pap-price-native-and-readonly-audit-v0-4
     paths:
       - 'modavo-ml-pap-resolver.php'
+      - 'tests/validate_pap_resolver_safety.py'
       - '.github/workflows/validate-pap-resolver.yml'
   pull_request:
     paths:
       - 'modavo-ml-pap-resolver.php'
+      - 'tests/validate_pap_resolver_safety.py'
       - '.github/workflows/validate-pap-resolver.yml'
   workflow_dispatch:
 jobs:
@@ -16,14 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
       - name: PHP syntax check
         run: php -l modavo-ml-pap-resolver.php
-      - name: Ensure batch is draft-only
-        run: |
-          grep -F "post_status'=>'draft'" modavo-ml-pap-resolver.php
-          ! grep -F "post_status'=>array('draft','pending','publish','private')" modavo-ml-pap-resolver.php
-          grep -F "Somente rascunhos PAP podem ser processados" modavo-ml-pap-resolver.php
-          grep -F "Preserva título SEO, descrição, conteúdo, link afiliado e imagem existentes" modavo-ml-pap-resolver.php
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Verify PAP draft-only and read-only invariants
+        run: python tests/validate_pap_resolver_safety.py
       - name: Package plugin with existing WordPress folder name
         run: |
           mkdir -p dist/elite-men-luxury-deploy-modavo-ml-pap-resolver
