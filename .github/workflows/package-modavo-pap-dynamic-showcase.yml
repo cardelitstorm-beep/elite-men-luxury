@@ -7,6 +7,15 @@ on:
     paths:
       - 'wordpress-plugin/modavo-pap-dynamic-showcase/**'
       - 'tests/test-public-approval-gate.php'
+      - 'tests/test-rest-editor-bypass.php'
+      - '.github/workflows/package-modavo-pap-dynamic-showcase.yml'
+  pull_request:
+    branches:
+      - modavo-rebrand
+    paths:
+      - 'wordpress-plugin/modavo-pap-dynamic-showcase/**'
+      - 'tests/test-public-approval-gate.php'
+      - 'tests/test-rest-editor-bypass.php'
       - '.github/workflows/package-modavo-pap-dynamic-showcase.yml'
   workflow_dispatch:
 jobs:
@@ -14,8 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
