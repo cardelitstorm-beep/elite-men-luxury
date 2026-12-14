@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.auditar_snapshot_pap import audit_item, audit_snapshot, parse_brl
+from scripts.auditar_snapshot_pap import audit_item, audit_snapshot, parse_brl, parse_percentage
 
 
 class PapSnapshotAuditTests(unittest.TestCase):
@@ -55,6 +55,54 @@ class PapSnapshotAuditTests(unittest.TestCase):
         self.assertEqual(result["items_read"], 2)
         self.assertTrue(all("id_pap_duplicado_no_snapshot" in row["issues"]
                             for row in result["results"]))
+
+
+    def test_percentage_parser_accepts_percent_and_decimal_comma(self):
+        self.assertEqual(parse_percentage("12%"), 12.0)
+        self.assertEqual(parse_percentage("15,5"), 15.5)
+
+    def test_rating_five_without_provenance_is_not_verified(self):
+        row = audit_item({
+            "id": 102, "title": "Produto", "status": "publish",
+            "featured_media": 55, "content": "<p>R$ 100,00</p>",
+            "meta": {
+                "papafpro_affiliate_link": "https://meli.la/Ab123",
+                "papafpro_affiliate_price": "100,00",
+                "papafpro_rating": 5,
+                "_modavo_publicacao_aprovada": False,
+                "jetpack_seo_html_title": "Título SEO",
+                "advanced_seo_description": "Descrição SEO"
+            }
+        })
+        self.assertIn("avaliacao_sem_evidencia_de_origem", row["issues"])
+        self.assertIn("publicado_sem_liberacao_interna", row["issues"])
+        self.assertNotIn("imagem_destacada_ausente", row["issues"])
+
+    def test_fully_mapped_and_evidenced_item_is_only_human_reviewable(self):
+        row = audit_item({
+            "id": 103, "title": "Produto", "status": "draft",
+            "featured_media": 99, "content": "<p>R$ 100,00</p>",
+            "meta": {
+                "papafpro_affiliate_link": "https://meli.la/Ab123",
+                "papafpro_affiliate_price": "100,00",
+                "papafpro_rating": 4.5,
+                "_modavo_publicacao_aprovada": True,
+                "jetpack_seo_html_title": "Título SEO",
+                "advanced_seo_description": "Descrição SEO",
+                "commission_verified": "12%",
+                "seller_verified": "Loja confirmada",
+                "evidence_verified": "Registro documental",
+                "rating_source": "Avaliação do anúncio com data e contagem"
+            }
+        }, {
+            "commission": "commission_verified",
+            "seller": "seller_verified",
+            "evidence": "evidence_verified",
+            "rating_evidence": "rating_source"
+        })
+        self.assertEqual(row["decision"], "elegivel_para_revisao_humana")
+        self.assertEqual(row["commission"], 12.0)
+        self.assertEqual(row["featured_media"], 99)
 
     def test_audit_never_approves_or_publishes(self):
         result = audit_snapshot({"items": [{"id": 1, "status": "publish", "meta": {}}]})
