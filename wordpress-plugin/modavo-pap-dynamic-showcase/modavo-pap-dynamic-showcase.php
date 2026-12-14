@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MODAVO — Vitrine Dinâmica PAP
  * Description: Vitrine dinâmica baseada no PAP, com aprovação interna e prévia técnica restrita.
- * Version: 0.2.5
+ * Version: 0.2.6
  * Author: MODAVO
  * Requires PHP: 8.0
  */
@@ -189,6 +189,17 @@ function modavo_pap_showcase_enforce_query_approval( $query ) {
     }
 
     $post_type = $query->get( 'post_type' );
+    $pap_category_query = 'papafpro_category' === $query->get( 'taxonomy' )
+        || ! empty( $query->get( 'papafpro_category' ) )
+        || modavo_pap_showcase_tax_query_has_pap_category( $query->get( 'tax_query' ) );
+
+    // WordPress taxonomy query vars normally infer the associated post type.
+    // Set it explicitly as a fail-safe for the MODAVO category URLs.
+    if ( $pap_category_query && empty( $post_type ) ) {
+        $query->set( 'post_type', 'papafpro_product' );
+        $post_type = 'papafpro_product';
+    }
+
     $exact_pap_query = 'papafpro_product' === $post_type
         || ( is_array( $post_type ) && 1 === count( $post_type ) && in_array( 'papafpro_product', $post_type, true ) );
 
@@ -235,6 +246,7 @@ function modavo_pap_showcase_enforce_mixed_query_approval( $where, $query ) {
         || ( is_array( $post_type ) && in_array( 'papafpro_product', $post_type, true ) );
 
     $has_pap_taxonomy = 'papafpro_category' === $query->get( 'taxonomy' )
+        || ! empty( $query->get( 'papafpro_category' ) )
         || modavo_pap_showcase_tax_query_has_pap_category( $query->get( 'tax_query' ) );
 
     if ( ! $mixed_query_includes_pap && ! $has_pap_taxonomy ) { return $where; }
