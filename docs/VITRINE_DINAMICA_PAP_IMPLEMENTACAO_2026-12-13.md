@@ -51,3 +51,16 @@ A ferramenta de leitura de página executa shortcodes em contexto de visualizaç
 ## Regra de segurança
 
 Não marcar os 29 produtos publicados como aprovados automaticamente. Produtos com pendências comerciais permanecem fora da vitrine até validação individual documentada.
+
+
+## Teste positivo ponta a ponta — 13/12/2026
+
+- Teste executado com PAP ID 100, produto já existente e publicado: `Corrente Tijolinho 1mm com Pingente Nossa Senhora Aparecida 60 cm`.
+- A flag interna `_modavo_publicacao_aprovada` foi marcada temporariamente como `true` apenas durante a prévia técnica; o status do produto permaneceu `publish` durante todo o teste.
+- Página 554 permaneceu `draft`, usando o shortcode de teste restrito ao ID 100.
+- Resultado confirmado via renderização WordPress: HTML de um cartão PAP real, `data-product-id="100"`, imagem destacada, título, descrição e links de afiliado `https://meli.la/2osA5uj` presentes no cartão.
+- O teste provou a integração do shortcode dinâmico com a renderização nativa do PAP para um produto publicado e explicitamente indicado.
+- Limpeza confirmada: flag voltou a `false`; página 554 voltou ao shortcode de produção e permaneceu `draft`; renderização de produção retornou a mensagem vazia esperada porque nenhum produto está marcado para a vitrine.
+- Home ID 6 permaneceu `publish`, sem alteração; `modified` permaneceu `2026-12-13T18:08:32`.
+- Observação de qualidade visual: a saída atual do PAP mostrou textos padrão em inglês (`Check the price!`, `Learn more`) e o preço não foi renderizado no campo próprio do cartão, apesar de constar no conteúdo/excerpt. São pendências de configuração/apresentação, não falha do shortcode dinâmico.
+- Limitação de validação externa: a ferramenta de navegação não conseguiu abrir diretamente o encurtador `meli.la`; o link foi confirmado no HTML do cartão, mas o destino final/redirect e a oferta atual não foram validados nesta etapa.
