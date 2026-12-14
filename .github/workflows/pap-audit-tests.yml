@@ -6,14 +6,18 @@ on:
       - modavo-validator-audit
     paths:
       - "scripts/auditar_snapshot_pap.py"
+      - "scripts/registrar_execucao_pap.py"
       - "tests/test_auditar_snapshot_pap.py"
+      - "tests/test_registrar_execucao_pap.py"
       - ".github/workflows/pap-audit-tests.yml"
   pull_request:
     branches:
       - modavo-rebrand
     paths:
       - "scripts/auditar_snapshot_pap.py"
+      - "scripts/registrar_execucao_pap.py"
       - "tests/test_auditar_snapshot_pap.py"
+      - "tests/test_registrar_execucao_pap.py"
       - ".github/workflows/pap-audit-tests.yml"
 
 jobs:
@@ -25,6 +29,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run unit tests
-        run: python -m unittest discover -s tests -p "test_auditar_snapshot_pap.py" -v
-      - name: Compile auditor
-        run: python -m py_compile scripts/auditar_snapshot_pap.py
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Compile auditors and history recorder
+        run: python -m py_compile scripts/auditar_snapshot_pap.py scripts/registrar_execucao_pap.py
