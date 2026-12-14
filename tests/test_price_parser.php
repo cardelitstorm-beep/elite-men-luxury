@@ -21,5 +21,5 @@ expect_price('<div class="price">R$ 1.234,56</div>', '1234.56', 'Brazilian thous
 expect_price('<meta itemprop="price" content="183.90">', '183.90', 'product price metadata');
 expect_price('<div>R$ 183</div>', '183.00', 'Brazilian integer price');
 expect_price('<div>R$ 0,00</div>', '', 'zero price rejected');
-expect_price('<div>Parcelamento em 12x de R$ 15,90</div>', '15.90', 'visible currency fallback');
+expect_price('<div>Parcelamento em 12x de R$ 15,90</div>', '', 'installment amount is not a product price');
 expect_price('<div>Sem valor informado</div>', '', 'missing price remains empty');
