@@ -112,3 +112,27 @@ Consulta individual ao WordPress/PAP dos 29 IDs presentes no shortcode atual da 
 ### Links afiliados
 - 29/29 URLs curtas `meli.la` estão presentes no campo afiliado. A tentativa de abrir cinco URLs representativas pela navegação web foi recusada como inacessível pela ferramenta. Não foi possível provar destino final, anúncio ativo nem atribuição de comissão.
 - Não registrar esses 29 destinos como validados. Próxima etapa operacional é executar o resolvedor dentro de sessão administrativa WordPress ou obter confirmação dos destinos/links pelo próprio usuário em navegação autenticada.
+
+
+## Correção global do gate — proposta 0.2.4 (14/12/2026)
+
+### Brecha identificada
+O shortcode nativo `[papafpro_produtos]` consulta `post_status=publish`, mas não aplica `_modavo_publicacao_aprovada`. O shortcode MODAVO já filtrava a própria consulta, porém isso não impedia consultas nativas PAP, consultas mistas, `post_type=any` ou arquivos de categoria de incluir produtos sem liberação.
+
+### Correção proposta na branch `fix/modavo-global-pap-approval-gate`
+- Versão proposta: 0.2.4.
+- `pre_get_posts` adiciona meta_query explícita `_modavo_publicacao_aprovada = 1` para consultas PAP exatas, inclusive quando `suppress_filters` estiver ativo.
+- `posts_where` acrescenta condição SQL com `EXISTS` para consultas mistas, `post_type=any` e arquivos da taxonomia PAP; linhas de outros post types permanecem visíveis.
+- Consultas wp-admin normais e AJAX administrativo privilegiado não são alteradas; AJAX público continua sujeito ao gate.
+- Meta ausente, false, zero ou qualquer valor diferente de `1` não satisfaz a condição.
+- O filtro não altera produtos, status, metadados ou URLs.
+
+### Testes CI
+Workflow `Test and package MODAVO dynamic PAP showcase`, run 8, commit `4a9e154852752e97694093293d30e594e8b5a9de`:
+- PHP lint do plugin: sucesso.
+- PHP lint do teste: sucesso.
+- Teste de contrato do gate: sucesso.
+- Empacotamento do ZIP: sucesso.
+- Artefato ZIP enviado ao GitHub Actions: sucesso.
+
+A versão 0.2.4 está em PR draft #17 e **ainda não foi instalada no staging**. CI confirma sintaxe e contrato dos filtros simulados, mas não substitui teste de integração no WordPress real. Antes de instalar: revisar PR, instalar somente no staging, testar shortcode PAP nativo com fixtures/IDs controlados true/false/ausente, consultas de categoria e página pública, e fazer read-back da versão. Não publicar nem alterar produtos existentes.
