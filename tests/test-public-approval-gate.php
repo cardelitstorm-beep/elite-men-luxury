@@ -18,6 +18,7 @@ function add_shortcode( $tag, $callback ) {}
 function is_admin() { return $GLOBALS['modavo_test_admin']; }
 function wp_doing_ajax() { return $GLOBALS['modavo_test_ajax']; }
 function current_user_can( $capability ) { return 'edit_posts' === $capability && $GLOBALS['modavo_test_can_edit']; }
+function get_post_types( $args = array(), $output = 'names' ) { return array( 'post', 'page', 'papafpro_product' ); }
 
 class ModavoTestQuery {
     private $vars;
@@ -67,6 +68,15 @@ modavo_test_assert( false !== strpos( $mixed_where, "meta_key = '" . MODAVO_PAP_
 $any = new ModavoTestQuery( array( 'post_type' => 'any' ) );
 $any_where = call_user_func( $posts_where, ' WHERE 1=1', $any );
 modavo_test_assert( false !== strpos( $any_where, 'EXISTS ( SELECT 1 FROM wp_postmeta' ), 'post_type=any queries receive the PAP approval gate' );
+
+// If WordPress suppresses SQL filters, fail closed by removing PAP from mixed/any queries.
+$mixed_suppressed = new ModavoTestQuery( array( 'post_type' => array( 'post', 'papafpro_product' ), 'suppress_filters' => true ) );
+call_user_func( $pre_get_posts, $mixed_suppressed );
+modavo_test_assert( array( 'post' ) === $mixed_suppressed->get( 'post_type' ), 'mixed query with suppress_filters=true excludes PAP rather than bypassing approval' );
+
+$any_suppressed = new ModavoTestQuery( array( 'post_type' => 'any', 'suppress_filters' => true ) );
+call_user_func( $pre_get_posts, $any_suppressed );
+modavo_test_assert( ! in_array( 'papafpro_product', $any_suppressed->get( 'post_type' ), true ), 'post_type=any with suppress_filters=true excludes PAP' );
 
 // Taxonomy archives are covered even when post_type is not explicitly set.
 $archive = new ModavoTestQuery( array( 'tax_query' => array( array( 'taxonomy' => 'papafpro_category', 'field' => 'slug', 'terms' => array( 'correntes' ) ) ) ) );
