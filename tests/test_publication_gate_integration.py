@@ -58,13 +58,13 @@ class PublicationGateIntegrationTests(unittest.TestCase):
                     "verified_at": "2026-12-14T00:00:00Z",
                     "evidence_ref": "fixture:pap-approval-123",
                 }
-            catalog = {
-                "products": [{
-                    "item_id": "MLB1234567890",
-                    "affiliate_url": "https://meli.la/abc",
-                    "pap_approval": approval,
-                }]
+            product = {
+                "item_id": "MLB1234567890",
+                "affiliate_url": "https://meli.la/abc",
             }
+            if approval is not False:
+                product["pap_approval"] = approval
+            catalog = {"products": [product]}
             (root / "catalogo-publico.json").write_text(
                 json.dumps(catalog), encoding="utf-8"
             )
@@ -75,6 +75,34 @@ class PublicationGateIntegrationTests(unittest.TestCase):
                 [sys.executable, str(scripts / "validar_catalogo.py")],
                 cwd=root, capture_output=True, text=True, check=False,
             )
+
+    def test_false_pap_approval_is_blocked(self):
+        approval = {
+            "source": "PAP",
+            "meta_key": "_modavo_publicacao_aprovada",
+            "meta_value": "0",
+            "pap_id": "123",
+            "verified_at": "2026-12-14T00:00:00Z",
+            "evidence_ref": "fixture:pap-approval-123",
+        }
+        result = self.run_validator(approval=approval)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("sem evidência de aprovação PAP verificada", result.stdout)
+
+    def test_missing_pap_approval_is_blocked(self):
+        result = self.run_validator(approval=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("sem evidência de aprovação PAP verificada", result.stdout)
+
+    def test_pending_commission_is_blocked(self):
+        result = self.run_validator(commission="pendente")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("comissão do PAP ID 123 ausente, pendente ou abaixo de 12%", result.stdout)
+
+    def test_malformed_commission_is_blocked(self):
+        result = self.run_validator(commission="doze por cento")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("comissão do PAP ID 123 ausente, pendente ou abaixo de 12%", result.stdout)
 
     def test_valid_pap_and_exactly_12_percent_pass(self):
         result = self.run_validator()
