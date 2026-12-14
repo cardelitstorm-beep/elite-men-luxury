@@ -166,7 +166,6 @@ final class MODAVO_ML_PAP_Resolver {
             '_modavo_source'=>'mercadolivre',
             '_modavo_checked_at'=>current_time('mysql'),
             '_modavo_resolved_title'=>$data['title'],
-            '_modavo_observed_price'=>$data['price'],
             '_modavo_audit_score'=>(string)$score,
             '_modavo_audit_message'=>$message,
             '_modavo_audit_http_code'=>(string)$data['http_code'],
@@ -174,6 +173,8 @@ final class MODAVO_ML_PAP_Resolver {
             // Completion marker is deliberately last: partial writes must remain retryable.
             '_modavo_audit_status'=>$status
         );
+        // A missing price is not evidence that the prior observed value is invalid; never erase it.
+        if ($data['price'] !== '') $values['_modavo_observed_price'] = $data['price'];
         foreach ($values as $key=>$value) {
             if (!self::save_and_verify($post_id, $key, $value)) return new WP_Error('meta_verify_failed', 'Falha ao confirmar gravação do campo '.$key.'.');
         }
@@ -195,9 +196,10 @@ final class MODAVO_ML_PAP_Resolver {
             return true;
         }));
         $after_id = max(0, (int)$after_id);
-        $after_cursor = array_values(array_filter($pending_ids, function($id) use ($after_id) { return (int)$id > $after_id; }));
-        $before_cursor = array_values(array_filter($pending_ids, function($id) use ($after_id) { return (int)$id <= $after_id; }));
-        $ids = array_slice(array_merge($after_cursor, $before_cursor), 0, self::BATCH);
+        // A sweep is finite: failed records are reported once, not retried forever in the same run.
+        // Reset the cursor explicitly to start a new retry sweep.
+        $remaining_ids = array_values(array_filter($pending_ids, function($id) use ($after_id) { return (int)$id > $after_id; }));
+        $ids = array_slice($remaining_ids, 0, self::BATCH);
         $report = array(); $last = $after_id;
         $counts = array('candidate_match'=>0,'mismatch'=>0,'failed'=>0,'skipped'=>$completed_count);
         foreach ($ids as $id) {
@@ -213,7 +215,7 @@ final class MODAVO_ML_PAP_Resolver {
             $report[] = 'PAP #'.$id.': '.$saved['status'].'; similaridade textual '.$saved['score'].'%; preço '.$price.'. '.$saved['message'];
         }
         update_option(self::CURSOR_OPTION, $last, false);
-        return array('report'=>$report,'last_id'=>$last,'count'=>count($ids),'done'=>count($ids)===0,'counts'=>$counts);
+        return array('report'=>$report,'last_id'=>$last,'count'=>count($ids),'done'=>count($ids)<self::BATCH,'counts'=>$counts);
     }
     public static function render() {
         if (!current_user_can('manage_options')) return;
@@ -230,6 +232,7 @@ final class MODAVO_ML_PAP_Resolver {
             echo '<div class="notice notice-info"><p>Lote consultado: '.$result['count'].'; último ID: '.$result['last_id'].'.</p></div><ul>';
             foreach ($result['report'] as $line) echo '<li>'.esc_html($line).'</li>';
             echo '</ul><p><strong>Resumo:</strong> candidatos '.$result['counts']['candidate_match'].'; divergências '.$result['counts']['mismatch'].'; falhas '.$result['counts']['failed'].'; ignorados por já auditados '.$result['counts']['skipped'].'.</p>';
+            if ($result['done']) echo '<p><strong>Varredura concluída.</strong> Para tentar novamente apenas os registros ainda pendentes, reinicie o cursor.</p>';
             $cursor = $result['last_id'];
         }
         echo '<form method="post">'; wp_nonce_field(self::PAGE);
