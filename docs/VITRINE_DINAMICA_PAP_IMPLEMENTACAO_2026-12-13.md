@@ -136,3 +136,38 @@ Workflow `Test and package MODAVO dynamic PAP showcase`, run 8, commit `4a9e1548
 - Artefato ZIP enviado ao GitHub Actions: sucesso.
 
 A versão 0.2.4 está em PR draft #17 e **ainda não foi instalada no staging**. CI confirma sintaxe e contrato dos filtros simulados, mas não substitui teste de integração no WordPress real. Antes de instalar: revisar PR, instalar somente no staging, testar shortcode PAP nativo com fixtures/IDs controlados true/false/ausente, consultas de categoria e página pública, e fazer read-back da versão. Não publicar nem alterar produtos existentes.
+
+
+## Resultado de instalação no staging — 14/12/2026
+
+### Versão instalada
+- Plugin: MODAVO — Vitrine Dinâmica PAP **0.2.6**.
+- Staging: WordPress site ID `259724115`.
+- Estado reportado pelo WordPress após upload: `active`.
+- ZIP do plugin: SHA-256 `81e0fd983f4579946da0cc39b45d963d2146ffffd94c4cb57fc379d9dfa35d58`.
+- Origem: artefato GitHub Actions run `49361239231`, commit `1e87be58d11f0e95c52ce65b2be03b2d26aa1f18`.
+
+### Correções incluídas na 0.2.6
+- Gate global em consultas PAP exatas.
+- Gate SQL em consultas mistas, `post_type=any`, arquivos e consultas de categoria.
+- Proteção fail-closed quando consultas mistas/any usam `suppress_filters=true`.
+- Consulta por query var direta `papafpro_category` também recebe o gate e, se necessário, é escopada a `papafpro_product`.
+- Consultas wp-admin e REST autenticadas com capacidade `edit_posts` são preservadas para auditoria/edição; REST público continua protegido.
+- Testes de contrato e REST editor/public incluídos no CI.
+
+### CI
+Run `49361239231`: sucesso.
+- PHP lint do plugin e dos dois arquivos de teste: sucesso.
+- Testes de contrato do gate e bypass REST administrativo: sucesso.
+- Empacotamento ZIP e upload do artefato: sucesso.
+
+### Verificação pós-instalação
+- WordPress confirmou versão 0.2.6 ativa.
+- Leitura REST administrativa voltou a retornar os 32 rascunhos; confirmação de que a correção de contexto REST preserva auditoria.
+- Produtos PAP: 32 draft, 0 publish, 154 trash (186 no total).
+- Sete páginas publicadas e zero posts publicados examinados; nenhum shortcode `papafpro_produtos` ou `modavo_pap_vitrine` nos conteúdos publicados.
+- Sete categorias PAP continuam com contagem 0.
+- Nenhum produto, status, meta de aprovação, preço, link ou URL foi alterado durante a instalação.
+
+### Limite de validação
+A instalação e o read-back estão confirmados. O CI valida os filtros e os contextos simulados, mas ainda não houve teste de integração com produtos reais nos três estados `true`, `false` e meta ausente. O staging não tem produtos publicados nem categorias preenchidas, e não foi criado/publicado produto artificial para simular isso. A validação ponta a ponta do comportamento público segue pendente de fixture isolada/autorizada. Produção não foi alterada.
