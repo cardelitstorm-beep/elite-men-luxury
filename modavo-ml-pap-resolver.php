@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: MODAVO — Resolvedor Mercado Livre para PAP
- * Description: Confere e corrige em lotes os produtos PAP existentes usando os links Mercado Livre, mantendo-os como rascunho.
- * Version: 0.3.1
+ * Description: Audita produtos publicados somente leitura e corrige campos de preço em rascunhos PAP usando links do Mercado Livre.
+ * Version: 0.4.0
  * Author: MODAVO
  */
 if (!defined('ABSPATH')) { exit; }
@@ -94,8 +94,63 @@ final class MODAVO_ML_PAP_Resolver {
         update_post_meta($post_id, '_modavo_source', 'mercadolivre');
         update_post_meta($post_id, '_modavo_checked_at', current_time('mysql'));
         update_post_meta($post_id, '_modavo_resolved_title', $data['title']);
-        if (!empty($data['price'])) update_post_meta($post_id, '_modavo_observed_price', $data['price']);
+        // O teste controlado confirmou que este campo nativo do PAP aceita gravação e releitura via REST.
+        // Só atualiza rascunhos e somente quando o anúncio fornece um preço numérico positivo.
+        if (isset($data['price']) && is_numeric($data['price']) && (float)$data['price'] > 0) {
+            $native_price = number_format((float)$data['price'], 2, '.', '');
+            update_post_meta($post_id, 'papafpro_affiliate_price', $native_price);
+            update_post_meta($post_id, '_modavo_observed_price', $native_price);
+        }
         return true;
+    }
+    private static function audit_published() {
+        $ids = get_posts(array(
+            'post_type'=>'papafpro_product', 'post_status'=>'publish',
+            'numberposts'=>-1, 'orderby'=>'ID', 'order'=>'ASC', 'fields'=>'ids',
+            'suppress_filters'=>false
+        ));
+        $summary = array(
+            'total'=>count($ids), 'price_missing'=>0, 'price_text_only'=>0,
+            'link_missing'=>0, 'image_missing'=>0, 'approval_false'=>0,
+            'rating_missing'=>0, 'commercial_meta_missing'=>0
+        );
+        $rows = array();
+        foreach ($ids as $id) {
+            $post = get_post($id);
+            if (!$post) continue;
+            $price = get_post_meta($id, 'papafpro_affiliate_price', true);
+            $link = get_post_meta($id, 'papafpro_affiliate_link', true);
+            $rating = get_post_meta($id, 'papafpro_rating', true);
+            $approved = get_post_meta($id, '_modavo_publicacao_aprovada', true);
+            $image = get_post_thumbnail_id($id);
+            if (!$image) $image = get_post_meta($id, 'papafpro_image_url', true);
+            $all_meta = get_post_meta($id);
+            $commercial_keys = array();
+            foreach (array_keys($all_meta) as $key) {
+                if (preg_match('/commission|comiss[aã]o|seller|vendedor/i', (string)$key)) $commercial_keys[] = (string)$key;
+            }
+            $has_text_price = (bool)preg_match('/R\\$\\s*[0-9][0-9.,]*/u', $post->post_content . ' ' . $post->post_excerpt);
+            $price_ok = $price !== '' && is_numeric($price) && (float)$price > 0;
+            $link_ok = is_string($link) && $link !== '';
+            $image_ok = !empty($image);
+            $approved_ok = in_array($approved, array(true, 1, '1', 'true', 'yes'), true);
+            $rating_ok = is_numeric($rating) && (float)$rating > 0;
+            $issues = array();
+            if (!$price_ok) { $summary['price_missing']++; $issues[] = $has_text_price ? 'preço nativo ausente; preço aparece no texto' : 'preço nativo ausente'; }
+            if (!$price_ok && $has_text_price) $summary['price_text_only']++;
+            if (!$link_ok) { $summary['link_missing']++; $issues[] = 'link PAP ausente'; }
+            if (!$image_ok) { $summary['image_missing']++; $issues[] = 'imagem ausente'; }
+            if (!$approved_ok) { $summary['approval_false']++; $issues[] = 'sem aprovação interna'; }
+            if (!$rating_ok) { $summary['rating_missing']++; $issues[] = 'avaliação PAP ausente/zero'; }
+            if (!$commercial_keys) { $summary['commercial_meta_missing']++; $issues[] = 'nenhuma chave de comissão/vendedor identificada'; }
+            $rows[] = array(
+                'id'=>(int)$id, 'title'=>$post->post_title,
+                'price_ok'=>$price_ok, 'link_ok'=>$link_ok, 'image_ok'=>$image_ok,
+                'approved_ok'=>$approved_ok, 'rating_ok'=>$rating_ok,
+                'commercial_keys'=>$commercial_keys, 'issues'=>$issues
+            );
+        }
+        return array('summary'=>$summary, 'rows'=>$rows);
     }
     private static function process_batch($after_id) {
         // Use an ID cursor so editing records cannot shift the next batch.
@@ -120,7 +175,33 @@ final class MODAVO_ML_PAP_Resolver {
     public static function render() {
         if (!current_user_can('manage_options')) return;
         echo '<div class="wrap"><h1>MODAVO — Revisão de produtos PAP pelo Mercado Livre</h1>';
-        echo '<p>Audita somente rascunhos PAP em lotes de 10. Preserva título SEO, descrição, conteúdo, link afiliado e imagem existentes. Não publica, não exclui e não altera produtos já publicados.</p>';
+        echo '<p>A auditoria dos publicados é somente leitura. A correção automática continua restrita a rascunhos PAP; não publica, não exclui e não altera produtos publicados.</p>';
+
+        echo '<h2>Auditoria dos produtos publicados</h2>';
+        echo '<form method="post">';
+        wp_nonce_field(self::PAGE);
+        submit_button('Auditar publicados — somente leitura', 'secondary', 'modavo_audit_published', false);
+        echo '</form>';
+        if (isset($_POST['modavo_audit_published']) && check_admin_referer(self::PAGE)) {
+            $audit = self::audit_published();
+            $s = $audit['summary'];
+            echo '<div class="notice notice-info"><p><strong>Total:</strong> '.(int)$s['total'].
+                ' | <strong>Preço nativo ausente:</strong> '.(int)$s['price_missing'].
+                ' | <strong>Preço somente no texto:</strong> '.(int)$s['price_text_only'].
+                ' | <strong>Link ausente:</strong> '.(int)$s['link_missing'].
+                ' | <strong>Imagem ausente:</strong> '.(int)$s['image_missing'].
+                ' | <strong>Sem aprovação:</strong> '.(int)$s['approval_false'].
+                ' | <strong>Avaliação zero/ausente:</strong> '.(int)$s['rating_missing'].
+                ' | <strong>Sem chave de comissão/vendedor:</strong> '.(int)$s['commercial_meta_missing'].'</p></div><ul>';
+            foreach ($audit['rows'] as $row) {
+                $detail = $row['issues'] ? implode('; ', $row['issues']) : 'sem pendências nos campos verificados';
+                if ($row['commercial_keys']) $detail .= '; chaves comerciais encontradas: '.implode(', ', $row['commercial_keys']);
+                echo '<li><strong>PAP #'.(int)$row['id'].' — '.esc_html($row['title']).':</strong> '.esc_html($detail).'</li>';
+            }
+            echo '</ul><p><em>Comissão e vendedor são apenas sinalizados quando há metadados identificáveis; esta auditoria não inventa nem altera esses valores.</em></p>';
+        }
+
+        echo '<h2>Correção de rascunhos PAP</h2>';
         if (isset($_POST['modavo_run_batch']) && check_admin_referer(self::PAGE)) {
             $after = isset($_POST['after_id']) ? max(0, (int)$_POST['after_id']) : 0;
             $result = self::process_batch($after);
@@ -131,13 +212,13 @@ final class MODAVO_ML_PAP_Resolver {
                 echo '<form method="post">'; wp_nonce_field(self::PAGE);
                 echo '<input type="hidden" name="after_id" value="'.(int)$result['last_id'].'">';
                 submit_button('Processar próximo lote de 10','primary','modavo_run_batch',false); echo '</form>';
-            } else echo '<p><strong>Fim dos registros encontrados nesta consulta.</strong></p>';
+            } else echo '<p><strong>Fim dos rascunhos encontrados nesta consulta.</strong></p>';
         } else {
             echo '<form method="post">'; wp_nonce_field(self::PAGE);
             echo '<input type="hidden" name="after_id" value="0">';
-            submit_button('Iniciar correção — primeiro lote de 10','primary','modavo_run_batch'); echo '</form>';
+            submit_button('Processar primeiro lote de rascunhos (até 10)','primary','modavo_run_batch',false); echo '</form>';
         }
-        echo '<p><em>Comissão, avaliação e vendas não são inventadas nem alteradas por este resolvedor; só serão preenchidas quando houver fonte autenticada e verificável.</em></p></div>';
+        echo '<p><em>Comissão, avaliação e vendas não são inventadas nem alteradas pelo resolvedor. Preço nativo só é atualizado em rascunho quando o anúncio retorna valor numérico positivo.</em></p></div>';
     }
 }
 MODAVO_ML_PAP_Resolver::init();
