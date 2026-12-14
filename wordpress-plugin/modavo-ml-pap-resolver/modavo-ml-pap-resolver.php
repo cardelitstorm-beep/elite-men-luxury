@@ -187,6 +187,12 @@ final class MODAVO_ML_PAP_Resolver {
         // add_option é atômico no WordPress e evita duas submissões simultâneas
         // do mesmo link criarem dois rascunhos antes da consulta de duplicidade.
         $lock_key = 'modavo_ml_pap_lock_' . md5($normalized_url);
+        if (get_option($lock_key, false) !== false) {
+            $lock_started = (int) get_option($lock_key);
+            if ($lock_started > 0 && (time() - $lock_started) > 300) {
+                delete_option($lock_key); // recupera lock abandonado há mais de cinco minutos
+            }
+        }
         if (!add_option($lock_key, time(), '', 'no')) {
             return new WP_Error('duplicate_check_busy', 'Este link está sendo processado em outra solicitação. Aguarde e tente novamente.');
         }
