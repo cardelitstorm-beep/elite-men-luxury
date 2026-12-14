@@ -5,6 +5,8 @@
  */
 $GLOBALS['modavo_test_hooks'] = array();
 $GLOBALS['modavo_test_admin'] = false;
+$GLOBALS['modavo_test_ajax'] = false;
+$GLOBALS['modavo_test_can_edit'] = true;
 
 function add_action( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
     $GLOBALS['modavo_test_hooks']['action'][ $hook ][] = $callback;
@@ -14,7 +16,8 @@ function add_filter( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
 }
 function add_shortcode( $tag, $callback ) {}
 function is_admin() { return $GLOBALS['modavo_test_admin']; }
-function wp_doing_ajax() { return false; }
+function wp_doing_ajax() { return $GLOBALS['modavo_test_ajax']; }
+function current_user_can( $capability ) { return 'edit_posts' === $capability && $GLOBALS['modavo_test_can_edit']; }
 
 class ModavoTestQuery {
     private $vars;
@@ -78,5 +81,17 @@ $admin_query = new ModavoTestQuery( array( 'post_type' => 'papafpro_product' ) )
 call_user_func( $pre_get_posts, $admin_query );
 modavo_test_assert( null === $admin_query->get( 'meta_query' ), 'wp-admin editing queries are not modified' );
 modavo_test_assert( ' WHERE 1=1' === call_user_func( $posts_where, ' WHERE 1=1', $admin_query ), 'wp-admin SQL is not modified' );
+
+// Authenticated admin AJAX remains usable; public AJAX requests remain gated.
+$GLOBALS['modavo_test_ajax'] = true;
+$GLOBALS['modavo_test_can_edit'] = true;
+$admin_ajax = new ModavoTestQuery( array( 'post_type' => 'papafpro_product' ) );
+call_user_func( $pre_get_posts, $admin_ajax );
+modavo_test_assert( null === $admin_ajax->get( 'meta_query' ), 'privileged admin AJAX query is not modified' );
+
+$GLOBALS['modavo_test_can_edit'] = false;
+$public_ajax = new ModavoTestQuery( array( 'post_type' => 'papafpro_product' ) );
+call_user_func( $pre_get_posts, $public_ajax );
+modavo_test_assert( is_array( $public_ajax->get( 'meta_query' ) ), 'public AJAX PAP query remains gated' );
 
 echo "All MODAVO PAP approval-gate contract tests passed.\n";
