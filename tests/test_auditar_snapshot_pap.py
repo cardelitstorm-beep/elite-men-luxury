@@ -1,0 +1,61 @@
+import unittest
+
+from scripts.auditar_snapshot_pap import audit_item, audit_snapshot, parse_brl
+
+
+class PapSnapshotAuditTests(unittest.TestCase):
+    def test_parse_brl(self):
+        self.assertEqual(parse_brl("R$ 1.234,56"), 1234.56)
+        self.assertEqual(parse_brl("79,90"), 79.90)
+        self.assertIsNone(parse_brl(""))
+
+    def test_content_price_does_not_fill_structured_price(self):
+        row = audit_item({
+            "id": 100,
+            "title": "Produto",
+            "status": "publish",
+            "content": "<p>R$ 200,64</p>",
+            "meta": {"papafpro_affiliate_link": "https://meli.la/Ab123"}
+        })
+        self.assertIsNone(row["structured_price"])
+        self.assertEqual(row["displayed_price"], 200.64)
+        self.assertIn("preco_estruturado_ausente", row["issues"])
+        self.assertIn("preco_no_conteudo_nao_substitui_campo_estruturado", row["issues"])
+
+    def test_user_missing_evidence_stays_pending(self):
+        row = audit_item({
+            "id": 101,
+            "title": "Produto",
+            "status": "publish",
+            "content": "",
+            "meta": {
+                "papafpro_affiliate_link": "https://meli.la/Ab123",
+                "papafpro_affiliate_price": "100,00",
+                "papafpro_commission": "15",
+                "papafpro_seller": "",
+                "papafpro_rating": 5,
+                "_modavo_publicacao_aprovada": False
+            }
+        })
+        self.assertEqual(row["decision"], "pendente")
+        self.assertIn("vendedor_ausente", row["issues"])
+        self.assertIn("evidencia_ausente", row["issues"])
+
+    def test_duplicate_ids_are_flagged(self):
+        result = audit_snapshot({"items": [
+            {"id": 1, "status": "publish", "meta": {}},
+            {"id": 1, "status": "publish", "meta": {}}
+        ]})
+        self.assertEqual(result["items_read"], 2)
+        self.assertTrue(all("id_pap_duplicado_no_snapshot" in row["issues"]
+                            for row in result["results"]))
+
+    def test_audit_never_approves_or_publishes(self):
+        result = audit_snapshot({"items": [{"id": 1, "status": "publish", "meta": {}}]})
+        self.assertTrue(result["safety"]["read_only"])
+        self.assertTrue(result["safety"]["does_not_approve"])
+        self.assertTrue(result["safety"]["does_not_publish_restore_or_delete"])
+
+
+if __name__ == "__main__":
+    unittest.main()
