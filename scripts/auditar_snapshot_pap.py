@@ -3,10 +3,12 @@
 
 Entrada JSON:
 {"items": [{"id": 123, "title": "...", "status": "publish",
- "modified": "...", "content": "...", "meta": {...}}]}
+ "modified": "...", "content": "...", "meta": {...}}],
+ "field_map": {"commission": "CHAVE_META_CONFIRMADA", ...}}
 
-O snapshot deve ser obtido por uma sessão WordPress autenticada. Este script
-não autentica, não acessa a rede e nunca altera o PAP.
+Os nomes dos campos de comissão, vendedor e evidência só são lidos quando
+mapeados explicitamente após confirmação no PAP. Este script não autentica,
+não acessa a rede e nunca altera o PAP.
 """
 import argparse
 import json
@@ -17,6 +19,12 @@ from pathlib import Path
 
 MIN_PRICE = 80.0
 MIN_COMMISSION = 12.0
+DEFAULT_FIELD_MAP = {
+    "affiliate_url": "papafpro_affiliate_link",
+    "structured_price": "papafpro_affiliate_price",
+    "rating": "papafpro_rating",
+    "approval": "_modavo_publicacao_aprovada",
+}
 
 
 def parse_brl(value):
@@ -42,16 +50,22 @@ def valid_affiliate_url(value):
     return bool(re.fullmatch(r"https://meli\.la/[A-Za-z0-9]+/?", (value or "").strip()))
 
 
-def audit_item(item):
+def audit_item(item, field_map=None):
+    field_map = {**DEFAULT_FIELD_MAP, **(field_map or {})}
     meta = item.get("meta") or {}
     content = item.get("content") or ""
     issues = []
-    structured_price = parse_brl(meta.get("papafpro_affiliate_price"))
+    structured_price = parse_brl(meta.get(field_map["structured_price"]))
     displayed_price = price_from_content(content)
-    commission = parse_brl(meta.get("papafpro_commission"))
-    seller = (meta.get("papafpro_seller") or "").strip()
-    evidence = meta.get("papafpro_evidence") or meta.get("papafpro_evidence_url") or ""
-    affiliate_url = meta.get("papafpro_affiliate_link") or ""
+    commission_key = field_map.get("commission")
+    seller_key = field_map.get("seller")
+    evidence_key = field_map.get("evidence")
+    commission = parse_brl(meta.get(commission_key)) if commission_key else None
+    seller = (meta.get(seller_key) or "").strip() if seller_key else ""
+    evidence = meta.get(evidence_key) or "" if evidence_key else ""
+    affiliate_url = meta.get(field_map["affiliate_url"]) or ""
+    rating = meta.get(field_map["rating"], 0)
+    approved = meta.get(field_map["approval"]) is True
 
     if not valid_affiliate_url(affiliate_url):
         issues.append("link_afiliado_ausente_ou_invalido")
@@ -61,15 +75,21 @@ def audit_item(item):
         issues.append("preco_estruturado_abaixo_minimo")
     if displayed_price is not None and structured_price is None:
         issues.append("preco_no_conteudo_nao_substitui_campo_estruturado")
-    if commission is None or commission < MIN_COMMISSION:
+    if not commission_key:
+        issues.append("campo_comissao_nao_mapeado_no_pap")
+    elif commission is None or commission < MIN_COMMISSION:
         issues.append("comissao_ausente_ou_abaixo_minimo")
-    if not seller:
+    if not seller_key:
+        issues.append("campo_vendedor_nao_mapeado_no_pap")
+    elif not seller:
         issues.append("vendedor_ausente")
-    if not evidence:
+    if not evidence_key:
+        issues.append("campo_evidencia_nao_mapeado_no_pap")
+    elif not evidence:
         issues.append("evidencia_ausente")
-    if (meta.get("papafpro_rating") or 0) < 4:
+    if (rating or 0) < 4:
         issues.append("avaliacao_minima_nao_comprovada_no_pap")
-    if meta.get("_modavo_publicacao_aprovada") is not True:
+    if not approved:
         issues.append("aprovacao_interna_desligada")
 
     return {
@@ -82,8 +102,8 @@ def audit_item(item):
         "displayed_price": displayed_price,
         "commission": commission,
         "seller": seller,
-        "rating": meta.get("papafpro_rating", 0),
-        "approved_flag": meta.get("_modavo_publicacao_aprovada") is True,
+        "rating": rating,
+        "approved_flag": approved,
         "issues": issues,
         "decision": "pendente" if issues else "elegivel_para_revisao_humana",
     }
@@ -93,7 +113,8 @@ def audit_snapshot(snapshot):
     items = snapshot.get("items")
     if not isinstance(items, list):
         raise ValueError("JSON deve conter uma lista 'items'")
-    results = [audit_item(item) for item in items]
+    field_map = snapshot.get("field_map") or {}
+    results = [audit_item(item, field_map) for item in items]
     ids = [row["id"] for row in results]
     duplicates = {key for key, count in Counter(ids).items() if count > 1}
     for row in results:
@@ -104,6 +125,7 @@ def audit_snapshot(snapshot):
         "source": "snapshot_pap_autenticado",
         "items_read": len(results),
         "items_pending": sum(row["decision"] == "pendente" for row in results),
+        "field_map_used": {**DEFAULT_FIELD_MAP, **field_map},
         "results": results,
         "safety": {
             "read_only": True,
