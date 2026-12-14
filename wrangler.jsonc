@@ -1,5 +1,5 @@
 {
-  "$schema": "https://schema.up.railway.app/wrangler/config-schema.json",
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "elite-men-luxury",
   "compatibility_date": "2026-12-14",
   "assets": {
