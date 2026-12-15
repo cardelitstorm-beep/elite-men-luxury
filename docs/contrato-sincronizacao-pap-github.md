@@ -153,3 +153,43 @@ Até que o pacote instalado seja extraído por um canal autorizado de leitura (p
 - **Não comprovado:** identidade binária entre artefato/branch e pacote atualmente instalado.
 - **Pendente:** obter pacote instalado por leitura autorizada; calcular SHA-256 do ZIP e dos arquivos; comparar com o artefato 0.4.1; decidir e registrar o commit canônico após revisão da PR.
 - **Pipeline PAP → auditor → validação → feed:** ainda não implantado como fluxo autenticado ponta a ponta. O auditor `audit_snapshot.py` atual processa JSON previamente exportado e declara expressamente que não conecta ao WordPress; o workflow de catálogo existente valida arquivos do repositório, não coleta PAP ao vivo. O feed permanece fail-closed até existir coleta autenticada, dupla leitura estável, validação por ID PAP e prova de aprovação.
+
+
+## 12. Aplicação da identidade visual MODAVO no staging — 15/12/2026
+
+Site: `selfless-hologram-tastemaker.wpcomstaging.com`, WordPress site ID `259724115`.
+
+**Identidade aplicada e relida:**
+- Site logo: attachment WordPress `590`, wordmark MODAVO dourado sobre preto.
+- Site icon/favicon: attachment WordPress `591`, monograma M dourado em PNG 512×512.
+- Cabeçalho do tema Twenty Twenty-Five: override customizado usando o bloco `core/site-logo`, vinculado à configuração de site logo.
+- Rodapé do tema: override customizado com o wordmark MODAVO e texto de transparência preservado.
+- Página inicial ID `6`: cabeçalho e rodapé HTML próprios atualizados para o mesmo wordmark; CSS responsivo para desktop e celular.
+- Nome do site permanece `MODAVO`; descrição comercial e SEO existentes foram preservados.
+- As sete páginas publicadas foram verificadas; não foram encontradas ocorrências textuais de “ELITE MEN LUXURY” no conteúdo dessas páginas.
+- Capturas de tela do staging foram geradas com larguras de 1200 px e 390 px para início, sobre e transparência. O serviço retornou `ready` e identificou captura do site; a visibilidade pública do staging continua `coming_soon`, portanto isso não equivale a homologação pública final.
+
+**Segurança e reversão:**
+- Antes das alterações foram preservados o conteúdo original da página inicial, os estados de cabeçalho/rodapé e as configurações de identidade.
+- Revisão da página inicial antes da alteração: revision ID `589`.
+- Revisão do rodapé antes da alteração: revision ID `519`.
+- O cabeçalho e rodapé agora são overrides customizados; excluir apenas esses overrides restaura os arquivos do tema. A página inicial pode ser revertida pela revisão `589`.
+- Não houve alteração de tema, plugin, hospedagem, produto PAP, status, aprovação ou feed.
+
+**PAP após a aplicação:**
+- `draft`: 32.
+- `trash`: 154 (100 + 54, duas páginas).
+- `publish`: 0.
+- Nenhuma escrita foi feita no tipo `papafpro_product`.
+
+**GitHub:**
+- PR #22 continua aberta e em rascunho.
+- `index.html` e `public/index.html` foram alinhados à paleta preta/dourada e permanecem byte a byte idênticos.
+- Adicionado `favicon.svg` e cópia em `public/favicon.svg`; workflow Cloudflare atualizado para validar o terceiro artefato e sua paridade.
+- `catalogo-publico.json` permanece com `products: []` e gate PAP inalterado.
+- Nome técnico do repositório `elite-men-luxury` e nome do Worker em `wrangler.jsonc` permanecem legados até migração coordenada; não foram alterados para evitar troca involuntária do destino de deploy.
+
+**Pendente:**
+- Inspeção visual manual das capturas de tela; a ferramenta gerou links mas não disponibilizou a imagem para inspeção interna.
+- Merge e deploy do bundle GitHub; PR #22 permanece draft.
+- Recuperar o pacote 0.4.1 instalado para comparação binária com o artefato GitHub; a divergência de proveniência do resolvedor não está fechada.
