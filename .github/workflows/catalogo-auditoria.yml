@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'catalogo-publico.json'
       - 'scripts/validar_catalogo.py'
+      - 'tests/**'
       - '.github/workflows/catalogo-auditoria.yml'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - 'index.html'
       - 'catalogo-publico.json'
       - 'scripts/validar_catalogo.py'
+      - 'tests/**'
       - '.github/workflows/catalogo-auditoria.yml'
   workflow_dispatch:
 
@@ -34,6 +36,8 @@ jobs:
           python-version: '3.x'
       - name: Validar critérios comerciais
         run: python scripts/validar_catalogo.py
+      - name: Testes de integração das travas PAP e comissão
+        run: python -m unittest discover -s tests -v
       - name: Verificar integração da vitrine com o catálogo público
         shell: bash
         run: |

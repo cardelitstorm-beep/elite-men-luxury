@@ -2,6 +2,7 @@
 """Valida a publicação e ordena a auditoria da MODAVO."""
 import csv
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PUBLICATION_STATUSES = {"aprovado"}
 EXCLUDED_STATUSES = {"excluido comercial"}
+MINIMUM_COMMISSION_PERCENT = 12
 SALES_PATTERN = re.compile(r"(\d[\d.]*)\s*\+?\s*(?:vendidos?|vendas?)", re.I)
 
 
@@ -32,7 +34,37 @@ def pap_approval_is_verified(item):
     )
 
 
-def validate_public_catalog(errors):
+def number(value):
+    """Converte números brasileiros ou simples; rejeita ausentes, inválidos e não finitos."""
+    if value is None:
+        return None
+    raw = str(value).strip().replace("%", "").replace(" ", "")
+    if not raw:
+        return None
+    if "," in raw:
+        raw = raw.replace(".", "").replace(",", ".")
+    try:
+        parsed = float(raw)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return parsed if math.isfinite(parsed) else None
+
+
+def commission_is_publishable(value):
+    """Publicação exige comissão numérica confirmada de pelo menos 12%."""
+    commission = number(value)
+    return commission is not None and commission >= MINIMUM_COMMISSION_PERCENT
+
+
+def inventory_record_is_publishable(record):
+    """O inventário mestre precisa estar aprovado e cumprir o piso de comissão."""
+    return (
+        str(record.get("status") or "").strip().lower() in PUBLICATION_STATUSES
+        and commission_is_publishable(record.get("comissao_percentual"))
+    )
+
+
+def validate_public_catalog(errors, inventory):
     catalog_path = ROOT / "catalogo-publico.json"
     try:
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
@@ -43,11 +75,33 @@ def validate_public_catalog(errors):
     if not isinstance(products, list):
         errors.append("Catálogo público precisa conter uma lista products.")
         return 0
+
+    inventory_by_pap_id = {}
+    for record in inventory:
+        pap_id = str(record.get("pap_id") or "").strip()
+        if pap_id.isdigit():
+            if pap_id in inventory_by_pap_id:
+                errors.append(f"Inventário contém pap_id duplicado: {pap_id}.")
+            inventory_by_pap_id[pap_id] = record
+
     seen_items, seen_urls = set(), set()
     for position, item in enumerate(products, 1):
         if not isinstance(item, dict) or not pap_approval_is_verified(item):
             errors.append(f"Catálogo público item {position}: sem evidência de aprovação PAP verificada.")
             continue
+
+        approval = item["pap_approval"]
+        pap_id = str(approval.get("pap_id") or "").strip()
+        master_record = inventory_by_pap_id.get(pap_id)
+        if master_record is None:
+            errors.append(f"Catálogo público item {position}: PAP ID {pap_id} não localizado no inventário mestre.")
+        else:
+            master_status = str(master_record.get("status") or "").strip().lower()
+            if master_status not in PUBLICATION_STATUSES:
+                errors.append(f"Catálogo público item {position}: Link {master_record.get('id_link', 'sem-id')} não está aprovado no inventário mestre.")
+            if not commission_is_publishable(master_record.get("comissao_percentual")):
+                errors.append(f"Catálogo público item {position}: comissão do PAP ID {pap_id} ausente, pendente ou abaixo de 12%.")
+
         item_id = str(item.get("item_id") or "").strip().upper()
         url = str(item.get("affiliate_url") or item.get("url") or "").strip().lower()
         if not item_id or not re.fullmatch(r"MLB\d+", item_id):
@@ -62,6 +116,7 @@ def validate_public_catalog(errors):
             errors.append(f"Catálogo público item {position}: URL afiliada duplicada.")
         else:
             seen_urls.add(url)
+
     index_source = (ROOT / "index.html").read_text(encoding="utf-8")
     required_gate = (
         "papApproval.source === 'PAP'",
@@ -72,19 +127,6 @@ def validate_public_catalog(errors):
     if not all(token in index_source for token in required_gate):
         errors.append("index.html não contém o contrato completo fail-closed de aprovação PAP.")
     return len(products)
-
-
-def number(value):
-    """Converte números brasileiros ou simples; retorna None se ausente/inválido."""
-    raw = (value or "").strip().replace("%", "").replace(" ", "")
-    if not raw:
-        return None
-    if "," in raw:
-        raw = raw.replace(".", "").replace(",", ".")
-    try:
-        return float(raw)
-    except ValueError:
-        return None
 
 
 def sales_count(item):
@@ -99,18 +141,29 @@ def sales_count(item):
     return int(match.group(1).replace(".", ""))
 
 
-# Self-test do contrato: positivo explícito passa; false/ausente não passam.
+# Self-tests do contrato PAP e da trava comercial: executados também no CI.
 _valid_approval = {"pap_approval": {"source": "PAP", "meta_key": "_modavo_publicacao_aprovada", "meta_value": "1", "pap_id": "123", "verified_at": "2026-12-14T00:00:00Z", "evidence_ref": "snapshot:abc"}}
 assert pap_approval_is_verified(_valid_approval)
 assert not pap_approval_is_verified({"pap_approval": {**_valid_approval["pap_approval"], "meta_value": "0"}})
 assert not pap_approval_is_verified({"pap_approval": {**_valid_approval["pap_approval"], "meta_value": ""}})
 assert not pap_approval_is_verified({})
+assert commission_is_publishable("12%")
+assert commission_is_publishable("32")
+assert not commission_is_publishable("11.99%")
+assert not commission_is_publishable("0%")
+assert not commission_is_publishable("")
+assert not commission_is_publishable("pendente")
+assert inventory_record_is_publishable({"status": "aprovado", "comissao_percentual": "12%"})
+assert inventory_record_is_publishable({"status": "aprovado", "comissao_percentual": "32%"})
+assert not inventory_record_is_publishable({"status": "liberado para teste", "comissao_percentual": "32%"})
+assert not inventory_record_is_publishable({"status": "aprovado", "comissao_percentual": "11%"})
+assert not inventory_record_is_publishable({"status": "aprovado", "comissao_percentual": ""})
 
 inventory = rows("inventario.csv")
 errors = []
 warnings = []
 seen = {}
-public_catalog_count = validate_public_catalog(errors)
+public_catalog_count = validate_public_catalog(errors, inventory)
 
 publication = [
     item for item in inventory
@@ -137,9 +190,11 @@ for item in publication:
     elif url:
         seen[url] = link_id
 
-    commission = number(item.get("comissao_percentual"))
-    if commission is None:
-        warnings.append(f"Link {link_id}: comissão não confirmada; acompanhar no painel")
+    if not commission_is_publishable(item.get("comissao_percentual")):
+        errors.append(
+            f"Link {link_id}: comissão ausente, não confirmada ou abaixo do piso de "
+            f"{MINIMUM_COMMISSION_PERCENT}%"
+        )
     if not item.get("vendedor"):
         warnings.append(f"Link {link_id}: vendedor a acompanhar")
 
@@ -183,7 +238,7 @@ if errors:
         print(f"- {error}")
     sys.exit(1)
 
-print("Validação concluída: comissão não recebe prioridade especial; o piso vigente para publicação é 12%.")
+print("Validação concluída: comissão mínima confirmada de 12%; status e evidência PAP são obrigatórios.")
 if warnings:
     print("Acompanhar:")
     for warning in warnings:
