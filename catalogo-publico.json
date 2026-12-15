@@ -3,5 +3,5 @@
   "minimumCommission": 12,
   "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
   "products": [],
-  "publicationPolicy": "A vitrine só exibe registros com aprovação PAP verificada; ausência de evidência mantém o produto fora do catálogo."
+  "publicationPolicy": "A vitrine exige evidência de proveniência do PAP e liberação interna MODAVO verificadas separadamente; ausência de qualquer uma mantém o catálogo fechado."
 }
