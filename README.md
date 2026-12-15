@@ -1,68 +1,92 @@
 # MODAVO
 
-Vitrine digital MODAVO de curadoria de joias masculinas e operação de afiliados.
+Operação digital MODAVO de curadoria de joias masculinas e afiliados.
 
-## Fonte oficial e integração
+## Arquitetura oficial
 
-- Este repositório é a fonte oficial do projeto e do inventário.
-- `inventario.csv` é a fonte única dos produtos e links de afiliado.
-- `index.html` lê `catalogo-publico.json`, separado do inventário interno; não expõe comissões nem observações operacionais.
-- A vitrine oferece busca por texto, filtro por categoria e ordenação por preço/nome.
-- O projeto é mantido neste repositório GitHub existente. A vitrine estática consome `catalogo-publico.json`; o inventário operacional permanece separado e não é exposto ao público. A hospedagem final será configurada sem criar outro repositório.
-- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao catálogo público. A identidade comercial, os textos, os metadados e as interfaces deste projeto devem usar exclusivamente MODAVO.
+**PAP → coleta verificável → validação → aprovação explícita → vitrine.**
 
-## Regras comerciais vigentes
+- **PAP Afiliados Pro** é a única fonte oficial dos registros e dados comerciais dos produtos.
+- **GitHub** versiona código, regras, testes, contratos de integração, snapshots minimizados e evidências. GitHub não substitui o PAP como cadastro comercial.
+- **MODAVO** coordena a coleta, validação e apresentação. Não inventa nem completa dados ausentes.
+- **Vitrine** consome somente dados derivados de registros PAP cuja aprovação tenha sido verificada.
+- **Legado** é preservado em quarentena documental/técnica; não controla o catálogo ativo.
 
-- Meta operacional: 50 produtos na vitrine, com distribuição equilibrada entre as cinco categorias oficiais.
-- Piso de preço para entrada no catálogo: R$ 80.
-- Priorizar vendas/velocidade, estoque disponível e reputação do vendedor.
-- Comissão mínima para publicação no site: **12%**, registrada para o link/anúncio específico por confirmação explícita do usuário ou painel. Comissão abaixo de 12%, não confirmada, vazia ou pendente mantém o produto fora da vitrine.
-- Todas as faixas de comissão confirmadas a partir de 12% são aceitas; não há exigência superior a 12% nem faixa especial automática.
-- Ausência de dados complementares de estoque, reputação, origem, comissão ou comprovação técnica deve ser registrada como pendência monitorável quando não houver risco grave comprovado.
-- Bloquear somente preço abaixo de R$ 80, incompatibilidade clara com o posicionamento, fraude/irregularidade grave comprovada, duplicidade real ou origem/envio internacional incompatível.
-- Produtos liberados para teste comercial só podem ser publicados quando também tiverem comissão confirmada de pelo menos 12%; produtos abaixo de 12%, com comissão pendente, em análise, pausados ou bloqueados não entram na vitrine.
+## Regras de sincronização
 
-## Categorias
+1. Não usar `inventario.csv`, planilhas antigas, JSON manual ou histórico de branches como fonte oficial de produto, preço, vendedor, comissão, estoque ou aprovação.
+2. Esses arquivos podem servir como referência histórica e fila de reconciliação, sempre identificados como não autoritativos e revalidados contra o PAP.
+3. Todo registro operacional deve carregar o ID PAP e evidência de leitura. Não reconciliar por título isolado.
+4. A exportação pública deve ser gerada somente a partir de uma leitura PAP verificável e de aprovação explícita `_modavo_publicacao_aprovada = 1`.
+5. Ausência, erro de leitura, campo não exposto ou divergência significa pendência/bloqueio — nunca aprovação implícita.
+6. Nenhum workflow pode criar, atualizar, restaurar, excluir, aprovar ou publicar produtos PAP sem uma autorização específica e um plano de rollback.
+7. CI verde comprova os testes do código; não prova que o site ao vivo está sincronizado.
+8. Nunca armazenar tokens, cookies, senhas ou credenciais no Git.
 
-- Correntes e colares (inclui corrente, cordão e colar)
-- Pulseiras (inclui braceletes)
-- Anéis
-- Kits
-- Pingentes e escapulários
+## Estado de referência do PAP
 
-A categoria é definida pelo tipo real do produto, não pelo nome promocional usado pelo vendedor. Corrente, cordão e colar pertencem à mesma categoria; bracelete pertence a Pulseiras. O registro completo permanece no inventário.
+Leitura ao vivo do staging WordPress site ID `259724115`, tipo `papafpro_product`:
 
-## Operação e arquivos
+- 32 registros em status `draft`.
+- 154 registros em `trash`.
+- 0 registros retornados em `publish` na consulta atual.
+- Total reconciliado nessas duas consultas: 186 registros.
+- A lixeira é histórico preservado, não fila automática de restauração.
+- A consulta não autoriza alterar status nem aprovar qualquer produto.
 
-- `inventario.csv`: links, produto, preço, comissão, vendedor, status e observações.
-- `auditoria.csv`: histórico e evidências da auditoria.
-- `metricas.csv`: indicadores da operação.
-- `vendedores.csv`: cadastro e acompanhamento de vendedores.
-- `catalogo/`: pendências, candidatos e coleções especializadas.
-- `scripts/validar_catalogo.py`: validação dos bloqueios comerciais.
+Este é um snapshot operacional e precisa ser atualizado por nova leitura autenticada; não é uma contagem permanente.
 
+## Estado técnico observado no WordPress
 
-## Auditorias operacionais
+- PAP Afiliados Pro: 2.7.1, ativo.
+- MODAVO — Resolvedor Mercado Livre para PAP: 0.4.1, ativo.
+- MODAVO — Vitrine Dinâmica PAP: 0.2.6, ativo.
+- MODAVO — Dark Gold Storefront: 0.1.4, ativo.
+- MODAVO — Integração SEO Individual do PAP: 1.0.0, ativo.
 
-- [Reconciliação das planilhas PAP — 12/12/2026](docs/RECONCILIACAO-PLANILHAS-PAP-2026-12-12.md): cruzamento 30/33 × 50, divergência de IDs e bloqueios antes da importação.
+Não instalar, desativar, atualizar ou substituir plugins por causa desta migração. Verificar a paridade do código-fonte antes de qualquer mudança.
 
-## Transparência
+## Repositórios e responsabilidades
 
-A operação é de afiliados, sem estoque próprio ou revenda. Links de afiliados podem gerar comissão sem custo adicional ao comprador. Preços e disponibilidade podem mudar no Mercado Livre.
+| Repositório | Papel |
+|---|---|
+| `cardelitstorm-beep/elite-men-luxury` | Aplicação da vitrine, regras de catálogo e workflows existentes; nome técnico legado ainda pendente de renomeação coordenada |
+| `cardelitstorm-beep/modavo` | Diagnóstico/importador de URLs do Mercado Livre em dry-run; não é o resolvedor ativo instalado |
+| `cardelitstorm-beep/Modavo-audit-private` | Auditoria PAP, testes, evidências e documentação técnica |
 
-## Integrações e segurança
+Não criar um quarto repositório para contornar a migração. Preservar histórico, branches, PRs e links até revisar dependências e planejar a renomeação do repositório legado.
 
-Não colocar tokens, chaves privadas, cookies ou credenciais em arquivos públicos. Segredos de APIs devem permanecer nos ambientes seguros da plataforma e nos secrets de execução. A vitrine pública usa apenas dados comerciais que podem ser exibidos ao comprador; informações internas de comissão, auditoria e pendências não são renderizadas nos cards.
+## Bloqueio de sincronização identificado
 
-## Coleção Linha Negra
+O WordPress reporta o resolvedor instalado na versão 0.4.1 e no diretório `elite-men-luxury-deploy-modavo-ml-pap-resolver/modavo-ml-pap-resolver`. O arquivo de resolvedor encontrado na branch `main` do repositório da vitrine declara versão 0.2.0 e está em outro caminho. Portanto, o código do resolvedor ativo ainda **não está comprovadamente sincronizado** com o GitHub.
 
-A Linha Negra é uma coleção de joias masculinas da MODAVO, com critérios próprios de material, acabamento, durabilidade e reputação. A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
+O repositório `modavo` contém outro plugin, Importador MODAVO 0.1.1, explicitamente dry-run e sem gravação no PAP. Não confundir os dois plugins.
 
+Até recuperar e comparar o pacote exato 0.4.1 instalado, não substituir, renomear ou implantar o resolvedor. O status do plugin no WordPress não prova que o código do repositório é idêntico.
 
-## Trava obrigatória de publicação PAP
+## Contrato de liberação
 
-- `liberado para teste` é status de avaliação, **não** aprovação final de publicação.
-- O catálogo estático só aceita produtos com objeto `pap_approval` contendo: `source: "PAP"`, `meta_key: "_modavo_publicacao_aprovada"`, `meta_value: "1"`, `pap_id`, `verified_at` e `evidence_ref`.
-- Campo ausente, falso, zero, status de teste ou evidência incompleta mantém o produto fora da vitrine.
-- Até existir exportação autenticada e verificável do PAP, `catalogo-publico.json` permanece com `products: []`.
-- Não copiar candidatos do inventário para o feed público manualmente.
+Um produto só pode chegar à vitrine quando houver:
+
+- ID e registro PAP confirmado;
+- dados comerciais atuais lidos da fonte autorizada;
+- link afiliado e identidade do anúncio verificados;
+- preço, vendedor, comissão e demais critérios obrigatórios comprovados;
+- imagem utilizável confirmada;
+- aprovação explícita no PAP;
+- evidência versionada/referenciada no GitHub;
+- teste da regra de bloqueio e conferência de que o feed público contém apenas aprovados.
+
+O feed público permanece vazio quando não há exportação PAP verificável com aprovação. Não preencher manualmente para atingir metas de quantidade.
+
+## Próximas etapas obrigatórias
+
+1. Recuperar o pacote exato do resolvedor 0.4.1 instalado e compará-lo com todos os arquivos/branches acessíveis no GitHub.
+2. Consolidar o auditor PAP em uma implementação canônica, sem mesclar PRs sobrepostas automaticamente.
+3. Executar duas leituras completas somente GET do PAP e reconciliar IDs/status.
+4. Mapear vendedor e comissão pela implementação oficial do PAP 2.7.1; manter não verificável até haver prova.
+5. Definir um único workflow de exportação PAP → validação → artefato de vitrine, com bloqueio fail-closed.
+6. Após dependências verificadas, renomear o repositório `elite-men-luxury` para um slug MODAVO e revisar Actions, Pages/Cloudflare, webhooks, secrets, badges, links e integrações.
+7. Manter o repositório antigo redirecionado pelo GitHub; não apagar o histórico nem o repositório.
+
+Consulte `docs/contrato-sincronizacao-pap-github.md` para evidências, divergências e critérios de aceite.
