@@ -2,6 +2,7 @@
 """Valida a publicação e ordena a auditoria da MODAVO."""
 import csv
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -34,16 +35,19 @@ def pap_approval_is_verified(item):
 
 
 def number(value):
-    """Converte números brasileiros ou simples; retorna None se ausente/inválido."""
-    raw = (value or "").strip().replace("%", "").replace(" ", "")
+    """Converte números brasileiros ou simples; rejeita ausentes, inválidos e não finitos."""
+    if value is None:
+        return None
+    raw = str(value).strip().replace("%", "").replace(" ", "")
     if not raw:
         return None
     if "," in raw:
         raw = raw.replace(".", "").replace(",", ".")
     try:
-        return float(raw)
-    except ValueError:
+        parsed = float(raw)
+    except (TypeError, ValueError, OverflowError):
         return None
+    return parsed if math.isfinite(parsed) else None
 
 
 def commission_is_publishable(value):
