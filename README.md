@@ -62,7 +62,8 @@ A Linha Negra é uma coleção de joias masculinas da MODAVO, com critérios pr�
 ## Trava obrigatória de publicação PAP
 
 - `liberado para teste` é status de avaliação, **não** aprovação final de publicação.
-- O catálogo estático só aceita produtos com objeto `pap_approval` contendo: `source: "PAP"`, `meta_key: "_modavo_publicacao_aprovada"`, `meta_value: "1"`, `pap_id`, `verified_at` e `evidence_ref`.
-- Campo ausente, falso, zero, status de teste ou evidência incompleta mantém o produto fora da vitrine.
-- Até existir exportação autenticada e verificável do PAP, `catalogo-publico.json` permanece com `products: []`.
+- O PAP é a fonte oficial dos dados nativos do produto. A evidência PAP (`pap_evidence`) identifica o registro e documenta a origem/consulta (`source: "PAP"`, `pap_id`, `verified_at`, `evidence_ref`); isso **não** significa aprovação comercial nem autorização de publicação.
+- A liberação de exibição é uma trava interna e independente da MODAVO (`modavo_showcase_release`), baseada em `_modavo_publicacao_aprovada`. Esse metadado não é nativo do PAP e não deve ser descrito como aprovação emitida pelo PAP.
+- O catálogo público exige, separadamente, evidência PAP verificável e liberação interna MODAVO explícita (`source: "MODAVO"`, `meta_key: "_modavo_publicacao_aprovada"`, `meta_value: "1"`, `verified_at` e `evidence_ref`). Ausência, falso, zero, teste ou evidência incompleta mantém o item fora da vitrine.
+- Até existir exportação autenticada e verificável do PAP e liberação interna válida, `catalogo-publico.json` permanece com `products: []`.
 - Não copiar candidatos do inventário para o feed público manualmente.
