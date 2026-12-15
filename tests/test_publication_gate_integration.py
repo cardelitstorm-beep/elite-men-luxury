@@ -21,7 +21,8 @@ class PublicationGateIntegrationTests(unittest.TestCase):
     """Exercise the real validator end-to-end with isolated fixture repositories."""
 
     def run_validator(self, *, approval=None, master_status="aprovado",
-                      commission="12%", pap_id="123", include_index_gates=True,\n                      duplicate_pap_id=False):
+                      commission="12%", pap_id="123", include_index_gates=True,
+                      duplicate_pap_id=False):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             scripts = root / "scripts"
