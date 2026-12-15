@@ -118,3 +118,38 @@ A operação só pode ser declarada sincronizada quando:
 **Pendente:** recuperação do pacote 0.4.1, coleta PAP dupla pelo auditor canônico, mapeamento nativo de vendedor/comissão, pipeline automático PAP→feed e renomeação administrativa do repositório.
 
 **Não executado:** nenhuma escrita no PAP, nenhuma mudança de plugin, nenhum restore/delete de produto, nenhum merge e nenhum deploy.
+
+
+## 10. Evidência adicional do resolvedor 0.4.1 — 15/12/2026
+
+A investigação localizou uma linha de código candidata que corresponde à versão declarada no WordPress:
+
+- PR: https://github.com/cardelitstorm-beep/elite-men-luxury/pull/16
+- Branch: `fix/v0.4.1-brl-price-parser`
+- Commit da branch: `51bedb176367392c166972191a8b5a2f900770f3`
+- Arquivo: `modavo-ml-pap-resolver.php`
+- Git blob SHA do arquivo nessa branch: `325ec34f67796889fa8d03a8b7cce471cd2d55a6`
+- Versão declarada no cabeçalho: `0.4.1`
+- PR permanece aberta e em rascunho; base: `fix/pap-price-native-and-readonly-audit-v0-4`.
+
+O workflow de validação e empacotamento executou no commit acima:
+- Run: `49212314908`
+- Evento: `pull_request`
+- Resultado: `success`
+- PHP lint, teste do parser BRL, verificações de segurança PAP, empacotamento e upload do artefato: todos concluídos com sucesso.
+- Artefato: `modavo-pap-resolver-installable`, ID `16716638185`, 5.824 bytes.
+- Digest informado pelo GitHub Actions: `sha256:9f487ccfdcad1c3bd9a26f9ca4ee553f6e9d99067caf1fbf529c18892e13a5d5`.
+- Caminho empacotado: `elite-men-luxury-deploy-modavo-ml-pap-resolver/`.
+
+**Interpretação:** a PR #16 e o artefato provam que existe um pacote 0.4.1 produzido pelo GitHub para essa branch e que seu workflow terminou verde. Ainda não provam que os bytes instalados no WordPress são os mesmos. O digest acima identifica o ZIP do artefato, não o arquivo PHP isolado nem o diretório instalado.
+
+**Bloqueio remanescente:** a conexão WordPress disponível informa versão e caminho do plugin, mas não expõe leitura/transferência do diretório instalado. A API GitHub disponível lista o artefato e seu digest, mas não entrega o ZIP binário nesta sessão. Portanto, não foi possível calcular hash do pacote instalado nem comparar byte a byte.
+
+Até que o pacote instalado seja extraído por um canal autorizado de leitura (por exemplo, download do ZIP instalado pelo administrador do WordPress/hosting ou acesso de arquivos somente leitura), a PR #16 é a melhor candidata de proveniência, não uma identidade confirmada. Não reinstalar, substituir, atualizar, desativar ou renomear o plugin com base apenas nessa correspondência de versão.
+
+## 11. Estado atualizado da sincronização
+
+- **Comprovado:** plugin ativo no WordPress declara 0.4.1 e usa o diretório informado; GitHub possui branch 0.4.1, commit, blob e artefato com digest; workflow dessa branch terminou verde.
+- **Não comprovado:** identidade binária entre artefato/branch e pacote atualmente instalado.
+- **Pendente:** obter pacote instalado por leitura autorizada; calcular SHA-256 do ZIP e dos arquivos; comparar com o artefato 0.4.1; decidir e registrar o commit canônico após revisão da PR.
+- **Pipeline PAP → auditor → validação → feed:** ainda não implantado como fluxo autenticado ponta a ponta. O auditor `audit_snapshot.py` atual processa JSON previamente exportado e declara expressamente que não conecta ao WordPress; o workflow de catálogo existente valida arquivos do repositório, não coleta PAP ao vivo. O feed permanece fail-closed até existir coleta autenticada, dupla leitura estável, validação por ID PAP e prova de aprovação.
