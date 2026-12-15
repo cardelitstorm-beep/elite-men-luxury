@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'favicon.svg'
       - 'catalogo-publico.json'
       - 'public/**'
       - 'wrangler.jsonc'
