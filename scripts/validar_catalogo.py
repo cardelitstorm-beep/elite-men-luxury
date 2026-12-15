@@ -17,20 +17,26 @@ def rows(name):
         return list(csv.DictReader(file))
 
 
-def pap_approval_is_verified(item):
-    """Fail-closed contract: approval must be verifiable from a PAP snapshot."""
-    approval = item.get("pap_approval")
-    if not isinstance(approval, dict):
-        return False
-    return (
-        approval.get("source") == "PAP"
-        and approval.get("meta_key") == "_modavo_publicacao_aprovada"
-        and str(approval.get("meta_value") or "") == "1"
-        and str(approval.get("pap_id") or "").strip().isdigit()
-        and bool(str(approval.get("verified_at") or "").strip())
-        and bool(str(approval.get("evidence_ref") or "").strip())
+def publication_gate_is_verified(item):
+    """Exige proveniência PAP e liberação interna MODAVO como evidências distintas."""
+    pap = item.get("pap_evidence")
+    release = item.get("modavo_showcase_release")
+    pap_ok = (
+        isinstance(pap, dict)
+        and pap.get("source") == "PAP"
+        and str(pap.get("pap_id") or "").strip().isdigit()
+        and bool(str(pap.get("verified_at") or "").strip())
+        and bool(str(pap.get("evidence_ref") or "").strip())
     )
-
+    release_ok = (
+        isinstance(release, dict)
+        and release.get("source") == "MODAVO"
+        and release.get("meta_key") == "_modavo_publicacao_aprovada"
+        and str(release.get("meta_value") or "") == "1"
+        and bool(str(release.get("verified_at") or "").strip())
+        and bool(str(release.get("evidence_ref") or "").strip())
+    )
+    return pap_ok and release_ok
 
 def validate_public_catalog(errors):
     catalog_path = ROOT / "catalogo-publico.json"
@@ -45,7 +51,7 @@ def validate_public_catalog(errors):
         return 0
     seen_items, seen_urls = set(), set()
     for position, item in enumerate(products, 1):
-        if not isinstance(item, dict) or not pap_approval_is_verified(item):
+        if not isinstance(item, dict) or not publication_gate_is_verified(item):
             errors.append(f"Catálogo público item {position}: sem evidência de aprovação PAP verificada.")
             continue
         item_id = str(item.get("item_id") or "").strip().upper()
@@ -99,12 +105,13 @@ def sales_count(item):
     return int(match.group(1).replace(".", ""))
 
 
-# Self-test do contrato: positivo explícito passa; false/ausente não passam.
-_valid_approval = {"pap_approval": {"source": "PAP", "meta_key": "_modavo_publicacao_aprovada", "meta_value": "1", "pap_id": "123", "verified_at": "2026-12-14T00:00:00Z", "evidence_ref": "snapshot:abc"}}
-assert pap_approval_is_verified(_valid_approval)
-assert not pap_approval_is_verified({"pap_approval": {**_valid_approval["pap_approval"], "meta_value": "0"}})
-assert not pap_approval_is_verified({"pap_approval": {**_valid_approval["pap_approval"], "meta_value": ""}})
-assert not pap_approval_is_verified({})
+# Self-test: PAP é proveniência; liberação é decisão interna MODAVO.
+_valid_gate = {"pap_evidence": {"source": "PAP", "pap_id": "123", "verified_at": "2026-12-14T00:00:00Z", "evidence_ref": "pap-snapshot:abc"}, "modavo_showcase_release": {"source": "MODAVO", "meta_key": "_modavo_publicacao_aprovada", "meta_value": "1", "verified_at": "2026-12-14T00:01:00Z", "evidence_ref": "modavo-release:abc"}}
+assert publication_gate_is_verified(_valid_gate)
+assert not publication_gate_is_verified({"pap_evidence": _valid_gate["pap_evidence"], "modavo_showcase_release": {**_valid_gate["modavo_showcase_release"], "meta_value": "0"}})
+assert not publication_gate_is_verified({"pap_evidence": _valid_gate["pap_evidence"]})
+assert not publication_gate_is_verified({"modavo_showcase_release": _valid_gate["modavo_showcase_release"]})
+assert not publication_gate_is_verified({})
 
 inventory = rows("inventario.csv")
 errors = []
