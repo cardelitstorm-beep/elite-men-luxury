@@ -21,7 +21,7 @@ class PublicationGateIntegrationTests(unittest.TestCase):
     """Exercise the real validator end-to-end with isolated fixture repositories."""
 
     def run_validator(self, *, approval=None, master_status="aprovado",
-                      commission="12%", pap_id="123", include_index_gates=True):
+                      commission="12%", pap_id="123", include_index_gates=True,\n                      duplicate_pap_id=False):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             scripts = root / "scripts"
@@ -36,7 +36,7 @@ class PublicationGateIntegrationTests(unittest.TestCase):
             with (root / "inventario.csv").open("w", encoding="utf-8", newline="") as handle:
                 writer = csv.DictWriter(handle, fieldnames=inventory_fields)
                 writer.writeheader()
-                writer.writerow({
+                record = {
                     "id_link": "001",
                     "url_original": "https://meli.la/abc",
                     "produto_identificado": "Produto de teste",
@@ -47,7 +47,12 @@ class PublicationGateIntegrationTests(unittest.TestCase):
                     "observacoes": "",
                     "pap_id": "123",
                     "pap_status": "aprovado",
-                })
+                }
+                writer.writerow(record)
+                if duplicate_pap_id:
+                    duplicate_record = dict(record)
+                    duplicate_record["id_link"] = "002"
+                    writer.writerow(duplicate_record)
 
             if approval is None:
                 approval = {
@@ -127,6 +132,22 @@ class PublicationGateIntegrationTests(unittest.TestCase):
         result = self.run_validator(commission="")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("comissão", result.stdout.lower())
+
+    def test_non_finite_commissions_are_blocked(self):
+        for commission in ("NaN", "Infinity", "-Infinity", "1e309"):
+            with self.subTest(commission=commission):
+                result = self.run_validator(commission=commission)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(
+                    "comissão do PAP ID 123 ausente, pendente ou abaixo de 12%",
+                    result.stdout,
+                )
+
+    def test_duplicate_pap_id_in_master_inventory_is_blocked(self):
+        result = self.run_validator(duplicate_pap_id=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Inventário contém pap_id duplicado: 123", result.stdout)
+
 
     def test_missing_pap_evidence_is_blocked(self):
         approval = {
