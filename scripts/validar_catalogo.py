@@ -70,10 +70,12 @@ def validate_public_catalog(errors):
             seen_urls.add(url)
     index_source = (ROOT / "index.html").read_text(encoding="utf-8")
     required_gate = (
-        "papApproval.source === 'PAP'",
-        "papApproval.meta_key === '_modavo_publicacao_aprovada'",
-        "String(papApproval.meta_value || '') === '1'",
-        "papApproval.evidence_ref",
+        "papEvidence.source === 'PAP'",
+        "papEvidence.evidence_ref",
+        "showcaseRelease.source === 'MODAVO'",
+        "showcaseRelease.meta_key === '_modavo_publicacao_aprovada'",
+        "String(showcaseRelease.meta_value || '') === '1'",
+        "showcaseRelease.evidence_ref",
     )
     if not all(token in index_source for token in required_gate):
         errors.append("index.html não contém o contrato completo fail-closed de aprovação PAP.")
