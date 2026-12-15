@@ -293,20 +293,24 @@
           const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
           products = rows.filter(row => {
             const price = money(row.price);
-            const papApproval = row.pap_approval || {};
-            const papApproved = papApproval.source === 'PAP'
-              && papApproval.meta_key === '_modavo_publicacao_aprovada'
-              && String(papApproval.meta_value || '') === '1'
-              && /^\d+$/.test(String(papApproval.pap_id || '').trim())
-              && Boolean(String(papApproval.verified_at || '').trim())
-              && Boolean(String(papApproval.evidence_ref || '').trim());
+            const papEvidence = row.pap_evidence || {};
+            const showcaseRelease = row.modavo_showcase_release || {};
+            const papEvidenceVerified = papEvidence.source === 'PAP'
+              && /^\d+$/.test(String(papEvidence.pap_id || '').trim())
+              && Boolean(String(papEvidence.verified_at || '').trim())
+              && Boolean(String(papEvidence.evidence_ref || '').trim());
+            const modavoReleaseVerified = showcaseRelease.source === 'MODAVO'
+              && showcaseRelease.meta_key === '_modavo_publicacao_aprovada'
+              && String(showcaseRelease.meta_value || '') === '1'
+              && Boolean(String(showcaseRelease.verified_at || '').trim())
+              && Boolean(String(showcaseRelease.evidence_ref || '').trim());
             const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
             const sourceTitle = String(row.title || '').trim();
             const validProduct = Boolean(sourceTitle);
             const itemId = String(row.item_id || '').trim().toUpperCase();
             const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
             const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!papApproved || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+            if (!papEvidenceVerified || !modavoReleaseVerified || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
             seen.add(duplicateKey);
             return true;
           }).map(row => {
