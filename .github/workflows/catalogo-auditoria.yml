@@ -1,3 +1,41 @@
+name: Validar catálogo MODAVO
+
+on:
+  push:
+    paths:
+      - 'inventario.csv'
+      - 'auditoria.csv'
+      - 'index.html'
+      - 'catalogo-publico.json'
+      - 'scripts/validar_catalogo.py'
+      - '.github/workflows/catalogo-auditoria.yml'
+  pull_request:
+    paths:
+      - 'inventario.csv'
+      - 'auditoria.csv'
+      - 'index.html'
+      - 'catalogo-publico.json'
+      - 'scripts/validar_catalogo.py'
+      - '.github/workflows/catalogo-auditoria.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Validar critérios comerciais
+        run: python scripts/validar_catalogo.py
 
       - name: Verificar integração da vitrine com o catálogo público
         shell: bash
@@ -8,12 +46,15 @@
 
           # Evidência de origem no PAP
           grep -q "papEvidence.source === 'PAP'" index.html
+          grep -q "papEvidence.pap_id" index.html
+          grep -q "papEvidence.verified_at" index.html
           grep -q "papEvidence.evidence_ref" index.html
 
-          # Liberação interna da MODAVO
+          # Liberação interna MODAVO
           grep -q "showcaseRelease.source === 'MODAVO'" index.html
           grep -q "showcaseRelease.meta_key === '_modavo_publicacao_aprovada'" index.html
           grep -q "String(showcaseRelease.meta_value || '') === '1'" index.html
+          grep -q "showcaseRelease.verified_at" index.html
           grep -q "showcaseRelease.evidence_ref" index.html
 
           # Elementos da vitrine
@@ -22,8 +63,8 @@
           grep -q 'id="product-sort"' index.html
 
           if grep -q 'href="https://meli.la/' index.html; then
-            echo "Erro: há ofertas hardcoded no HTML; a vitrine deve consumir o catálogo público."
+            echo "Erro: há ofertas hardcoded no HTML."
             exit 1
           fi
 
-          echo "Vitrine MODAVO conectada ao catálogo público; evidências PAP e MODAVO separadas; busca, filtros e ordenação presentes."
+          echo "Vitrine MODAVO conectada; evidências PAP e MODAVO separadas."
