@@ -90,3 +90,12 @@ O feed público permanece vazio quando não há exportação PAP verificável co
 7. Manter o repositório antigo redirecionado pelo GitHub; não apagar o histórico nem o repositório.
 
 Consulte `docs/contrato-sincronizacao-pap-github.md` para evidências, divergências e critérios de aceite.
+
+
+## Identidade visual oficial MODAVO
+
+- Marca comercial: **MODAVO**. “ELITE MEN LUXURY” permanece apenas como identificador histórico do repositório/infraestrutura até uma renomeação coordenada; não é nome de vitrine.
+- Paleta aprovada: preto profundo (`#0B0B0C`), preto quente (`#141312`), dourado (`#C5A15D`), dourado claro (`#EAD8AD`) e texto marfim (`#F8F5EF`).
+- Wordmark e monograma usam dourado sobre preto. Não usar a proposta azul metálica como identidade desta vitrine.
+- A página estática e o bundle `public/` devem permanecer idênticos e usar o favicon SVG versionado.
+- A identidade visual não altera o contrato de dados: o feed continua derivado do PAP e bloqueado sem aprovação explícita verificada.
