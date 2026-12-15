@@ -99,3 +99,4 @@ Consulte `docs/contrato-sincronizacao-pap-github.md` para evidências, divergên
 - Wordmark e monograma usam dourado sobre preto. Não usar a proposta azul metálica como identidade desta vitrine.
 - A página estática e o bundle `public/` devem permanecer idênticos e usar o favicon SVG versionado.
 - A identidade visual não altera o contrato de dados: o feed continua derivado do PAP e bloqueado sem aprovação explícita verificada.
+- Registro técnico e evidências da aplicação no staging: [`docs/identidade-visual-modavo.md`](docs/identidade-visual-modavo.md).
