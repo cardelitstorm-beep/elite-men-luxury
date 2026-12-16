@@ -12,7 +12,6 @@ on:
       item_id:
         description: "ID de um único anúncio para validar"
         required: true
-        default: "MLB3552269945"
         type: string
       dry_run:
         description: "Diagnóstico sem gravar no catálogo (mantenha ativado)"
