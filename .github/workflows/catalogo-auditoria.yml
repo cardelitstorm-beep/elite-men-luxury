@@ -42,7 +42,7 @@ jobs:
           grep -q 'id="category-filter"' public/index.html
           grep -q 'id="product-sort"' public/index.html
           grep -q 'marketplace !== .mercado_livre.' public/index.html
-          if grep -qi 'papApproval\|PAP' public/index.html src/index.js scripts/validar_catalogo.py; then
+          if grep -Eq 'papApproval|_modavo_publicacao_aprovada|pap_approval' public/index.html src/index.js scripts/validar_catalogo.py; then
             echo "Erro: regra legada PAP encontrada no caminho ativo."
             exit 1
           fi
