@@ -1,68 +1,42 @@
 # MODAVO
 
-Vitrine digital MODAVO de curadoria de joias masculinas e operação de afiliados.
+Vitrine digital masculina de curadoria e ofertas afiliadas.
 
-## Fonte oficial e integração
+## Arquitetura vigente
 
-- Este repositório é a fonte oficial do projeto e do inventário.
-- `inventario.csv` é a fonte única dos produtos e links de afiliado.
-- `index.html` lê `catalogo-publico.json`, separado do inventário interno; não expõe comissões nem observações operacionais.
-- A vitrine oferece busca por texto, filtro por categoria e ordenação por preço/nome.
-- O projeto é mantido neste repositório GitHub existente. A vitrine estática consome `catalogo-publico.json`; o inventário operacional permanece separado e não é exposto ao público. A hospedagem final será configurada sem criar outro repositório.
-- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao catálogo público. A identidade comercial, os textos, os metadados e as interfaces deste projeto devem usar exclusivamente MODAVO.
+- **Hospedagem e edge runtime:** Cloudflare Workers + Static Assets.
+- **Código e histórico:** este repositório GitHub.
+- **Catálogo e rastreamento:** Cloudflare D1 (schema em `migrations/0001_initial.sql`).
+- **Marketplace ativo na primeira fase:** Mercado Livre.
+- **Marketplace futuro:** Shopee, preparado como expansão posterior; não publicar ofertas Shopee nesta fase.
 
-## Regras comerciais vigentes
+## Regras de publicação
 
-- Meta operacional: 50 produtos na vitrine, com distribuição equilibrada entre as cinco categorias oficiais.
-- Piso de preço para entrada no catálogo: R$ 80.
-- Priorizar vendas/velocidade, estoque disponível e reputação do vendedor.
-- Comissão mínima para publicação no site: **12%**, registrada para o link/anúncio específico por confirmação explícita do usuário ou painel. Comissão abaixo de 12%, não confirmada, vazia ou pendente mantém o produto fora da vitrine.
-- Todas as faixas de comissão confirmadas a partir de 12% são aceitas; não há exigência superior a 12% nem faixa especial automática.
-- Ausência de dados complementares de estoque, reputação, origem, comissão ou comprovação técnica deve ser registrada como pendência monitorável quando não houver risco grave comprovado.
-- Bloquear somente preço abaixo de R$ 80, incompatibilidade clara com o posicionamento, fraude/irregularidade grave comprovada, duplicidade real ou origem/envio internacional incompatível.
-- Produtos liberados para teste comercial só podem ser publicados quando também tiverem comissão confirmada de pelo menos 12%; produtos abaixo de 12%, com comissão pendente, em análise, pausados ou bloqueados não entram na vitrine.
+1. Publicar somente ofertas validadas pelo processo comercial da MODAVO.
+2. O link de afiliado precisa ser o link real gerado pelo Mercado Livre. Não converter nem presumir que uma URL comum seja afiliada.
+3. A lista pública principal do Mercado Livre poderá ser configurada em `primary_list_url` quando seu endereço público for confirmado.
+4. Links individuais são complementares e só entram em cards quando forem confirmados.
+5. Preço e disponibilidade devem ser consultados no anúncio, pois podem mudar.
+6. O catálogo público não recebe dados internos de comissão, auditoria ou credenciais.
+7. Não usar integrações não autorizadas, scraping autenticado ou credenciais de API no código público.
 
-## Categorias
+## Estrutura
 
-- Correntes e colares (inclui corrente, cordão e colar)
-- Pulseiras (inclui braceletes)
-- Anéis
-- Kits
-- Pingentes e escapulários
+- `public/index.html`: vitrine responsiva.
+- `public/catalogo-publico.json`: feed público inicial e configuração da lista principal.
+- `src/index.js`: API Worker para catálogo, health check e eventos.
+- `migrations/0001_initial.sql`: estrutura D1 de produtos e eventos.
+- `.github/workflows/deploy-cloudflare.yml`: publicação no Cloudflare.
 
-A categoria é definida pelo tipo real do produto, não pelo nome promocional usado pelo vendedor. Corrente, cordão e colar pertencem à mesma categoria; bracelete pertence a Pulseiras. O registro completo permanece no inventário.
+## Situação da estreia
 
-## Operação e arquivos
+O lote prioritário 01 contém oito ofertas comercialmente validadas em 17/12/2026: R076, R032, R034, R056, R073, R059, R035 e R070. Os links individuais de afiliado ainda precisam ser gerados pelo fluxo oficial de compartilhamento do Mercado Livre. Até que o link público principal da lista ou links individuais reais sejam confirmados, os produtos permanecem fora dos cards públicos.
 
-- `inventario.csv`: links, produto, preço, comissão, vendedor, status e observações.
-- `auditoria.csv`: histórico e evidências da auditoria.
-- `metricas.csv`: indicadores da operação.
-- `vendedores.csv`: cadastro e acompanhamento de vendedores.
-- `catalogo/`: pendências, candidatos e coleções especializadas.
-- `scripts/validar_catalogo.py`: validação dos bloqueios comerciais.
+## Configuração pendente de infraestrutura
 
+- Criar o banco D1 `modavo-db` na conta Cloudflare e adicionar o binding `DB` no Wrangler.
+- Executar a migration `0001_initial.sql`.
+- Configurar os secrets GitHub `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+- Validar o domínio `modavo.com.br` na Cloudflare antes de anunciar a vitrine.
 
-## Auditorias operacionais
-
-- [Reconciliação das planilhas PAP — 12/12/2026](docs/RECONCILIACAO-PLANILHAS-PAP-2026-12-12.md): cruzamento 30/33 × 50, divergência de IDs e bloqueios antes da importação.
-
-## Transparência
-
-A operação é de afiliados, sem estoque próprio ou revenda. Links de afiliados podem gerar comissão sem custo adicional ao comprador. Preços e disponibilidade podem mudar no Mercado Livre.
-
-## Integrações e segurança
-
-Não colocar tokens, chaves privadas, cookies ou credenciais em arquivos públicos. Segredos de APIs devem permanecer nos ambientes seguros da plataforma e nos secrets de execução. A vitrine pública usa apenas dados comerciais que podem ser exibidos ao comprador; informações internas de comissão, auditoria e pendências não são renderizadas nos cards.
-
-## Coleção Linha Negra
-
-A Linha Negra é uma coleção de joias masculinas da MODAVO, com critérios próprios de material, acabamento, durabilidade e reputação. A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
-
-
-## Trava obrigatória de publicação PAP
-
-- `liberado para teste` é status de avaliação, **não** aprovação final de publicação.
-- O catálogo estático só aceita produtos com objeto `pap_approval` contendo: `source: "PAP"`, `meta_key: "_modavo_publicacao_aprovada"`, `meta_value: "1"`, `pap_id`, `verified_at` e `evidence_ref`.
-- Campo ausente, falso, zero, status de teste ou evidência incompleta mantém o produto fora da vitrine.
-- Até existir exportação autenticada e verificável do PAP, `catalogo-publico.json` permanece com `products: []`.
-- Não copiar candidatos do inventário para o feed público manualmente.
+O Worker já mantém fallback para o feed estático enquanto o binding D1 não estiver configurado; eventos de analytics não são persistidos até a ativação do banco.
