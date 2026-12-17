@@ -1,9 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "elite-men-luxury",
-  "compatibility_date": "2026-12-14",
+  "name": "modavo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   },
-  "previews": {}
+  "observability": {
+    "enabled": true
+  }
 }
