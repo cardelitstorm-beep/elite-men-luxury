@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida o feed público da MODAVO sem dependências legadas de PAP."""
+"""Valida o feed público da MODAVO."""
 import json
 import re
 import sys
