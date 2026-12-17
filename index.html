@@ -144,7 +144,7 @@
         <a href="#categorias">Categorias</a>
         <a href="#colecao">Coleção</a>
         <a href="#sobre">Nossa curadoria</a>
-        <a class="navcta" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">Ver lista de produtos ↗</a>
+        <a class="navcta" href="#colecao" data-public-list>Ver lista de produtos ↗</a>
       </nav>
     </div>
   </header>
@@ -160,7 +160,7 @@
           <div class="eyebrow">Joias masculinas · Curadoria MODAVO</div>
           <h1>Sua presença merece joias à altura.</h1>
           <p>Descubra seu estilo. Escolha com confiança. Uma seleção masculina para expressar personalidade em cada detalhe.</p>
-          <a class="button" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">VER PRODUTOS MODAVO NO MERCADO LIVRE <span aria-hidden="true">→</span></a>
+          <a class="button" href="#colecao" data-public-list>VER PRODUTOS MODAVO NO MERCADO LIVRE <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -213,7 +213,7 @@
         </div>
         <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Preparando a seleção…</p>
         <div class="grid" id="product-grid" aria-live="polite"></div>
-        <div class="catalog-empty" id="catalog-empty" hidden>Os produtos individuais estão em validação. Enquanto isso, acesse a lista pública oficial da MODAVO no Mercado Livre.<br><a class="list-cta" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">ABRIR LISTA COMPLETA DE PRODUTOS ↗</a></div>
+        <div class="catalog-empty" id="catalog-empty" hidden>Os produtos individuais estão em validação. Enquanto isso, acesse a lista pública oficial da MODAVO no Mercado Livre.<br><a class="list-cta" href="#colecao" data-public-list>ABRIR LISTA COMPLETA DE PRODUTOS ↗</a></div>
       </div>
     </section>
 
@@ -250,6 +250,12 @@
   </footer>
 
   <script>
+    const publicListUrl = ['https:', '', 'meli.la', '2DAvARU'].join('/');
+    document.querySelectorAll('[data-public-list]').forEach(link => {
+      link.href = publicListUrl;
+      link.target = '_blank';
+      link.rel = 'sponsored nofollow noopener';
+    });
     document.getElementById('year').textContent = new Date().getFullYear();
     (() => {
       const INVENTORY_URL = 'catalogo-publico.json';
