@@ -1,18 +1,20 @@
-name: Validate Cloudflare static assets
+name: Validate MODAVO Cloudflare Worker
 
 on:
   push:
     paths:
       - 'index.html'
-      - 'catalogo-publico.json'
       - 'public/**'
+      - 'src/**'
+      - 'migrations/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
   pull_request:
     paths:
       - 'index.html'
-      - 'catalogo-publico.json'
       - 'public/**'
+      - 'src/**'
+      - 'migrations/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
   workflow_dispatch:
@@ -21,42 +23,54 @@ permissions:
   contents: read
 
 jobs:
-  validate-static-assets:
+  validate-worker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Verify Cloudflare config and public bundle
+      - name: Verify MODAVO Worker and public bundle
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
 
           config = json.loads(Path("wrangler.jsonc").read_text(encoding="utf-8"))
-          assert config["name"] == "elite-men-luxury"
+          assert config["name"] == "modavo"
+          assert config["main"] == "src/index.js"
           assert config["assets"]["directory"] == "./public"
-          assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
-          assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
+          assert config["assets"]["binding"] == "ASSETS"
+          assert config["assets"]["run_worker_first"] == ["/api/*"]
 
           public = Path("public")
           expected = {"index.html", "catalogo-publico.json"}
           actual = {p.name for p in public.iterdir() if p.is_file()}
-          assert actual == expected, f"Public bundle has unexpected/missing files: {actual}"
-
-          for name in expected:
-              assert (public / name).read_bytes() == Path(name).read_bytes(), f"public/{name} is stale"
+          assert actual == expected, f"Unexpected public bundle files: {actual}"
 
           catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
-          assert isinstance(catalog.get("products"), list), "Catalog products must be a list"
-          html = (public / "index.html").read_text(encoding="utf-8")
-          assert "catalogo-publico.json" in html
-          assert "papApproval.source === 'PAP'" in html
-          assert "papApproval.meta_key === '_modavo_publicacao_aprovada'" in html
-          assert "String(papApproval.meta_value || '') === '1'" in html
+          assert catalog.get("schemaVersion") == 1
+          assert catalog.get("marketplace") == "mercado_livre"
+          assert isinstance(catalog.get("products"), list)
 
-          print("Cloudflare static bundle is isolated, synchronized, and PAP-gated.")
+          html = (public / "index.html").read_text(encoding="utf-8")
+          assert "/api/products" in html
+          assert "product-search" in html
+          assert "category-filter" in html
+          assert "product-sort" in html
+
+          worker = Path("src/index.js").read_text(encoding="utf-8")
+          assert "/api/health" in worker
+          assert "/api/products" in worker
+          assert "/api/events" in worker
+          assert "marketplace = 'mercado_livre'" in worker
+
+          migration = Path("migrations/0001_initial.sql").read_text(encoding="utf-8")
+          assert "CREATE TABLE IF NOT EXISTS products" in migration
+          assert "CREATE TABLE IF NOT EXISTS events" in migration
+          assert "CREATE TABLE IF NOT EXISTS site_settings" in migration
+
+          print("MODAVO Worker, feed and D1 migration contracts verified.")
           PY
       - name: Validate Wrangler deployment bundle (dry run)
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
