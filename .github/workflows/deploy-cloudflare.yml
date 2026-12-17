@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "public/**"
+      - "src/**"
+      - "migrations/**"
       - "wrangler.jsonc"
       - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
