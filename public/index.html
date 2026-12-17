@@ -84,6 +84,76 @@
     @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:18px}.hero-art{min-height:260px;order:2}.hero-copy{order:1;text-align:center}.hero p{margin-left:auto;margin-right:auto}.emblem{width:230px}.orbit{width:270px;height:270px}.categories{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.benefits{grid-template-columns:1fr}.navlinks{gap:14px}}
     @media(max-width:520px){.wrap{width:min(100% - 30px,1160px)}.nav{min-height:70px}.brandname{font-size:17px}.brandtag{font-size:8px}.navlinks a:not(.navcta){display:none}.hero{padding:55px 0 48px}.hero-art{min-height:225px}.emblem{width:195px}.orbit{width:230px;height:230px}.trustgrid{grid-template-columns:1fr;gap:14px;padding:20px 0}.trustgrid>div{display:flex;justify-content:space-between;gap:10px;text-align:left}.trust span{text-align:right}.categories{grid-template-columns:repeat(2,1fr)}section{padding:55px 0}.catalog-tools{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.product{min-height:0}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  
+    /* MODAVO premium black & gold visual direction — styling layer */
+    :root{
+      --blue:#D6A83C;--navy:#080808;--soft:#111111;--line:#3B2D12;
+      --ink:#F5F0E5;--sky:#E7C56A;--muted:#B7AA91;
+    }
+    html{background:#050505;color:#F5F0E5}
+    body{background:#050505;color:#F5F0E5}
+    .topline{height:3px;background:linear-gradient(90deg,#5C3B08,#F6D77A,#9B6A12,#F6D77A,#5C3B08)}
+    header{background:rgba(5,5,5,.97);border-bottom:1px solid #6F501A;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+    .nav{min-height:82px}
+    .brandmark{background:linear-gradient(145deg,#F7D878,#A97917);color:#080808;border:1px solid #F2D27A;box-shadow:0 0 24px rgba(214,168,60,.18)}
+    .brandname{color:#E8C15E;letter-spacing:3px}
+    .brandtag{color:#BDA36A;letter-spacing:2px}
+    .navlinks a{color:#E8E0CF}
+    .navlinks a:hover{color:#F6D77A}
+    .navcta,.button,.product-link{background:linear-gradient(135deg,#F5D575,#B77B14 55%,#E9BF51);color:#090909;border:1px solid #E7C15B;box-shadow:0 8px 24px rgba(181,126,22,.18)}
+    .navcta:hover,.button:hover,.button:focus-visible,.product-link:hover,.product-link:focus-visible{background:linear-gradient(135deg,#FFE69A,#D59A28);color:#050505}
+    .hero{background:radial-gradient(ellipse at 72% 45%,rgba(156,107,19,.16),transparent 42%),linear-gradient(135deg,#050505,#111 58%,#080808);border-bottom:1px solid #2D210C}
+    .hero-grid{gap:42px}
+    .hero-art{background:radial-gradient(circle,rgba(209,159,43,.12),transparent 62%)}
+    .emblem{border-color:rgba(214,168,60,.65);background:linear-gradient(145deg,#17130A,#050505);box-shadow:0 0 0 10px rgba(214,168,60,.035),0 20px 70px rgba(0,0,0,.6)}
+    .emblem-inner{border-color:rgba(214,168,60,.35);background:linear-gradient(145deg,#0D0B07,#050505)}
+    .emblem-m{color:#DDB64F;text-shadow:5px 6px 0 rgba(214,168,60,.10)}
+    .orbit{border-color:rgba(214,168,60,.20)}
+    .orbit:before,.orbit:after{background:#D6A83C;box-shadow:0 0 0 7px rgba(214,168,60,.10)}
+    .eyebrow{color:#D9B34E}
+    h1,h2{color:#F5F0E5}
+    .hero p,.sectionhead p{color:#C4B89F}
+    .trust{background:linear-gradient(90deg,#0A0906,#171209,#0A0906);border-block:1px solid #4B3611}
+    .trust strong{color:#E7C15A}
+    .trust span{color:#BDB09A}
+    section{background:#070707}
+    .category{background:linear-gradient(145deg,#15120B,#080808);border:1px solid #4A3614;box-shadow:0 10px 28px rgba(0,0,0,.38);transition:transform .2s,border-color .2s,box-shadow .2s}
+    .category:hover{transform:translateY(-4px);border-color:#D6A83C;box-shadow:0 14px 30px rgba(214,168,60,.10)}
+    .category b{color:#E9D8A6}
+    .category span{color:#B9A887}
+    .catalog{background:linear-gradient(180deg,#080808,#0D0B07)}
+    .catalog-tools input,.catalog-tools select{background:#12110E;border-color:#4A3614;color:#F5F0E5}
+    .catalog-tools input::placeholder{color:#9C907A}
+    .catalog-status{color:#C5B48D}
+    .product{background:linear-gradient(160deg,#17130B,#090909 62%);border:1px solid #4C3815;box-shadow:0 12px 34px rgba(0,0,0,.45);transition:transform .22s,border-color .22s,box-shadow .22s}
+    .product:hover{transform:translateY(-5px);border-color:#D6A83C;box-shadow:0 18px 38px rgba(214,168,60,.10)}
+    .product-top{background:radial-gradient(circle at 50% 35%,rgba(214,168,60,.16),transparent 55%),linear-gradient(135deg,#17130A,#080808);color:#D6A83C}
+    .product-symbol{border-color:rgba(214,168,60,.45);background:linear-gradient(145deg,#201806,#0A0906);color:#E6BD51}
+    .product-kicker{color:#D6B24E}
+    .product h3{color:#F1E6C9}
+    .price{color:#BFB29A}
+    .catalog-empty{background:#100E09;color:#C7B894;border-color:#5A4217}
+    .trust-section{background:linear-gradient(180deg,#0C0A06,#080808)}
+    .benefit{background:linear-gradient(145deg,#17130B,#090909);border-color:#4A3614}
+    .benefit strong{color:#E7C15A}
+    .benefit p{color:#BDB09A}
+    .closing{background:radial-gradient(ellipse at center,rgba(160,112,22,.22),transparent 55%),linear-gradient(115deg,#050505,#151006,#050505);border-block:1px solid #4A3614}
+    .closing .eyebrow{color:#DDB64F}
+    .closing h2{color:#F5E8C4}
+    .closing p{color:#C6B590}
+    footer{background:#030303;border-top:1px solid #4A3614;color:#B9A887}
+    footer .footerbrand{color:#DDB64F;letter-spacing:4px}
+    footer a{color:#E5C45F}
+    :focus-visible{outline:2px solid #E7C15A;outline-offset:3px}
+    @media(max-width:520px){
+      .nav{min-height:70px}
+      .brandname{letter-spacing:2px}
+      .hero{padding:50px 0 45px}
+      .hero-art{min-height:225px}
+      .emblem{width:195px}
+      .orbit{width:230px;height:230px}
+    }
+
   </style>
 </head>
 <body>
