@@ -27,7 +27,8 @@ export default {
           const result = await env.DB.prepare(
             "SELECT id, marketplace, title, description, category, affiliate_url, image_url, status FROM products WHERE status = 'published' AND marketplace = 'mercado_livre' ORDER BY featured DESC, title COLLATE NOCASE"
           ).all();
-          return json({ products: result.results || [], primary_list_url: "" });
+          const setting = await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'primary_list_url'").first();
+          return json({ products: result.results || [], primary_list_url: setting?.setting_value || "" });
         } catch (error) {
           return json({ error: "catalog_unavailable" }, 503);
         }
