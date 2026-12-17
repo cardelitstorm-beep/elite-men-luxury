@@ -3,18 +3,18 @@ name: Validar catálogo MODAVO
 on:
   push:
     paths:
-      - 'inventario.csv'
-      - 'auditoria.csv'
+      - 'public/**'
       - 'index.html'
-      - 'catalogo-publico.json'
+      - 'src/**'
+      - 'migrations/**'
       - 'scripts/validar_catalogo.py'
       - '.github/workflows/catalogo-auditoria.yml'
   pull_request:
     paths:
-      - 'inventario.csv'
-      - 'auditoria.csv'
+      - 'public/**'
       - 'index.html'
-      - 'catalogo-publico.json'
+      - 'src/**'
+      - 'migrations/**'
       - 'scripts/validar_catalogo.py'
       - '.github/workflows/catalogo-auditoria.yml'
   workflow_dispatch:
@@ -32,21 +32,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Validar critérios comerciais
+      - name: Validar catálogo público
         run: python scripts/validar_catalogo.py
-      - name: Verificar integração da vitrine com o catálogo público
+      - name: Verificar contrato da vitrine
         shell: bash
         run: |
-          grep -q 'catalogo-publico.json' index.html
-          grep -q "papApproval.source === 'PAP'" index.html
-          grep -q "papApproval.meta_key === '_modavo_publicacao_aprovada'" index.html
-          grep -q "String(papApproval.meta_value || '') === '1'" index.html
-          grep -q "papApproval.evidence_ref" index.html
-          grep -q 'id="product-search"' index.html
-          grep -q 'id="category-filter"' index.html
-          grep -q 'id="product-sort"' index.html
-          if grep -q 'href="https://meli.la/' index.html; then
-            echo "Erro: há ofertas hardcoded no HTML; a vitrine deve consumir o catálogo público."
+          grep -q '/api/products' public/index.html
+          grep -q 'id="product-search"' public/index.html
+          grep -q 'id="category-filter"' public/index.html
+          grep -q 'id="product-sort"' public/index.html
+          grep -q 'marketplace !== .mercado_livre.' public/index.html
+          if grep -qi 'papApproval\|PAP' public/index.html src/index.js scripts/validar_catalogo.py; then
+            echo "Erro: regra legada PAP encontrada no caminho ativo."
             exit 1
           fi
-          echo "Vitrine MODAVO conectada ao catálogo público; busca, filtros e ordenação presentes."
+          echo "Contrato público MODAVO verificado."
