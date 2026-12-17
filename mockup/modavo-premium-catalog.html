@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="MODAVO — catálogo premium de joias masculinas: correntes, pulseiras, anéis e escapulários selecionados para estilo, qualidade e valor.">
+<title>MODAVO | Joias masculinas — elegância nos detalhes</title>
+<style>
+:root{--black:#090909;--black2:#141414;--gold:#d6ad45;--gold2:#f5d879;--red:#d71920;--white:#fff;--ink:#161616;--muted:#666;--line:#e8e8e8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--black);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}.shell{max-width:1180px;width:calc(100% - 24px);margin:auto}
+header{background:#080808;border-bottom:1px solid #4d3b13;position:sticky;top:0;z-index:5}
+.nav{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:9px}.crown{color:var(--gold);font-size:24px}.brandname{font-family:Georgia,serif;font-size:26px;font-weight:700;letter-spacing:3px;color:var(--gold2);line-height:1}.brandtag{font-size:9px;letter-spacing:2px;color:var(--gold);display:block;margin-top:3px}
+.navlinks{display:flex;gap:16px;font-size:12px;color:#e6d5a6}.navlinks a:hover{color:#fff}
+.hero{padding:22px 0 18px;background:radial-gradient(ellipse at 75% 25%,#4b3611 0%,#19130a 34%,#090909 75%);border-bottom:1px solid #5d4516}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:18px;min-height:160px}
+.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+h1{font:700 clamp(27px,5vw,44px)/1.06 Georgia,serif;color:#f7e3a4;margin:8px 0 9px;max-width:620px}
+.hero p{font-size:13px;color:#e2d9c4;max-width:520px;margin:0 0 12px}
+.hero-cta{display:inline-block;border:1px solid var(--gold);border-radius:24px;padding:9px 17px;color:#f4d675;font-weight:700;font-size:12px}
+.ambassador{justify-self:end;width:124px;height:124px;border:1px solid #80601f;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#30230b,#080808 70%);box-shadow:0 0 0 5px #211808}
+.ambassador span{font-size:60px;color:var(--gold);text-shadow:0 4px 15px #000}
+.categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:14px 0}
+.category{border:1px solid #5b4518;border-radius:12px;text-align:center;padding:10px 5px;color:var(--gold2);background:#111;font-size:11px;font-weight:650}
+.category .symbol{font-size:20px;display:block;margin-bottom:3px}
+.catalog{padding:8px 0 28px}
+.catalog-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:5px 0 14px}
+.catalog-head h2{font:700 24px Georgia,serif;color:#f3d77c;margin:0}
+.catalog-head p{font-size:11px;color:#bdb5a1;margin:4px 0 0}
+.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{overflow:hidden;border-radius:16px;background:#fff;color:var(--ink);display:flex;flex-direction:column;box-shadow:0 4px 18px #0007;min-width:0}
+.photo{position:relative;background:#fff;aspect-ratio:1/1;display:grid;place-items:center;padding:8px}
+.photo img{width:100%;height:100%;object-fit:contain;display:block}
+.photo .counter{position:absolute;right:9px;bottom:9px;background:#222b;color:#fff;padding:3px 7px;border-radius:12px;font-size:10px}
+.photo .photo-tag{position:absolute;left:8px;top:8px;background:#0a0a0a;color:var(--gold2);border:1px solid var(--gold);border-radius:15px;padding:4px 7px;font-size:9px;font-weight:700}
+.cardbody{padding:10px;display:flex;flex-direction:column;flex:1;gap:5px}
+.kicker{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#94701e;font-weight:800}
+h3{font-size:14px;line-height:1.25;margin:0;min-height:35px}
+.rating{font-size:10px;color:#6b6b6b}
+.pricebox{margin-top:3px;background:var(--red);color:white;border-radius:8px;text-align:center;padding:7px 4px;font-size:clamp(17px,3.3vw,25px);font-weight:900;letter-spacing:.2px}
+.cta{margin-top:4px;display:block;background:linear-gradient(180deg,#f4c84d,#e8ad20);color:#111;border-radius:9px;padding:10px 6px;text-align:center;font-size:11px;font-weight:850;line-height:1.2}
+.cta:focus-visible,.cta:hover{outline:2px solid #111;outline-offset:2px}
+.trustbar{margin:8px 0 18px;border:1px solid #5a4418;border-radius:14px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;background:#0e0e0e}
+.trustbar strong{display:block;color:var(--gold2);font-size:11px}.trustbar span{color:#cfc6ad;font-size:9px}
+footer{border-top:1px solid #5a4418;padding:18px 0 22px;color:#bdb5a1;font-size:10px;text-align:center}
+footer strong{display:block;color:var(--gold);letter-spacing:3px;font-size:15px;margin-bottom:5px}
+@media(max-width:600px){.navlinks{gap:9px;font-size:10px}.brandname{font-size:22px}.hero-inner{grid-template-columns:1fr .35fr;gap:8px;min-height:0}.ambassador{width:76px;height:76px}.ambassador span{font-size:37px}.hero{padding:18px 0 14px}.hero p{font-size:11px}.categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.category{padding:8px 3px;font-size:10px}.catalog-head h2{font-size:21px}.product-grid{gap:8px}.cardbody{padding:8px}.photo{padding:4px}.photo-tag{font-size:8px!important}.kicker{font-size:8px}h3{font-size:12px;min-height:31px}.rating{font-size:9px}.cta{font-size:10px;padding:9px 4px}.trustbar{gap:4px;padding:9px 5px}.trustbar strong{font-size:9px}.trustbar span{font-size:8px}}
+</style>
+</head>
+<body>
+<header><div class="shell nav">
+<a class="brand" href="#inicio" aria-label="MODAVO início"><span class="crown">♛</span><span><span class="brandname">MODAVO</span><span class="brandtag">JOIAS MASCULINAS</span></span></a>
+<nav class="navlinks" aria-label="Navegação"><a href="#vitrine">Vitrine</a><a href="#categorias">Categorias</a><a href="#rodape">Sobre</a></nav>
+</div></header>
+<main id="inicio">
+<section class="hero"><div class="shell hero-inner"><div><div class="eyebrow">Curadoria masculina • MODAVO</div><h1>Seu estilo está nos detalhes.</h1><p>Joias masculinas selecionadas para quem valoriza presença, elegância e personalidade.</p><a class="hero-cta" href="#vitrine">Descubra a coleção&nbsp; ›</a></div><div class="ambassador" aria-label="Emblema temporário do embaixador"><span>♛</span></div></div></section>
+<section class="shell" id="categorias"><div class="categories">
+<a class="category" href="#vitrine"><span class="symbol">◇</span>Correntes</a><a class="category" href="#vitrine"><span class="symbol">⛓</span>Pulseiras</a><a class="category" href="#vitrine"><span class="symbol">◈</span>Anéis</a><a class="category" href="#vitrine"><span class="symbol">♢</span>Escapulários</a><a class="category" href="#vitrine"><span class="symbol">♙</span>Presentes</a><a class="category" href="#vitrine"><span class="symbol">＋</span>Mais</a>
+</div></section>
+<section class="shell catalog" id="vitrine"><div class="catalog-head"><div><h2>Escolhas com personalidade</h2><p>Curadoria de detalhes que elevam seu estilo.</p></div><span class="eyebrow">8 itens • piloto</span></div>
+<div class="product-grid">
+<article class="card"><div class="photo"><img src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/D_NQ_NP_686096-MLB114027241720_072026-P-3.webp" alt="Corrente masculina com pingente ferradura dourada, foto do catálogo exportado"><span class="photo-tag">Foto do anúncio</span></div><div class="cardbody"><span class="kicker">Correntes</span><h3>Corrente Masculina com Pingente Ferradura</h3><span class="rating">★ 5,0 • nota do arquivo exportado</span><div class="pricebox">R$ 180,67</div><a class="cta" href="https://meli.la/1J2KLV2" target="_blank" rel="sponsored nofollow noopener">Ver no Mercado Livre&nbsp; ›</a></div></article>
+<article class="card"><div class="photo"><img src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/D_NQ_NP_645607-MLB107402624970_032026-P-3.webp" alt="Corrente masculina com pingente Miguel Arcanjo, foto do catálogo exportado"><span class="photo-tag">Foto do anúncio</span></div><div class="cardbody"><span class="kicker">Correntes</span><h3>Corrente Masculina Miguel Arcanjo • 50 cm</h3><span class="rating">★ 4,6 • nota do arquivo exportado</span><div class="pricebox">R$ 230,40</div><a class="cta" href="https://meli.la/2qMVm3c" target="_blank" rel="sponsored nofollow noopener">Ver no Mercado Livre&nbsp; ›</a></div></article>
+<article class="card"><div class="photo"><img src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/modavo-pulseira-grumet-lacraia-9mm-matri.webp" alt="Pulseira masculina Grumet Lacraia 9 mm, foto do catálogo exportado"><span class="photo-tag">Foto do anúncio</span></div><div class="cardbody"><span class="kicker">Pulseiras</span><h3>Pulseira Masculina Grumet Lacraia • 9 mm</h3><span class="rating">★ 4,7 • nota do arquivo exportado</span><div class="pricebox">R$ 169,49</div><a class="cta" href="https://meli.la/2ZpWs1U" target="_blank" rel="sponsored nofollow noopener">Ver no Mercado Livre&nbsp; ›</a></div></article>
+<article class="card"><div class="photo"><img src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/D_NQ_NP_801262-MLB101447778375_122025-P-3.webp" alt="Pulseira masculina Grumet Dupla 13 mm, foto do catálogo exportado"><span class="photo-tag">Foto do anúncio</span></div><div class="cardbody"><span class="kicker">Pulseiras</span><h3>Pulseira Masculina Grumet Dupla • 13 mm</h3><span class="rating">★ 4,8 • nota do arquivo exportado</span><div class="pricebox">R$ 125,00</div><a class="cta" href="https://meli.la/2WTyiMS" target="_blank" rel="sponsored nofollow noopener">Ver no Mercado Livre&nbsp; ›</a></div></article>
+<article class="card"><div class="photo"><img src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/D_NQ_NP_709043-MLB46382717775_062021-P-8.webp" alt="Anel masculino dourado com pedra ônix, foto do catálogo exportado"><span class="photo-tag">Foto do anúncio</span></div><div class="cardbody"><span class="kicker">Anéis</span><h3>Anel Masculino com Pedra Ônix Natural</h3><span class="rating">★ 4,8 • nota do arquivo exportado</span><div class="pricebox">R$ 109,90</div><a class="cta" href="https://meli.la/2Rp55nn" target="_blank" rel="sponsored nofollow noopener">Ver no Mercado Livre&nbsp; ›</a></div></article>
+<article class="card"><div class="photo"><img src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/D_NQ_NP_694679-MLB75206819845_032024-P-3.webp" alt="Kit masculino corrente, pulseira e pingente cruz, foto do catálogo exportado"><span class="photo-tag">Foto do anúncio</span></div><div class="cardbody"><span class="kicker">Kits</span><h3>Kit Corrente + Pulseira + Pingente Cruz</h3><span class="rating">★ 4,5 • nota do arquivo exportado</span><div class="pricebox">R$ 259,74</div><a class="cta" href="https://meli.la/33kBhKf" target="_blank" rel="sponsored nofollow noopener">Ver no Mercado Livre&nbsp; ›</a></div></article>
+<article class="card"><div class="photo"><img src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/D_NQ_NP_738592-MLB112638589519_062026-P-3.webp" alt="Escapulário masculino São Bento 60 cm, foto do catálogo exportado"><span class="photo-tag">Foto do anúncio</span></div><div class="cardbody"><span class="kicker">Escapulários</span><h3>Escapulário Masculino São Bento • 60 cm</h3><span class="rating">★ 5,0 • nota do arquivo exportado</span><div class="pricebox">R$ 160,00</div><a class="cta" href="https://meli.la/27NEQsc" target="_blank" rel="sponsored nofollow noopener">Ver no Mercado Livre&nbsp; ›</a></div></article>
+<article class="card"><div class="photo"><img src="https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/D_NQ_NP_775094-MLB113459631168_072026-P-8.webp" alt="Medalha São Bento dupla face com cordão Baian 60 cm, foto do catálogo exportado"><span class="photo-tag">Foto do anúncio</span></div><div class="cardbody"><span class="kicker">Escapulários</span><h3>Medalha São Bento + Cordão Baian • 60 cm</h3><span class="rating">★ 4,9 • nota do arquivo exportado</span><div class="pricebox">R$ 119,90</div><a class="cta" href="https://meli.la/1kpKfJS" target="_blank" rel="sponsored nofollow noopener">Ver no Mercado Livre&nbsp; ›</a></div></article>
+</div>
+<div class="trustbar"><div><strong>Curadoria MODAVO</strong><span>Seleção com critério</span></div><div><strong>Preço em destaque</strong><span>Confira no marketplace</span></div><div><strong>Compra no parceiro</strong><span>Consulte frete e condições</span></div></div>
+</section></main>
+<footer id="rodape"><div class="shell"><strong>MODAVO</strong>Vitrine de curadoria de joias e acessórios masculinos. Alguns links podem gerar comissão por compras qualificadas, sem custo adicional ao consumidor.<br><br><b>PROTÓTIPO INTERNO</b> — preços e ratings copiados da exportação PAP de 16/12/2026; não estão confirmados como atuais. Produtos e links ainda precisam da aprovação PAP e validação individual antes de qualquer publicação.<br>© 2026 MODAVO</div></footer>
+</body></html>
