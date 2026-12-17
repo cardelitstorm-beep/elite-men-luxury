@@ -305,7 +305,7 @@
           const title = String(row.title || '').trim();
           const url = row.affiliate_url || row.url || '';
           const marketplace = String(row.marketplace || 'mercado_livre').toLowerCase();
-          const published = row.status === 'published' || row.status === undefined;
+          const published = row.status === 'published';
           const key = id || url;
           if (!id || !title || marketplace !== 'mercado_livre' || !published || !validAffiliateUrl(url) || seen.has(key)) return false;
           seen.add(key);
