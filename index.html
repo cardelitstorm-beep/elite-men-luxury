@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102A56">
-  <meta name="description" content="MODAVO — joias masculinas, curadoria de estilo e escolhas com personalidade.">
-  <title>MODAVO | Sua presença merece joias à altura.</title>
+  <meta name="description" content="MODAVO — curadoria masculina de ofertas selecionadas no Mercado Livre.">
+  <title>MODAVO | Estilo e boas escolhas, em um só lugar.</title>
   <style>
     :root{color-scheme:light;--blue:#2457D6;--navy:#102A56;--ink:#172B4D;--sky:#A9C8FF;--paper:#FAF8F3;--white:#fff;--muted:#63718A;--line:#E3E9F2;--soft:#F1F5FC;--shadow:0 18px 50px rgba(16,42,86,.10)}
     *{box-sizing:border-box}
@@ -59,7 +59,7 @@
     .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
     .product{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 9px 26px rgba(16,42,86,.055);display:flex;flex-direction:column;min-height:290px}
     .product-top{height:112px;display:grid;place-items:center;background:linear-gradient(135deg,#F1F6FF,#E5EEFF);color:var(--blue)}
-    .product-symbol{width:56px;height:56px;border:1px solid rgba(36,87,214,.24);border-radius:18px;display:grid;place-items:center;font-size:26px;font-weight:800}
+    .product-symbol{width:56px;height:56px;border:1px solid rgba(36,87,214,.24);border-radius:18px;display:grid;place-items:center;font-size:26px;font-weight:800}.product-top img{width:100%;height:100%;object-fit:contain;padding:12px;background:#fff}
     .product-body{padding:20px;display:flex;flex-direction:column;flex:1}
     .product-kicker{color:var(--blue);font-size:10px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
     .product h3{margin:9px 0 8px;color:var(--navy);font-size:17px;line-height:1.35}
@@ -111,10 +111,10 @@
           <div class="emblem"><div class="emblem-inner"><div class="emblem-m">M</div></div></div>
         </div>
         <div class="hero-copy">
-          <div class="eyebrow">Joias masculinas · Curadoria MODAVO</div>
+          <div class="eyebrow">Curadoria masculina · Mercado Livre</div>
           <h1>Sua presença merece joias à altura.</h1>
-          <p>Descubra seu estilo. Escolha com confiança. Uma seleção masculina para expressar personalidade em cada detalhe.</p>
-          <a class="button" href="#colecao">ENCONTRE SUA PRÓXIMA ESCOLHA <span aria-hidden="true">→</span></a>
+          <p>Uma vitrine masculina com ofertas selecionadas. Compare, descubra e finalize sua compra diretamente no Mercado Livre.</p>
+          <a class="button" href="#colecao">EXPLORAR OFERTAS <span aria-hidden="true">→</span></a><a id="primary-list-link" class="button" href="#" target="_blank" rel="sponsored nofollow noopener" hidden>VER LISTA COMPLETA ↗</a>
         </div>
       </div>
     </section>
@@ -131,8 +131,8 @@
       <div class="wrap">
         <div class="sectionhead">
           <div class="eyebrow">Encontre seu estilo</div>
-          <h2>Detalhes que fazem presença.</h2>
-          <p>Peças masculinas para acompanhar seu jeito de ser, do essencial ao marcante.</p>
+          <h2>Explore por categoria.</h2>
+          <p>Acesse uma seleção organizada para encontrar o que combina com seu estilo.</p>
         </div>
         <div class="categories">
           <a class="category" href="#colecao"><b>Correntes</b><span>Presença em cada detalhe</span></a>
@@ -170,9 +170,9 @@
             <option value="name-desc">Nome: Z a A</option>
           </select>
         </div>
-        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Preparando a seleção…</p>
+        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Carregando ofertas validadas…</p>
         <div class="grid" id="product-grid" aria-live="polite"></div>
-        <div class="catalog-empty" id="catalog-empty" hidden>Nossa seleção está sendo preparada. Volte em breve para conhecer as próximas escolhas.</div>
+        <div class="catalog-empty" id="catalog-empty" hidden>As ofertas estão em preparação. Em breve, você poderá acessar os anúncios validados diretamente no Mercado Livre.</div>
       </div>
     </section>
 
@@ -209,135 +209,144 @@
   </footer>
 
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-    (() => {
-      const INVENTORY_URL = 'catalogo-publico.json';
-      const grid = document.getElementById('product-grid');
-      const status = document.getElementById('catalog-status');
-      const empty = document.getElementById('catalog-empty');
-      const search = document.getElementById('product-search');
-      const category = document.getElementById('category-filter');
-      const sort = document.getElementById('product-sort');
-      let products = [];
+  document.getElementById('year').textContent = new Date().getFullYear();
+  (() => {
+    const grid = document.getElementById('product-grid');
+    const status = document.getElementById('catalog-status');
+    const empty = document.getElementById('catalog-empty');
+    const search = document.getElementById('product-search');
+    const category = document.getElementById('category-filter');
+    const sort = document.getElementById('product-sort');
+    let products = [];
 
-      function parseCSV(text) {
-        const rows = [];
-        let row = [], cell = '', quoted = false;
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i], next = text[i + 1];
-          if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
-          else if (ch === '"') quoted = !quoted;
-          else if (ch === ',' && !quoted) { row.push(cell); cell = ''; }
-          else if ((ch === '\n' || ch === '\r') && !quoted) {
-            if (ch === '\r' && next === '\n') i++;
-            row.push(cell); cell = '';
-            if (row.some(value => value.trim() !== '')) rows.push(row);
-            row = [];
-          } else cell += ch;
-        }
-        if (cell.length || row.length) { row.push(cell); rows.push(row); }
-        const headers = (rows.shift() || []).map(value => value.trim().replace(/^\uFEFF/, ''));
-        return rows.map(values => Object.fromEntries(headers.map((key, i) => [key, (values[i] || '').trim()])));
+    function safe(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[char]));
+    }
+
+    function validAffiliateUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && url.hostname === 'meli.la' && /^\/[a-z0-9]+$/i.test(url.pathname);
+      } catch {
+        return false;
       }
+    }
 
-      function categoryOf(title) {
-        const value = title.toLocaleLowerCase('pt-BR');
-        if (/kit|conjunto/.test(value)) return 'Kits e conjuntos';
-        if (/pulseira|bracelete/.test(value)) return 'Pulseiras';
-        if (/anel/.test(value)) return 'Anéis';
-        if (/pingente|escapulário/.test(value)) return 'Pingentes';
-        if (/corrente|colar|cordão|cordao/.test(value)) return 'Colares e correntes';
-        return 'Acessórios';
+    function validImageUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !['localhost','127.0.0.1'].includes(url.hostname);
+      } catch {
+        return false;
       }
+    }
 
-      function money(value) {
-        const number = Number(String(value || '').replace(',', '.'));
-        return Number.isFinite(number) ? number : null;
-      }
-
-      function safe(value) {
-        return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-      }
-
-      function render() {
-        const term = search.value.trim().toLocaleLowerCase('pt-BR');
-        const visible = products.filter(product =>
-          (!category.value || product.category === category.value) &&
-          (!term || (product.title + ' ' + product.category).toLocaleLowerCase('pt-BR').includes(term))
-        );
-        visible.sort((a, b) => {
-          const comparison = a.title.localeCompare(b.title, 'pt-BR');
-          return sort.value === 'name-desc' ? -comparison : comparison;
-        });
-        grid.innerHTML = visible.map(product => `
-          <article class="product">
-            <div class="product-top" aria-hidden="true"><span class="product-symbol">M</span></div>
-            <div class="product-body">
-              <span class="product-kicker">${safe(product.category)}</span>
-              <h3>${safe(product.title)}</h3>
-              <div class="price">Consulte preço e disponibilidade no anúncio</div>
-              <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>
-            </div>
-          </article>`).join('');
-        status.textContent = visible.length ? `${visible.length} escolha(s) na seleção MODAVO.` : 'Nenhum produto disponível com este filtro.';
-        empty.hidden = visible.length !== 0;
-      }
-
-      async function loadCatalog() {
-        try {
-          const response = await fetch(INVENTORY_URL, {cache:'no-store'});
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          const catalog = await response.json();
-          const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
-          const seen = new Set();
-          const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
-          products = rows.filter(row => {
-            const price = money(row.price);
-            const papApproval = row.pap_approval || {};
-            const papApproved = papApproval.source === 'PAP'
-              && papApproval.meta_key === '_modavo_publicacao_aprovada'
-              && String(papApproval.meta_value || '') === '1'
-              && /^\d+$/.test(String(papApproval.pap_id || '').trim())
-              && Boolean(String(papApproval.verified_at || '').trim())
-              && Boolean(String(papApproval.evidence_ref || '').trim());
-            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
-            const sourceTitle = String(row.title || '').trim();
-            const validProduct = Boolean(sourceTitle);
-            const itemId = String(row.item_id || '').trim().toUpperCase();
-            const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
-            const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!papApproved || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
-            seen.add(duplicateKey);
-            return true;
-          }).map(row => {
-            const sourceTitle = String(row.title || '').trim();
-            const seoTitle = String(row.seo_title || '').trim();
-            const inferred = categoryOf(seoTitle || sourceTitle);
-            const savedCategory = String(row.category || '').trim();
-            const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
-            return {
-              title: seoTitle || sourceTitle,
-              sourceTitle,
-              url: row.affiliate_url || row.url,
-              price: money(row.price),
-              category: finalCategory
-            };
-          });
-          render();
-        } catch (error) {
-          status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
-          grid.innerHTML = '';
-          empty.hidden = false;
-          console.error('Falha ao carregar seleção MODAVO:', error);
-        }
-      }
-
-      [search, category, sort].forEach(control => {
-        control.addEventListener('input', render);
-        control.addEventListener('change', render);
+    function track(eventType, productId, pagePath) {
+      const payload = JSON.stringify({
+        event_type: eventType,
+        product_id: productId || null,
+        page_path: pagePath || location.pathname,
+        source: 'modavo-storefront'
       });
-      loadCatalog();
-    })();
-  </script>
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/events', new Blob([payload], {type:'application/json'}));
+      } else {
+        fetch('/api/events', {
+          method:'POST',
+          headers:{'content-type':'application/json'},
+          body:payload,
+          keepalive:true
+        }).catch(() => {});
+      }
+    }
+
+    function render() {
+      const term = search.value.trim().toLocaleLowerCase('pt-BR');
+      const visible = products.filter(product =>
+        (!category.value || product.category === category.value) &&
+        (!term || (product.title + ' ' + product.category + ' ' + (product.description || '')).toLocaleLowerCase('pt-BR').includes(term))
+      );
+      visible.sort((a,b) => {
+        const comparison = a.title.localeCompare(b.title, 'pt-BR');
+        return sort.value === 'name-desc' ? -comparison : comparison;
+      });
+
+      grid.innerHTML = visible.map(product => {
+        const image = validImageUrl(product.image_url)
+          ? '<img src="' + safe(product.image_url) + '" alt="' + safe(product.title) + '" loading="lazy" decoding="async">'
+          : '<span class="product-symbol" aria-hidden="true">M</span>';
+        return '<article class="product" data-product-id="' + safe(product.id) + '">' +
+          '<div class="product-top">' + image + '</div>' +
+          '<div class="product-body">' +
+            '<span class="product-kicker">' + safe(product.category) + ' · Mercado Livre</span>' +
+            '<h3>' + safe(product.title) + '</h3>' +
+            '<p class="price">' + safe(product.description || 'Confira detalhes, preço e disponibilidade diretamente no anúncio.') + '</p>' +
+            '<a class="product-link" href="' + safe(product.affiliate_url) + '" target="_blank" rel="sponsored nofollow noopener" data-product-click="' + safe(product.id) + '">VER NO MERCADO LIVRE ↗</a>' +
+          '</div></article>';
+      }).join('');
+
+      status.textContent = visible.length
+        ? visible.length + ' oferta(s) disponíveis na seleção MODAVO.'
+        : 'As ofertas individuais estão sendo preparadas para publicação.';
+      empty.hidden = visible.length !== 0;
+    }
+
+    async function loadCatalog() {
+      try {
+        const response = await fetch('/api/products', {cache:'no-store'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const catalog = await response.json();
+        const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
+        const seen = new Set();
+        products = rows.filter(row => {
+          const id = String(row.id || '').trim();
+          const title = String(row.title || '').trim();
+          const url = row.affiliate_url || row.url || '';
+          const marketplace = String(row.marketplace || 'mercado_livre').toLowerCase();
+          const published = row.status === 'published' || row.status === undefined;
+          const key = id || url;
+          if (!id || !title || marketplace !== 'mercado_livre' || !published || !validAffiliateUrl(url) || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).map(row => ({
+          id:String(row.id),
+          title:String(row.title).trim(),
+          description:String(row.description || '').trim(),
+          category:String(row.category || 'Acessórios').trim(),
+          affiliate_url:row.affiliate_url || row.url,
+          image_url:row.image_url || ''
+        }));
+        render();
+        if (catalog.primary_list_url) {
+          const list = document.getElementById('primary-list-link');
+          if (list && /^https:\/\/(www\.)?(mercadolivre\.com\.br|meli\.la)\//i.test(catalog.primary_list_url)) {
+            list.href = catalog.primary_list_url;
+            list.hidden = false;
+          }
+        }
+      } catch (error) {
+        status.textContent = 'Não foi possível carregar a seleção neste momento.';
+        grid.innerHTML = '';
+        empty.hidden = false;
+        console.error('Falha ao carregar catálogo MODAVO:', error);
+      }
+    }
+
+    grid.addEventListener('click', event => {
+      const link = event.target.closest('[data-product-click]');
+      if (link) track('product_click', link.getAttribute('data-product-click'));
+    });
+
+    [search, category, sort].forEach(control => {
+      control.addEventListener('input', render);
+      control.addEventListener('change', render);
+    });
+
+    track('page_view', null, location.pathname);
+    loadCatalog();
+  })();
+</script>
 </body>
 </html>
