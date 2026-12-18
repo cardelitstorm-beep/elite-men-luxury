@@ -2,80 +2,89 @@
 
 Vitrine digital masculina de curadoria e ofertas afiliadas.
 
-## Arquitetura vigente
+## Arquitetura
 
 - **Hospedagem e edge runtime:** Cloudflare Workers + Static Assets.
-- **Código e histórico:** este repositório GitHub.
-- **Catálogo e rastreamento:** Cloudflare D1 (schema em `migrations/0001_initial.sql`).
-- **Marketplace ativo na primeira fase:** Mercado Livre.
-- **Marketplace futuro:** Shopee, preparado como expansão posterior; não publicar ofertas Shopee nesta fase.
+- **Código, revisão e CI/CD:** GitHub.
+- **Persistência:** Cloudflare D1.
+- **Produto central:** cadastro independente de marketplace em `catalog_products`.
+- **Ofertas:** registros independentes em `marketplace_offers`, vinculados ao produto central.
+- **Marketplaces previstos:** Mercado Livre, Shopee e Amazon.
+- **Fase de lançamento:** somente Mercado Livre habilitado. Shopee e Amazon permanecem desativadas até validação própria de regras, links e integração.
+
+A relação produto/oferta permite que o mesmo produto tenha ofertas distintas por marketplace sem duplicar o cadastro central. Preço, vendedor, comissão, link de afiliado, disponibilidade, evidências e histórico pertencem à oferta, não ao produto central.
 
 ## Regras de publicação
 
-1. Publicar somente ofertas validadas pelo processo comercial da MODAVO.
-2. O link principal da vitrine é a lista pública oficial do Mercado Livre: https://meli.la/2DAvARU.
-3. O link da lista é o CTA prioritário da vitrine; links individuais reais são complementares e usados nos cards de destaque.
-4. Não converter nem presumir que uma URL comum seja link de afiliado individual.
-5. Preço e disponibilidade devem ser consultados no anúncio, pois podem mudar.
-6. O catálogo público não recebe dados internos de comissão, auditoria ou credenciais.
-7. Não usar integrações não autorizadas, scraping autenticado ou credenciais de API no código público.
+1. A publicação exige oferta aprovada, evidência HTTPS vigente e proveniência auditável.
+2. Na fase 1, somente ofertas Mercado Livre podem ser publicadas.
+3. Critérios mínimos Mercado Livre: preço de R$ 80,00; comissão de 12%; vendedor e origem de envio nacionais; link de afiliado Mercado Livre confirmado; ID externo/MLB único; evidência dentro da validade.
+4. Avaliação, política de devolução e garantia podem ser metadados de qualidade, mas não são critérios bloqueadores nesta versão.
+5. Qualquer dado obrigatório ausente, evidência vencida, divergência ou alteração incompatível bloqueia a publicação.
+6. O link principal da vitrine é a lista pública informada: https://meli.la/2DAvARU. Ele permanece acessível como CTA independente do catálogo individual.
+7. Links individuais reais e validados são complementares e usados nos cards.
+8. Preço e disponibilidade devem ser consultados no anúncio, pois podem mudar.
+9. Não colocar credenciais, comissões internas ou dados de auditoria no feed público.
+10. Não usar scraping autenticado nem credenciais de API no código público.
 
-## Estrutura
+## Estrutura principal
 
-- `public/index.html`: vitrine responsiva.
-- `public/catalogo-publico.json`: feed público inicial e configuração da lista principal.
-- `src/index.js`: API Worker para catálogo, health check e eventos.
-- `migrations/0001_initial.sql`: estrutura D1 de produtos e eventos.
-- `wrangler.jsonc`: configuração Cloudflare Workers + Static Assets.
-- `.github/workflows/deploy-cloudflare.yml`: implantação automática ao atualizar `main`.
+- `public/index.html`: vitrine responsiva; CTA principal para a lista oficial.
+- `public/catalogo-publico.json`: feed estático inicial, sem ofertas individuais aprovadas.
+- `src/index.js`: Worker API para health, catálogo e eventos.
+- `migrations/0001_initial.sql`: esquema legado, mantido para compatibilidade.
+- `migrations/0002_commercial_validation.sql`: campos e bloqueios legados.
+- `migrations/0003_product_offer_separation.sql`: modelo central produto/oferta, configuração dos marketplaces, histórico e eventos.
+- `scripts/validar_catalogo.py`: auditoria fail-closed do feed estático.
+- `tests/test_validacao_comercial.py`: testes da política do feed.
+- `wrangler.jsonc`: configuração Worker, Static Assets e binding D1.
+- `.github/workflows/cloudflare-static-assets.yml`: teste das migrations em SQLite e dry-run Wrangler.
+- `.github/workflows/catalogo-auditoria.yml`: auditoria do catálogo.
+- `.github/workflows/deploy-cloudflare.yml`: migrations remotas e deploy ao atualizar `main`.
 
-## Situação da estreia
+## Base comercial recebida
 
-A base oficial recebida em 17/12/2026 contém 75 produtos, identificados de R001 a R076, com R005 excluído. A lista pública principal foi fornecida: https://meli.la/2DAvARU. Os links individuais continuam complementares e só serão usados nos cards quando forem fornecidos e validados. Duplicidades R044, R065 e R074 permanecem pendentes de decisão.
+A base oficial informada contém 75 produtos, IDs R001–R076, com R005 excluído. A lista pública principal informada é https://meli.la/2DAvARU. R044, R065 e R074 permanecem como possíveis duplicidades aguardando decisão. Não publicar cards individuais sem links de afiliado gerados e validados.
 
-O catálogo individual permanece sem cards até que existam links individuais de afiliado confirmados. A vitrine encaminha o visitante para a lista oficial completa pelo CTA principal.
+## Preparação obrigatória do D1 remoto
 
-## Configuração obrigatória da Cloudflare
+O `database_id` real não pode ser inventado nem inferido. O campo permanece ausente até o banco ser criado na conta Cloudflare correta.
 
-### 1. Criar o banco D1 e registrar o ID real
-
-O banco D1 precisa ser criado antes do deploy. A configuração Wrangler exige `database_id`; ele não é gerado automaticamente por `wrangler deploy`.
-
-Na raiz do projeto, com Wrangler autenticado na conta Cloudflare, execute uma única vez:
+Na raiz do projeto, autenticado na conta Cloudflare correta:
 
 ```bash
 npx wrangler@4 login
 npx wrangler@4 d1 create modavo-db --binding DB --update-config
 ```
 
-O comando cria o banco remoto e atualiza `wrangler.jsonc` com o UUID verdadeiro. Faça commit desse arquivo atualizado na branch de produção. Não use ID fictício ou de outro projeto.
+O comando cria o banco e grava o UUID real em `wrangler.jsonc`. Revise e faça commit desse arquivo. Não copie IDs de outros ambientes.
 
-### 2. Configurar os secrets do GitHub
+No GitHub, cadastre em **Settings → Secrets and variables → Actions**:
 
-No repositório, abra **Settings → Secrets and variables → Actions → New repository secret** e cadastre:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
 
-- `CLOUDFLARE_API_TOKEN`: token de API da conta com acesso ao Worker e ao D1.
-- `CLOUDFLARE_ACCOUNT_ID`: ID da conta Cloudflare onde o Worker e o D1 serão criados.
+Nunca coloque o token no código, em arquivos do repositório ou nesta conversa. A implantação deve usar um token restrito ao Worker e ao D1 da MODAVO.
 
-Como a primeira implantação pode criar o Worker e o D1 automaticamente, a credencial inicial precisa de **Workers Admin** e **D1 Admin** no escopo da conta. Depois que os recursos existirem, reduza a credencial de implantação para **Workers Editor** no Worker MODAVO e **D1 Edit** no banco MODAVO, se a operação de migration exigir acesso direto ao banco. Não conceda permissões de DNS ou de outras zonas se não formos configurar domínio personalizado nesta etapa.
+## Ordem de implantação
 
-Nunca coloque o token no código, em arquivos do repositório ou nesta conversa. A documentação da Cloudflare distingue criação de recursos (Admin) de implantação de Worker existente (Editor) e acesso direto a D1.
+1. Revisar e aprovar o PR.
+2. Criar D1 e registrar o `database_id` real.
+3. Configurar os dois secrets no GitHub.
+4. Mesclar o PR para `main`.
+5. O workflow aplica as migrations remotas antes do deploy do Worker.
+6. Confirmar o workflow concluído e testar a URL real do Worker.
 
-### 3. Publicar e aplicar a migration
+O deploy falha de propósito se faltar token, account ID ou database ID. Não remover essas verificações para “forçar” publicação.
 
-Depois de criar o D1, registrar o `database_id` real no `wrangler.jsonc`, configurar os secrets e mesclar o PR para `main`, o workflow `Deploy MODAVO to Cloudflare Workers` publica o Worker e os Static Assets e aplica a migration remota. O workflow verifica a existência do ID antes de tentar o deploy. Também pode ser iniciado manualmente em **Actions → Deploy MODAVO to Cloudflare Workers → Run workflow**, selecionando `main`.
+## Aceitação em produção
 
-### 4. Validar em produção
+- `/api/health`: `ok: true`, `databaseConfigured: true`, `databaseReady: true` e modelo central produto/oferta.
+- `/api/products`: somente ofertas publicadas, aprovadas, vigentes, ligadas a produto central e marketplace habilitado.
+- Página inicial: CTA da lista principal visível mesmo quando o D1 estiver indisponível; cards individuais dependem da API D1.
+- `/api/events`: eventos persistidos em `storefront_events`.
+- Confirmar clique e atribuição afiliada na plataforma de origem antes de declarar operação comercial validada.
 
-Após o deploy, testar:
+## Comportamento sem D1
 
-- `/api/health`: deve responder `ok: true`, `databaseConfigured: true` e `databaseReady: true`.
-- `/api/products`: deve responder com catálogo e `primary_list_url`.
-- Página inicial: deve carregar e exibir o botão da lista oficial.
-- `/api/events`: deve aceitar eventos e informar `stored: true`.
-
-Não anunciar a vitrine como pronta enquanto os testes de produção e o rastreamento do link de afiliado não forem confirmados.
-
-## Fallback sem D1
-
-O Worker mantém fallback para o feed estático enquanto o binding D1 não estiver configurado. Nesse estado, a página pode carregar o link principal, mas analytics não é persistido e o catálogo de produtos não usa o banco. Esse modo é apenas contingência, não a configuração final de produção.
+Sem binding ou sem esquema D1 válido, endpoints da API respondem com erro HTTP 503 e não publicam cards por fallback. Os arquivos estáticos ainda podem servir a página e o CTA da lista principal. Esse modo não equivale a produção operacional.
