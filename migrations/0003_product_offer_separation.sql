@@ -71,6 +71,10 @@ CREATE TABLE IF NOT EXISTS offer_validation_history (
   source_snapshot_hash TEXT,
   validation_version TEXT,
   validated_by TEXT,
+  validated_at TEXT,
+  source_commit TEXT,
+  source_branch TEXT,
+  source_environment TEXT,
   notes TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY(offer_id) REFERENCES marketplace_offers(id)
@@ -131,7 +135,7 @@ WHEN NEW.status='published' AND (
  OR NEW.source_environment IS NULL OR trim(NEW.source_environment)=''
  OR NEW.source_branch IS NULL OR trim(NEW.source_branch)=''
  OR NEW.source_environment IS NULL OR trim(NEW.source_environment)=''
- OR NOT EXISTS(SELECT 1 FROM offer_validation_history h WHERE h.offer_id=NEW.id AND h.outcome='approved' AND h.source_snapshot_hash=NEW.source_snapshot_hash AND h.validation_version=NEW.validation_version AND h.evidence_url=NEW.evidence_url AND h.validated_by=NEW.validated_by)
+ OR NOT EXISTS(SELECT 1 FROM offer_validation_history h WHERE h.offer_id=NEW.id AND h.outcome='approved' AND h.source_snapshot_hash=NEW.source_snapshot_hash AND h.validation_version=NEW.validation_version AND h.evidence_url=NEW.evidence_url AND h.validated_by=NEW.validated_by AND h.validated_at=NEW.validated_at AND h.source_commit=NEW.source_commit AND h.source_branch=NEW.source_branch AND h.source_environment=NEW.source_environment)
  OR NOT EXISTS(SELECT 1 FROM catalog_products p WHERE p.id=NEW.product_id)
 )
 BEGIN SELECT RAISE(ABORT,'offer_commercial_validation_required'); END;
@@ -162,7 +166,7 @@ WHEN NEW.status='published' AND (
  OR NEW.source_commit IS NULL OR trim(NEW.source_commit)=''
  OR NEW.source_branch IS NULL OR trim(NEW.source_branch)=''
  OR NEW.source_environment IS NULL OR trim(NEW.source_environment)=''
- OR NOT EXISTS(SELECT 1 FROM offer_validation_history h WHERE h.offer_id=NEW.id AND h.outcome='approved' AND h.source_snapshot_hash=NEW.source_snapshot_hash AND h.validation_version=NEW.validation_version AND h.evidence_url=NEW.evidence_url AND h.validated_by=NEW.validated_by)
+ OR NOT EXISTS(SELECT 1 FROM offer_validation_history h WHERE h.offer_id=NEW.id AND h.outcome='approved' AND h.source_snapshot_hash=NEW.source_snapshot_hash AND h.validation_version=NEW.validation_version AND h.evidence_url=NEW.evidence_url AND h.validated_by=NEW.validated_by AND h.validated_at=NEW.validated_at AND h.source_commit=NEW.source_commit AND h.source_branch=NEW.source_branch AND h.source_environment=NEW.source_environment)
  OR (NEW.price_brl IS NOT OLD.price_brl OR NEW.commission_percent IS NOT OLD.commission_percent OR NEW.seller_name IS NOT OLD.seller_name OR NEW.seller_country IS NOT OLD.seller_country OR NEW.shipping_origin IS NOT OLD.shipping_origin OR NEW.affiliate_url IS NOT OLD.affiliate_url OR NEW.evidence_url IS NOT OLD.evidence_url OR NEW.evidence_valid_until IS NOT OLD.evidence_valid_until OR NEW.external_id IS NOT OLD.external_id) AND NEW.source_snapshot_hash IS OLD.source_snapshot_hash
  OR NOT EXISTS(SELECT 1 FROM catalog_products p WHERE p.id=NEW.product_id)
 )
