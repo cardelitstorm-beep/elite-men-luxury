@@ -1,0 +1,112 @@
+name: Importar MODAVO em D1 staging
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar_staging:
+        description: "Confirmo criar/usar somente o D1 modavo-staging e publicar somente o Worker modavo-staging."
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  import-staging:
+    if: inputs.confirmar_staging == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validar credenciais Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Secret CLOUDFLARE_API_TOKEN ausente"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Secret CLOUDFLARE_ACCOUNT_ID ausente"; exit 1; }
+      - name: Localizar ou criar exclusivamente o D1 modavo-staging
+        id: d1
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          LIST="$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API")"
+          echo "$LIST" | jq -e '.success == true' >/dev/null
+          COUNT="$(echo "$LIST" | jq '[.result[] | select(.name == "modavo-staging")] | length')"
+          if [ "$COUNT" -eq 0 ]; then
+            CREATED="$(curl --fail-with-body --silent --show-error -X POST "$API" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data '{"name":"modavo-staging"}')"
+            echo "$CREATED" | jq -e '.success == true' >/dev/null
+            DB_ID="$(echo "$CREATED" | jq -r '.result.uuid')"
+          elif [ "$COUNT" -eq 1 ]; then
+            DB_ID="$(echo "$LIST" | jq -r '[.result[] | select(.name == "modavo-staging")][0].uuid')"
+          else
+            echo "::error::Mais de um banco modavo-staging; abortando."
+            exit 1
+          fi
+          test -n "$DB_ID" && test "$DB_ID" != "null"
+          jq --arg id "$DB_ID" '.env.staging.d1_databases[0].database_id=$id' wrangler.jsonc > wrangler.jsonc.tmp
+          mv wrangler.jsonc.tmp wrangler.jsonc
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+      - name: Aplicar migrations no D1 staging
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 d1 migrations apply modavo-staging --remote --env staging --config wrangler.jsonc
+      - name: Gerar lote e relatório de reconciliação
+        run: |
+          node scripts/importar_catalogo_staging.mjs --output /tmp/modavo-import-1.sql --report /tmp/modavo-import-1.json
+          cat /tmp/modavo-import-1.json
+          jq -e '.source_rows == 146 and .expected_imported == 94 and .expected_quarantined == 52' /tmp/modavo-import-1.json
+      - name: Executar primeira importação no D1 staging
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 d1 execute modavo-staging --remote --env staging --file=/tmp/modavo-import-1.sql --config wrangler.jsonc
+      - name: Executar segunda importação e provar idempotência
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          node scripts/importar_catalogo_staging.mjs --output /tmp/modavo-import-2.sql --report /tmp/modavo-import-2.json
+          RUN2="$(jq -r '.run_id' /tmp/modavo-import-2.json)"
+          npx --yes wrangler@4 d1 execute modavo-staging --remote --env staging --file=/tmp/modavo-import-2.sql --config wrangler.jsonc
+          CHECK="$(npx --yes wrangler@4 d1 execute modavo-staging --remote --env staging --command "SELECT CASE WHEN (SELECT COUNT(*) FROM catalog_products)=94 AND (SELECT COUNT(*) FROM marketplace_offers)=94 AND (SELECT COUNT(*) FROM modavo_import_rows)=146 AND (SELECT COUNT(*) FROM modavo_import_quarantine)=52 AND (SELECT COUNT(*) FROM marketplace_offers WHERE status='published' OR validation_status='approved')=0 AND (SELECT COUNT(*) FROM marketplace_offers WHERE affiliate_link_verified<>0 OR commission_percent IS NOT NULL)=0 AND (SELECT COUNT(*) FROM modavo_import_run_rows WHERE run_id='$RUN2' AND action='already_seen')=146 AND (SELECT COUNT(*) FROM modavo_import_rows r JOIN marketplace_offers o ON o.id=r.offer_id WHERE r.disposition='imported' AND r.original_affiliate_url IS NOT o.affiliate_url)=0 THEN 'MODAVO_STAGING_IDEMPOTENCY_OK' ELSE 'MODAVO_STAGING_IDEMPOTENCY_FAILED' END AS result;" --json --config wrangler.jsonc)"
+          echo "$CHECK"
+          echo "$CHECK" | grep -q "MODAVO_STAGING_IDEMPOTENCY_OK"
+      - name: Publicar somente o Worker de staging
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --env staging --config wrangler.jsonc
+      - name: Validar health, catálogo de preview, vitrine e eventos
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          SUBDOMAIN="$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain')"
+          test -n "$SUBDOMAIN" && test "$SUBDOMAIN" != "null"
+          BASE="https://modavo-staging.$SUBDOMAIN.workers.dev"
+          HEALTH="$(curl --fail-with-body --silent --show-error "$BASE/api/health")"
+          echo "$HEALTH" | jq -e '.ok == true and .databaseReady == true'
+          PREVIEW="$(curl --fail-with-body --silent --show-error "$BASE/api/preview/products")"
+          echo "$PREVIEW" | jq -e '.preview == true and (.products | length) == 94 and all(.products[]; .status == "draft" and .validation_status == "pending" and (has("affiliate_url") | not))'
+          PUBLIC="$(curl --fail-with-body --silent --show-error "$BASE/api/products")"
+          echo "$PUBLIC" | jq -e '(.products | length) == 0'
+          curl --fail-with-body --silent --show-error "$BASE/?preview=1" | grep -q "EM VALIDAÇÃO"
+          PAGE_EVENT="$(curl --fail-with-body --silent --show-error -X POST "$BASE/api/events" -H "Content-Type: application/json" --data '{"event_type":"page_view","page_path":"/?preview=1","source":"staging-e2e"}')"
+          echo "$PAGE_EVENT" | jq -e '.accepted == true and .stored == true'
+          DRAFT_PRODUCT="$(echo "$PREVIEW" | jq -r '.products[0].product_id')"
+          DRAFT_OFFER="$(echo "$PREVIEW" | jq -r '.products[0].id')"
+          CLICK="$(curl --silent --show-error -o /tmp/draft-click.json -w "%{http_code}" -X POST "$BASE/api/events" -H "Content-Type: application/json" --data "{\"event_type\":\"product_click\",\"product_id\":\"$DRAFT_PRODUCT\",\"offer_id\":\"$DRAFT_OFFER\",\"page_path\":\"/?preview=1\",\"source\":\"staging-e2e\"}")"
+          test "$CLICK" = "404"
+          echo "MODAVO_STAGING_E2E_OK $BASE"
