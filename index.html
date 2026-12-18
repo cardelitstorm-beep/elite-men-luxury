@@ -243,10 +243,11 @@
       }
     }
 
-    function track(eventType, productId, pagePath) {
+    function track(eventType, productId, offerId, pagePath) {
       const payload = JSON.stringify({
         event_type: eventType,
         product_id: productId || null,
+        offer_id: offerId || null,
         page_path: pagePath || location.pathname,
         source: 'modavo-storefront'
       });
@@ -282,8 +283,8 @@
           '<div class="product-body">' +
             '<span class="product-kicker">' + safe(product.category) + ' · Mercado Livre</span>' +
             '<h3>' + safe(product.title) + '</h3>' +
-            '<p class="price">' + safe(product.description || 'Confira detalhes, preço e disponibilidade diretamente no anúncio.') + '</p>' +
-            '<a class="product-link" href="' + safe(product.affiliate_url) + '" target="_blank" rel="sponsored nofollow noopener" data-product-click="' + safe(product.id) + '">VER NO MERCADO LIVRE ↗</a>' +
+            '<p class="price">' + safe(product.price_brl != null ? new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(product.price_brl) : 'Consulte preço e disponibilidade no anúncio.') + '</p>' +
+            '<a class="product-link" href="' + safe(product.affiliate_url) + '" target="_blank" rel="sponsored nofollow noopener" data-product-click="' + safe(product.product_id) + '" data-offer-id="' + safe(product.id) + '">VER NO MERCADO LIVRE ↗</a>' +
           '</div></article>';
       }).join('');
 
@@ -312,11 +313,13 @@
           return true;
         }).map(row => ({
           id:String(row.id),
+          product_id:String(row.product_id || ''),
           title:String(row.title).trim(),
           description:String(row.description || '').trim(),
           category:String(row.category || 'Acessórios').trim(),
           affiliate_url:row.affiliate_url || row.url,
-          image_url:row.image_url || ''
+          image_url:row.image_url || '',
+          price_brl:row.price_brl == null ? null : Number(row.price_brl)
         }));
         render();
         if (catalog.primary_list_url) {
@@ -336,7 +339,7 @@
 
     grid.addEventListener('click', event => {
       const link = event.target.closest('[data-product-click]');
-      if (link) track('product_click', link.getAttribute('data-product-click'));
+      if (link) track('product_click', link.getAttribute('data-product-click'), link.getAttribute('data-offer-id'));
     });
 
     [search, category, sort].forEach(control => {
