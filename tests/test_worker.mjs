@@ -27,7 +27,11 @@ const db={
         if (sql.includes("setting_value")) return {setting_value:"https://meli.la/2DAvARU"};
         return {ok:1};
       },
-      all: async () => ({results:[{
+      all: async () => ({results: sql.includes("status='draft'") ? [{
+        id:"ODRAFT",product_id:"PDRAFT",marketplace:"mercado_livre",title:"Corrente em staging",
+        description:"",category:"Colares e correntes",image_url:null,status:"draft",
+        validation_status:"pending",price_brl:99
+      }] : [{
         id:"O001",product_id:"P001",marketplace:"mercado_livre",title:"Corrente teste",
         description:"Descrição",category:"Colares e correntes",affiliate_url:"https://meli.la/abc123",
         image_url:null,status:"published",price_brl:99,commission_percent:12
@@ -57,6 +61,20 @@ const productQuery=sqlCalls.find(sql=>sql.includes("FROM marketplace_offers o"))
 assert.ok(productQuery.includes("validation_status='approved'"));
 assert.ok(productQuery.includes("ms.enabled=1"));
 assert.ok(productQuery.includes("date(o.evidence_valid_until)>=date('now')"));
+
+
+response=await worker.fetch(request("/api/preview/products"),env);
+assert.equal(response.status,404,"preview drafts must be hidden outside staging");
+response=await worker.fetch(request("/api/preview/products"),{...env,MODAVO_PREVIEW_MODE:"true"});
+assert.equal(response.status,200);
+payload=await response.json();
+assert.equal(payload.preview,true);
+assert.equal(payload.products[0].status,"draft");
+assert.equal(payload.products[0].validation_status,"pending");
+assert.equal(payload.products[0].id,"ODRAFT");
+assert.equal("affiliate_url" in payload.products[0],false,"preview must not expose affiliate URLs");
+const previewQuery=sqlCalls.find(sql=>sql.includes("status='draft'"));
+assert.ok(previewQuery.includes("validation_status='pending'"));
 
 response=await worker.fetch(request("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({event_type:"product_click",product_id:"P001",offer_id:"O001",page_path:"/",source:"test"})}),env);
 assert.equal(response.status,202);
