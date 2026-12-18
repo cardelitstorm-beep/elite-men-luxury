@@ -23,7 +23,7 @@ WHEN NEW.status='published' AND (
  OR NEW.image_url IS NULL OR NEW.image_url NOT LIKE 'https://%' OR instr(substr(NEW.image_url,9),'/')=0
  OR NEW.evidence_url IS NULL OR NEW.evidence_url NOT LIKE 'https://%' OR instr(substr(NEW.evidence_url,9),'/')=0
  OR NEW.evidence_valid_until IS NULL OR date(NEW.evidence_valid_until) IS NULL OR date(NEW.evidence_valid_until)<date('now')
- OR NEW.source_snapshot_hash IS NULL OR NEW.source_snapshot_hash NOT GLOB 'sha256:[0-9a-f]*' OR length(NEW.source_snapshot_hash)<>71
+ OR NEW.source_snapshot_hash IS NULL OR substr(NEW.source_snapshot_hash,1,7)<>'sha256:' OR length(NEW.source_snapshot_hash)<>71 OR substr(NEW.source_snapshot_hash,8) GLOB '*[^0-9a-f]*'
  OR NEW.validation_version IS NULL OR trim(NEW.validation_version)=''
  OR NEW.validated_at IS NULL OR trim(NEW.validated_at)=''
  OR NEW.validated_by IS NULL OR trim(NEW.validated_by)=''
