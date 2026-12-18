@@ -19,3 +19,9 @@ assert.match(html, /price_brl:\s*row\.price_brl\s*==\s*null\s*\?\s*null\s*:\s*Nu
 assert.match(html, /product\.price_brl\s*!=\s*null\s*\?\s*new Intl\.NumberFormat/);
 
 console.log("OK: storefront sends product_id + offer_id and renders D1 price.");
+
+assert.match(html, /new URLSearchParams\(location\.search\)\.get\('preview'\) === '1'/);
+assert.match(html, /api\/preview\/products/);
+assert.match(html, /EM VALIDAÇÃO · LINK COMERCIAL BLOQUEADO/);
+assert.match(html, /row\.status === 'draft' && row\.validation_status === 'pending'/);
+console.log("OK: preview de staging exibe rascunhos sem CTA comercial.");
