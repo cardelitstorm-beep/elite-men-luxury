@@ -1,9 +1,9 @@
 name: Validar catálogo MODAVO
 on:
   push:
-    paths: ['public/**','index.html','src/**','migrations/**','scripts/**','tests/**','.github/workflows/catalogo-auditoria.yml']
+    paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','.github/workflows/catalogo-auditoria.yml']
   pull_request:
-    paths: ['public/**','index.html','src/**','migrations/**','scripts/**','tests/**','.github/workflows/catalogo-auditoria.yml']
+    paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','.github/workflows/catalogo-auditoria.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,13 +13,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.x'}
+        with:
+          python-version: '3.x'
       - name: Testes unitários da validação comercial
         run: python -m unittest discover -s tests -v
       - name: Validar catálogo público
         run: python scripts/validar_catalogo.py
-      - name: Verificar gate do Worker e D1
+      - name: Verificar gate da API e do D1
         run: |
-          grep -q validation_status src/index.js
-          grep -q product_validation_history migrations/0002_commercial_validation.sql
-          echo "Gate comercial, API e histórico verificados."
+          grep -q "validation_status='approved'" src/index.js
+          grep -q "marketplace_offers" src/index.js
+          grep -q "catalog_products" src/index.js
+          grep -q "date(o.evidence_valid_until)>=date('now')" src/index.js
+          grep -q "offer_validation_history" migrations/0003_product_offer_separation.sql
+          grep -q "storefront_events" migrations/0003_product_offer_separation.sql
+          echo "API, evidência vigente, histórico e modelo produto/oferta verificados."
