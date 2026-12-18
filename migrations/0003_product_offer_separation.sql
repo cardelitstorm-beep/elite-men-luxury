@@ -91,22 +91,9 @@ INSERT OR IGNORE INTO marketplace_offers(
  validated_at,validated_by,created_at,updated_at
 )
 SELECT
- id,id,marketplace,external_id,title,affiliate_url,image_url,affiliate_link_verified,
+ id,id,marketplace,CASE WHEN external_id IS NOT NULL AND (SELECT COUNT(*) FROM products p2 WHERE p2.marketplace=products.marketplace AND p2.external_id=products.external_id)=1 THEN external_id ELSE NULL END,title,affiliate_url,image_url,affiliate_link_verified,
  price_brl,commission_percent,rating,seller_name,seller_country,shipping_origin,
- CASE WHEN status='published'
-   AND validation_status='approved'
-   AND price_brl >= 80 AND commission_percent >= 12
-   AND seller_name IS NOT NULL AND trim(seller_name) <> ''
-   AND seller_country='BR' AND shipping_origin='BR'
-   AND affiliate_link_verified=1
-   AND evidence_url LIKE 'https://%'
-   AND evidence_valid_until IS NOT NULL
-   AND date(evidence_valid_until) >= date('now')
-   AND validated_at IS NOT NULL AND validated_by IS NOT NULL
-   AND affiliate_url LIKE 'https://meli.la/%'
-   THEN 'published'
-   WHEN status='published' THEN 'paused'
-   ELSE status END,
+ CASE WHEN status='published' THEN 'paused' ELSE status END,
  CASE WHEN validation_status='approved' THEN 'approved'
       WHEN validation_status='rejected' THEN 'rejected' ELSE 'pending' END,
  validation_notes,evidence_url,evidence_valid_until,validated_at,validated_by,
@@ -148,15 +135,15 @@ CREATE TRIGGER IF NOT EXISTS marketplace_offers_publication_update
 BEFORE UPDATE ON marketplace_offers
 WHEN NEW.status='published' AND (
  COALESCE((SELECT enabled FROM marketplace_settings WHERE marketplace=NEW.marketplace),0) <> 1
- OR NEW.marketplace <> 'mercado_livre'
+ OR NEW.marketplace IS NOT 'mercado_livre'
  OR NEW.validation_status <> 'approved'
  OR NEW.external_id IS NULL OR trim(NEW.external_id)=''
  OR NEW.price_brl IS NULL OR NEW.price_brl < 80
  OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12
  OR (NEW.rating IS NOT NULL AND (NEW.rating < 0 OR NEW.rating > 5))
  OR NEW.seller_name IS NULL OR trim(NEW.seller_name)=''
- OR NEW.seller_country <> 'BR'
- OR NEW.shipping_origin <> 'BR'
+ OR NEW.seller_country IS NOT 'BR'
+ OR NEW.shipping_origin IS NOT 'BR'
  OR NEW.affiliate_url NOT LIKE 'https://meli.la/%'
  OR instr(NEW.affiliate_url,' ') > 0
  OR NEW.evidence_url IS NULL OR NEW.evidence_url NOT LIKE 'https://%'
