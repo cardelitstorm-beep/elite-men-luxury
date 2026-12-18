@@ -104,6 +104,16 @@ SELECT
  created_at,updated_at
 FROM products;
 
+-- Preserva a trilha legada, mas sem convertê-la em aprovação auditável nova.
+INSERT INTO offer_validation_history(
+ offer_id,outcome,criteria_json,evidence_url,notes,created_at
+)
+SELECT h.product_id,h.outcome,h.criteria_json,h.evidence_url,
+ 'Histórico migrado do modelo legado; exige nova validação para republicação.',
+ h.created_at
+FROM product_validation_history h
+INNER JOIN marketplace_offers o ON o.id=h.product_id;
+
 -- Gate único: somente ofertas aprovadas, nacionais, com evidência vigente,
 -- vinculadas a produto central e a marketplace explicitamente habilitado.
 CREATE TRIGGER IF NOT EXISTS marketplace_offers_publication_insert
