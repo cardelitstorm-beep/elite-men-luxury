@@ -9,14 +9,18 @@ assert.equal(parsed.length, 146, "146 linhas devem ser lidas sem quebrar campos 
 const result = buildImport(inventory, audit, {runId:"test-run-001"});
 assert.equal(result.report.source_rows, 146);
 assert.equal(result.report.expected_imported, 94);
+assert.equal(result.report.rows_with_mlb, 104);
+assert.equal(result.report.rows_without_mlb, 42);
+assert.equal(result.report.mlb_occurrences, 105);
+assert.equal(result.report.unique_mlbs, 103);
 assert.equal(result.report.expected_quarantined, 52);
 assert.deepEqual(result.report.reason_counts, {
-  missing_mlb:40,
+  missing_mlb:36,
   missing_affiliate_url:1,
   missing_title:1,
   conflict_multi_mlb:1,
   duplicate_external_id:4,
-  excluded_commercial:5
+  excluded_commercial:9
 });
 assert.ok(result.report.quarantined.some(row => row.id_link === "043" && row.reason === "missing_affiliate_url"));
 assert.ok(result.report.quarantined.some(row => row.id_link === "128" && row.reason === "conflict_multi_mlb"));
