@@ -18,7 +18,7 @@ jobs:
       - name: Verify Worker, static bundle, and D1 commercial schema
         run: |
           python - <<'PY'
-          import json
+          import json, sqlite3
           from pathlib import Path
           config=json.loads(Path("wrangler.jsonc").read_text())
           assert config["name"]=="modavo"
@@ -32,11 +32,27 @@ jobs:
           worker=Path("src/index.js").read_text()
           for route in ("/api/health","/api/products","/api/events"): assert route in worker
           assert "validation_status='approved'" in worker
-          migration=Path("migrations/0001_initial.sql").read_text()
-          assert "CREATE TABLE IF NOT EXISTS products" in migration
-          commercial=Path("migrations/0002_commercial_validation.sql").read_text()
-          for term in ("product_validation_history","products_require_commercial_approval","price_brl","commission_percent","shipping_origin"): assert term in commercial
-          print("Cloudflare Worker, D1 e bloqueio de anúncios não aprovados verificados.")
+          db=sqlite3.connect(":memory:")
+          db.executescript(Path("migrations/0001_initial.sql").read_text())
+          db.executescript(Path("migrations/0002_commercial_validation.sql").read_text())
+          columns="id,marketplace,external_id,title,category,affiliate_url,status,price_brl,commission_percent,rating,seller_name,seller_country,shipping_origin,return_policy_verified,warranty_verified,affiliate_link_verified,evidence_url,evidence_valid_until,validation_status,validated_at,validated_by"
+          values=("T001","mercado_livre","MLB123","Produto teste","Colares e correntes","https://meli.la/abc123","published",99,12,4.5,"Loja BR","BR","BR",1,1,1,"https://evidence.example/a","2099-12-31","approved","2026-12-18T00:00:00Z","MODAVO-AUDIT")
+          marks=",".join("?" for _ in values)
+          db.execute(f"INSERT INTO products ({columns}) VALUES ({marks})",values)
+          for change in (("price_brl",50),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01")):
+              try:
+                  db.execute(f"UPDATE products SET {change[0]}=? WHERE id='T001'",(change[1],))
+                  raise AssertionError("O banco aceitou alteração que deveria reprovar: "+change[0])
+              except sqlite3.IntegrityError:
+                  db.rollback()
+                  db.execute(f"UPDATE products SET {change[0]}=? WHERE id='T001'",(values[columns.split(",").index(change[0])],))
+          try:
+              bad=list(values); bad[0]="T002"; bad[7]=None
+              db.execute(f"INSERT INTO products ({columns}) VALUES ({marks})",bad)
+              raise AssertionError("O banco aceitou anúncio sem preço")
+          except sqlite3.IntegrityError:
+              db.rollback()
+          print("Migrations D1 executadas em SQLite; bloqueios de publicação e alterações inválidas confirmados.")
           PY
       - name: Wrangler deploy dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
