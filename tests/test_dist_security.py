@@ -52,15 +52,56 @@ def test_blocks_duplicate_entries(tmp_path: Path) -> None:
         build_public_dist(tmp_path, tmp_path / "dist", ["index.html", "index.html"])
 
 
-def test_rejects_non_empty_or_invalid_catalog_and_preserves_dist(tmp_path: Path) -> None:
-    make_public_inputs(tmp_path, products='[{"id":"146"}]')
+def test_accepts_valid_affiliate_product_and_preserves_original_url(tmp_path: Path) -> None:
+    affiliate_url = "https://meli.la/AbC123"
+    products = '[{"id":"MLB1234567890","title":"Corrente masculina grumet","affiliate_url":"' + affiliate_url + '","category":"Colares e correntes"}]'
+    make_public_inputs(tmp_path, products=products)
+    dist = tmp_path / "dist"
+
+    copied = build_public_dist(tmp_path, dist, ["index.html", "catalogo-publico.json"])
+
+    assert set(copied) == {"index.html", "catalogo-publico.json"}
+    published = __import__("json").loads((dist / "catalogo-publico.json").read_text(encoding="utf-8"))
+    assert published["products"][0]["affiliate_url"] == affiliate_url
+    assert "price" not in published["products"][0]
+    assert "commission_percent" not in published["products"][0]
+
+
+@pytest.mark.parametrize(
+    ("product", "message"),
+    [
+        ({"title": "Corrente", "affiliate_url": "https://meli.la/abc123"}, "identificador"),
+        ({"id": "MLB1", "affiliate_url": "https://meli.la/abc123"}, "título"),
+        ({"id": "MLB1", "title": "Corrente"}, "link afiliado"),
+        ({"id": "MLB1", "title": "Corrente", "affiliate_url": "https://example.com/abc"}, "link afiliado inválido"),
+        ({"id": "MLB1", "title": "Corrente", "affiliate_url": "https://meli.la/abc123", "commission_percent": 15}, "comissão"),
+    ],
+)
+def test_rejects_invalid_public_product_and_preserves_dist(
+    tmp_path: Path, product: dict[str, str], message: str
+) -> None:
+    import json
+
+    make_public_inputs(tmp_path, products=json.dumps([product]))
     dist = tmp_path / "dist"
     dist.mkdir()
     marker = dist / "previous.html"
     marker.write_text("PRESERVAR", encoding="utf-8")
-    with pytest.raises(ValueError, match="products"):
+
+    with pytest.raises(ValueError, match=message):
         build_public_dist(tmp_path, dist, ["index.html", "catalogo-publico.json"])
+
     assert marker.read_text(encoding="utf-8") == "PRESERVAR"
+
+
+def test_rejects_duplicate_public_product_ids(tmp_path: Path) -> None:
+    products = (
+        '[{"id":"MLB1","title":"Corrente A","affiliate_url":"https://meli.la/abc123"},'
+        '{"id":"mlb1","title":"Corrente B","affiliate_url":"https://meli.la/def456"}]'
+    )
+    make_public_inputs(tmp_path, products=products)
+    with pytest.raises(ValueError, match="duplicado"):
+        build_public_dist(tmp_path, tmp_path / "dist", ["catalogo-publico.json"])
 
 
 def test_missing_asset_does_not_destroy_previous_dist(tmp_path: Path) -> None:
