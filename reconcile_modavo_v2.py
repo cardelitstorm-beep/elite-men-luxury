@@ -56,8 +56,13 @@ def write_urls_evidence(path:Path,ig:dict,ag:dict)->list[dict[str,str]]:
  rows=[];seen=set()
  def add(rid,url,origin):
   if not url:return
-  key=(rid,url,origin)
-  if key in seen:return
+  key=(rid,url)
+  if key in seen:
+   for existing in rows:
+    if (existing["id_modavo"],existing["url"])==key:
+     origins=existing["origem_registro"].split("|")
+     if origin not in origins:existing["origem_registro"] += "|"+origin
+     return
   seen.add(key);rows.append({"id_modavo":rid,"url":url,"papel_observado":"NAO_CONFIRMADO","origem_registro":origin,"destino_confirmado":"DESTINO_NAO_CONFIRMADO","afiliado_confirmado":"PENDENTE_DE_VALIDACAO_AFILIADO","evidencia":"origem_historica_sem_validacao_ao_vivo","data_consulta":""})
  for rid in sorted(set(ig)|set(ag)):
   for inv in ig.get(rid,[]):
