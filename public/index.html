@@ -178,7 +178,7 @@ nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',f
 function normalizePilotId(value){
  const raw=String(value||'').trim().toUpperCase();
  const digits=raw.startsWith('R')?raw.slice(1):raw;
- if(!/^\d{1,3}$/.test(digits))return '';
+ if(!/^\d{3}$/.test(digits))return '';
  return 'R'+digits.padStart(3,'0');
 }
 function normalizeText(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
@@ -220,7 +220,7 @@ function parsePrice(value){
  let normalized=cleaned;
  if(comma&&dot){
   if(cleaned.lastIndexOf(',')>cleaned.lastIndexOf('.'))normalized=cleaned.replace(/\./g,'').replace(',','.');
-  else return null;
+  else normalized=cleaned.replace(/,/g,'');
  }else if(comma){
   if((cleaned.match(/,/g)||[]).length>1)return null;
   normalized=cleaned.replace(',','.');
