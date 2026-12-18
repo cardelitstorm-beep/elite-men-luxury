@@ -7,7 +7,7 @@ def good():
  return {
   "id":"O001","external_id":"MLB1234567890","title":"Corrente teste",
   "marketplace":"mercado_livre","status":"published","validation_status":"approved",
-  "affiliate_url":"https://meli.la/abc123","category":"Colares e correntes",
+  "affiliate_url":"https://meli.la/abc123","category":"Correntes e colares",
   "price_brl":89.9,"commission_percent":12,"rating":4.5,
   "seller_name":"Loja Teste","seller_country":"BR","shipping_origin":"BR",
   "affiliate_link_verified":True,"evidence_url":"https://example.com/evidence",
