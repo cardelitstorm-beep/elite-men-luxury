@@ -28,17 +28,36 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate Cloudflare credentials and D1 binding
+      - name: Resolve or create the real Cloudflare D1 database
+        id: d1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing GitHub secret CLOUDFLARE_API_TOKEN"; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing GitHub secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-          jq -e '.d1_databases[] | select(.binding == "DB" and .database_name == "modavo-db" and (.database_id | type == "string" and length > 0))' wrangler.jsonc >/dev/null || {
-            echo "::error::D1 database_id missing. Create modavo-db with wrangler d1 create and commit the generated wrangler.jsonc."
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Configure GitHub secret CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Configure GitHub secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          LIST="$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API")"
+          echo "$LIST" | jq -e '.success == true' >/dev/null
+          IDS="$(echo "$LIST" | jq -r '.result[] | select(.name == "modavo-db") | .uuid')"
+          COUNT="$(printf '%s\\n' "$IDS" | sed '/^$/d' | wc -l)"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "D1 modavo-db não existe na conta informada; criando agora."
+            CREATED="$(curl --fail-with-body --silent --show-error -X POST "$API" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data '{"name":"modavo-db"}')"
+            echo "$CREATED" | jq -e '.success == true' >/dev/null
+            DB_ID="$(echo "$CREATED" | jq -r '.result.uuid')"
+          elif [ "$COUNT" -eq 1 ]; then
+            DB_ID="$IDS"
+            echo "D1 modavo-db existente localizado; preservando o banco."
+          else
+            echo "::error::Mais de um D1 modavo-db encontrado; abortando para evitar banco ambíguo."
             exit 1
-          }
+          fi
+          test -n "$DB_ID" && test "$DB_ID" != "null"
+          jq --arg id "$DB_ID" '(.d1_databases[] | select(.binding == "DB" and .database_name == "modavo-db")).database_id = $id' wrangler.jsonc > wrangler.jsonc.tmp
+          mv wrangler.jsonc.tmp wrangler.jsonc
+          echo "D1 real associado ao binding DB para esta execução."
 
       - name: Apply D1 migrations before Worker deployment
         uses: cloudflare/wrangler-action@v4
