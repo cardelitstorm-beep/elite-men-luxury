@@ -14,7 +14,7 @@ Consolidar as bases históricas antes de montar o primeiro lote de 50 produtos p
 - `classificacao-33-produtos.json` — classificação de 33 registros históricos PAP em cinco categorias; não contém fotos nem links de afiliado.
 - `catalogo/classificacao_inventario.csv` — classificação histórica de parte do inventário.
 - `catalogo/candidatos_descobertos.csv` e `catalogo/pendencias_de_recuperacao.csv` — candidatos sem link afiliado original confirmado; não somar como produtos aprovados.
-- `pap/papafpro-export.csv` e `pap/registros-existentes-wordpress.csv` — quatro rascunhos PAP existentes.
+- Registros históricos de preparação — referências de quatro candidatos legados, sem dependência operacional ativa.
 - `pap/papafpro-lote-01-rascunhos.csv` e `pap/importacao-lote-01-pendente.csv` — quatro candidatos do lote histórico, sem foto e sem preço preenchidos.
 - `pap/validacao-lote-01-2026-12-12.csv` e `pap/candidatos-pesquisa-online.csv` — candidatos encontrados em pesquisa, ainda sem link afiliado e comissão confirmados.
 - `vendedores.csv`, `metricas.csv`, `PLANO_EXECUTIVO_PRIORIZACAO.md`, `PROCESSO_AUDITORIA.md` e `PROTOCOLO_LIBERACAO_RAPIDA.md` — contexto de vendedor, métricas, prioridades e bloqueios.
