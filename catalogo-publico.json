@@ -1,7 +1,49 @@
 {
-  "updatedAt": "2026-12-14",
-  "minimumCommission": 12,
-  "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
-  "products": [],
-  "publicationPolicy": "A vitrine só exibe registros com aprovação PAP verificada; ausência de evidência mantém o produto fora do catálogo."
+  "updatedAt": "2026-12-18",
+  "pricePolicy": "Preço e disponibilidade devem ser conferidos diretamente no anúncio original do Mercado Livre.",
+  "products": [
+    {
+      "id": "001",
+      "title": "Pulseira Masculina Grumet Flat 4mm Banhada a Ouro 18k",
+      "affiliate_url": "https://meli.la/2hyXYX7",
+      "category": "Pulseiras"
+    },
+    {
+      "id": "012",
+      "title": "Pulseira Masculina 13mm Grumet Lacraia Banhada a Ouro 18k",
+      "affiliate_url": "https://meli.la/1syQ857",
+      "category": "Pulseiras"
+    },
+    {
+      "id": "015",
+      "title": "Kit Corrente Cadeado 8mm 60cm + Pingente Face Cristo + Pulseira",
+      "affiliate_url": "https://meli.la/1WdP6kT",
+      "category": "Kits e conjuntos"
+    },
+    {
+      "id": "028",
+      "title": "Kit Completo Colar + Pulseira + Pingente 4mm Banhado a Ouro",
+      "affiliate_url": "https://meli.la/2TrCCn1",
+      "category": "Kits e conjuntos"
+    },
+    {
+      "id": "029",
+      "title": "Kit Cordão + Pulseira Tijolinho 3mm Masculino Banhados a Ouro",
+      "affiliate_url": "https://meli.la/2bpvuD3",
+      "category": "Kits e conjuntos"
+    },
+    {
+      "id": "030",
+      "title": "Corrente Colar Masculino + Cruz Banhada a Ouro 18k",
+      "affiliate_url": "https://meli.la/275crba",
+      "category": "Colares e correntes"
+    },
+    {
+      "id": "035",
+      "title": "Corrente Tijolinho 6mm 70cm + Pingente Pepita Banhado a Ouro Dourado",
+      "affiliate_url": "https://meli.la/1AsohAs",
+      "category": "Colares e correntes"
+    }
+  ],
+  "publicationPolicy": "Somente ofertas com identificador único, título e URL afiliada original confirmada podem entrar na vitrine. Registros sem validação permanecem fora do catálogo."
 }
