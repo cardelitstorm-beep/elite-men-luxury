@@ -94,6 +94,44 @@ def test_blocks_dist_symlink_without_touching_target(tmp_path: Path) -> None:
     assert marker.read_text(encoding="utf-8") == "PRESERVAR"
 
 
+def test_broken_dist_symlink_is_preserved_without_staging_or_backup(tmp_path: Path) -> None:
+    make_public_inputs(tmp_path)
+    dist = tmp_path / "dist"
+    missing_target = tmp_path / "missing-dist-target"
+    dist.symlink_to(missing_target, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlink"):
+        build_public_dist(tmp_path, dist, ["index.html"])
+    assert dist.is_symlink()
+    assert dist.readlink() == missing_target
+    assert not missing_target.exists()
+    assert not list(tmp_path.glob(".dist-staging-*"))
+    assert not list(tmp_path.glob(".dist.backup-*"))
+
+
+def test_promotion_failure_without_previous_dist_reports_no_rollback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import scripts.build_public_dist as module
+    make_public_inputs(tmp_path)
+    dist = tmp_path / "dist"
+    real_replace = module.os.replace
+    def fail_stage_promotion(src: Path, dst: Path) -> None:
+        if Path(src).name.startswith(".dist-staging-") and Path(dst) == dist:
+            raise OSError("falha simulada na promoção sem backup")
+        real_replace(src, dst)
+    monkeypatch.setattr(module.os, "replace", fail_stage_promotion)
+    with pytest.raises(DistBuildError) as error:
+        build_public_dist(tmp_path, dist, ["index.html"])
+    recovery = error.value.recovery
+    assert recovery.rollback_status == "not_required"
+    assert recovery.backup_dir is None
+    assert recovery.backup_is_real_dir is False
+    assert recovery.staging_dir is None
+    assert recovery.staging_residual is None
+    assert not dist.exists()
+    assert not list(tmp_path.glob(".dist-staging-*"))
+
+
 def test_rejects_repo_root_as_destination(tmp_path: Path) -> None:
     make_public_inputs(tmp_path)
     with pytest.raises(ValueError, match="raiz"):
@@ -154,7 +192,12 @@ def test_promotion_failure_restores_previous_dist(tmp_path: Path, monkeypatch: p
     monkeypatch.setattr(module.os, "replace", fail_stage_promotion)
     with pytest.raises(DistBuildError) as error:
         build_public_dist(tmp_path, dist, ["index.html"])
-    assert error.value.recovery.restore_error is None
+    recovery = error.value.recovery
+    assert recovery.restore_error is None
+    assert recovery.rollback_status == "restored"
+    assert recovery.backup_dir is None
+    assert recovery.backup_is_real_dir is False
+    assert recovery.staging_residual is None
     assert marker.read_text(encoding="utf-8") == "PRESERVAR"
 
 
@@ -181,6 +224,35 @@ def test_restore_failure_reports_recoverable_backup(tmp_path: Path, monkeypatch:
         build_public_dist(tmp_path, dist, ["index.html"])
     recovery = error.value.recovery
     assert recovery.restore_error is not None
+    assert recovery.rollback_status == "restore_failed"
     assert recovery.backup_dir is not None and recovery.backup_dir.exists()
+    assert recovery.backup_is_real_dir is True
+    assert recovery.staging_residual is not None and recovery.staging_residual.exists()
     assert (recovery.backup_dir / "previous.html").read_text(encoding="utf-8") == "PRESERVAR"
     assert not dist.exists()
+def test_backup_cleanup_failure_keeps_new_dist_and_reports_real_backup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import scripts.build_public_dist as module
+    make_public_inputs(tmp_path)
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "previous.html").write_text("ANTIGO", encoding="utf-8")
+    real_remove_tree = module._remove_tree
+    def fail_backup_cleanup(path: Path | None) -> str | None:
+        if path is not None and path.name.startswith(".dist.backup-"):
+            return "falha simulada na limpeza do backup"
+        return real_remove_tree(path)
+    monkeypatch.setattr(module, "_remove_tree", fail_backup_cleanup)
+    with pytest.raises(DistBuildError, match="limpeza do backup") as error:
+        build_public_dist(tmp_path, dist, ["index.html"])
+    recovery = error.value.recovery
+    assert recovery.rollback_status == "not_required"
+    assert recovery.restore_error is None
+    assert recovery.cleanup_error == "falha simulada na limpeza do backup"
+    assert recovery.backup_dir is not None and recovery.backup_dir.is_dir()
+    assert recovery.backup_is_real_dir is True
+    assert recovery.staging_residual is None
+    assert (dist / "index.html").read_text(encoding="utf-8") == "<h1>MODAVO</h1>"
+    assert not (dist / "previous.html").exists()
+    assert (recovery.backup_dir / "previous.html").read_text(encoding="utf-8") == "ANTIGO"

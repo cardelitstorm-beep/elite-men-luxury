@@ -21,6 +21,9 @@ class RecoveryGuidance:
     backup_dir: Path | None
     restore_error: str | None
     cleanup_error: str | None
+    backup_is_real_dir: bool = False
+    rollback_status: str = "not_attempted"
+    staging_residual: Path | None = None
 
 
 class DistBuildError(RuntimeError):
@@ -176,26 +179,36 @@ def build_public_dist(
             os.replace(staging, target)
         except OSError as promotion_error:
             restore_error: str | None = None
+            rollback_status = "not_required" if backup is None else "restore_failed"
             if backup is not None and backup.exists() and not target.exists():
                 try:
                     os.replace(backup, target)
                     backup = None
+                    rollback_status = "restored"
                 except OSError as exc:
                     restore_error = str(exc)
             cleanup_error = None
             if restore_error is None:
                 cleanup_error = _remove_tree(staging)
-                staging = None  # type: ignore[assignment]
+            staging_residual = staging if staging.exists() or staging.is_symlink() else None
             raise DistBuildError(
                 f"Falha ao promover staging para dist: {promotion_error}",
-                RecoveryGuidance(target, staging, backup, restore_error, cleanup_error),
+                RecoveryGuidance(
+                    target, staging_residual, backup, restore_error, cleanup_error,
+                    bool(backup and backup.is_dir() and not backup.is_symlink()),
+                    rollback_status, staging_residual,
+                ),
             ) from promotion_error
 
         cleanup_error = _remove_tree(backup)
         if cleanup_error is not None:
             raise DistBuildError(
                 f"Novo dist ativo, mas a limpeza do backup falhou: {cleanup_error}",
-                RecoveryGuidance(target, None, backup, None, cleanup_error),
+                RecoveryGuidance(
+                    target, None, backup, None, cleanup_error,
+                    bool(backup and backup.is_dir() and not backup.is_symlink()),
+                    "not_required", None,
+                ),
             )
         backup = None
         return [raw for raw, _ in validated]
@@ -204,7 +217,12 @@ def build_public_dist(
         raise
     except Exception as exc:
         cleanup_error = _remove_tree(staging)
+        staging_residual = staging if staging.exists() or staging.is_symlink() else None
         raise DistBuildError(
             f"Falha na preparação do dist: {exc}",
-            RecoveryGuidance(target, staging if staging.exists() else None, backup, None, cleanup_error),
+            RecoveryGuidance(
+                target, staging_residual, backup, None, cleanup_error,
+                bool(backup and backup.is_dir() and not backup.is_symlink()),
+                "not_attempted", staging_residual,
+            ),
         ) from exc
