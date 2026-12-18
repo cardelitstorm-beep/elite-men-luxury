@@ -67,8 +67,8 @@ class ImporterSqlTests(unittest.TestCase):
 
             reason_counts = dict(db.execute("SELECT reason,COUNT(*) FROM modavo_import_quarantine GROUP BY reason"))
             self.assertEqual(reason_counts, {
-                "missing_mlb":40, "missing_affiliate_url":1, "missing_title":1,
-                "conflict_multi_mlb":1, "duplicate_external_id":4, "excluded_commercial":5
+                "missing_mlb":36, "missing_affiliate_url":1, "missing_title":1,
+                "conflict_multi_mlb":1, "duplicate_external_id":4, "excluded_commercial":9
             })
             self.assertEqual(db.execute("SELECT COUNT(*) FROM modavo_import_quarantine WHERE source_key='128' AND reason='conflict_multi_mlb'").fetchone()[0], 1)
             for source_id in ("148","204","203","214"):
