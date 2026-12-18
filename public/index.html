@@ -148,6 +148,20 @@ footer{padding:22px 0 28px;border-top:1px solid var(--line);background:#050505;c
 'use strict';
 const LIST_URL='https://meli.la/2DAvARU';
 const categories=['Correntes e cordões','Pulseiras','Anéis','Pingentes e escapulários','Braceletes'];
+const PILOT_IDS=new Set(['R001','R012','R015','R028','R029','R030','R035']);
+const EXPECTED_AFFILIATE_URLS={
+ 'R001':'https://meli.la/2hyXYX7',
+ 'R012':'https://meli.la/1syQ857',
+ 'R015':'https://meli.la/1WdP6kT',
+ 'R028':'https://meli.la/2TrCCn1',
+ 'R029':'https://meli.la/2bpvuD3',
+ 'R030':'https://meli.la/275crba',
+ 'R035':'https://meli.la/1AsohAs'
+};
+const ALLOWED_AFFILIATE_HOSTS=new Set([
+ 'meli.la','www.meli.la','mercadolivre.com','www.mercadolivre.com',
+ 'mercadolivre.com.br','www.mercadolivre.com.br','produto.mercadolivre.com.br'
+]);
 const productRoot=document.getElementById('products');
 const status=document.getElementById('status');
 const empty=document.getElementById('empty');
@@ -161,6 +175,13 @@ let activeCategory='all';
 document.getElementById('year').textContent=String(new Date().getFullYear());
 menu.addEventListener('click',function(){const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
 nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');});});
+function normalizePilotId(value){
+ const raw=String(value||'').trim().toUpperCase();
+ const digits=raw.startsWith('R')?raw.slice(1):raw;
+ if(!/^\d{1,3}$/.test(digits))return '';
+ return 'R'+digits.padStart(3,'0');
+}
+function normalizeText(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
 function inferCategory(title){
  const t=String(title||'').toLocaleLowerCase('pt-BR');
  if(/bracelete/.test(t))return 'Braceletes';
@@ -171,13 +192,63 @@ function inferCategory(title){
  if(/pulseira/.test(t))return 'Pulseiras';
  return '';
 }
-function safeAffiliate(value){return /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(String(value||''));}
-function safeImage(value){try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(_){return '';}}
-function formatPrice(value){const n=Number(value);return Number.isFinite(n)&&n>0?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n):'';}
-function svgArt(){return '<div class="image-pending" role="img" aria-label="Ilustração decorativa da categoria"><svg viewBox="0 0 160 120" aria-hidden="true" focusable="false"><path d="M42 12 C48 62 112 62 118 12" fill="none" stroke="#9b8758" stroke-width="3" stroke-linecap="round"/><path d="M80 62 L80 76" stroke="#9b8758" stroke-width="3"/><path d="M80 75 L95 91 L80 108 L65 91 Z" fill="none" stroke="#9b8758" stroke-width="3"/><circle cx="80" cy="91" r="4" fill="#c4a45b"/></svg></div>';}
+function isAllowedAffiliateHost(hostname){
+ const host=String(hostname||'').toLowerCase();
+ if(ALLOWED_AFFILIATE_HOSTS.has(host))return true;
+ if(host.endsWith('.mercadolivre.com.br')){
+  const label=host.slice(0,-'.mercadolivre.com.br'.length);
+  return Boolean(label)&&!label.includes('.')&&/^[a-z0-9-]+$/.test(label);
+ }
+ return false;
+}
+function parseSafeHttpsUrl(value,{affiliateOnly=false}={}){
+ if(typeof value!=='string'||!value.trim())return null;
+ const raw=value.trim();
+ try{
+  const parsed=new URL(raw);
+  if(parsed.protocol!=='https:'||parsed.username||parsed.password)return null;
+  if(affiliateOnly&&!isAllowedAffiliateHost(parsed.hostname))return null;
+  return raw;
+ }catch(_){return null;}
+}
+function parsePrice(value){
+ if(typeof value==='number')return Number.isFinite(value)&&value>0?value:null;
+ if(typeof value!=='string')return null;
+ const cleaned=value.replace(/R\$/gi,'').replace(/\s+/g,'').replace(/[^\d.,]/g,'');
+ if(!cleaned)return null;
+ const comma=cleaned.includes(','),dot=cleaned.includes('.');
+ let normalized=cleaned;
+ if(comma&&dot){
+  if(cleaned.lastIndexOf(',')>cleaned.lastIndexOf('.'))normalized=cleaned.replace(/\./g,'').replace(',','.');
+  else return null;
+ }else if(comma){
+  if((cleaned.match(/,/g)||[]).length>1)return null;
+  normalized=cleaned.replace(',','.');
+ }else if(dot){
+  const parts=cleaned.split('.');
+  if(parts.length>2)normalized=parts.join('');
+  else if(parts.length===2&&parts[1].length===3)normalized=parts.join('');
+ }
+ const number=Number(normalized);
+ return Number.isFinite(number)&&number>0?number:null;
+}
+function formatPrice(value){
+ const n=parsePrice(value);
+ return n===null?'':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
+}
+function svgArt(){
+ const placeholder=document.createElement('div');
+ placeholder.className='image-pending';
+ placeholder.setAttribute('role','img');
+ placeholder.setAttribute('aria-label','Imagem do produto indisponível');
+ placeholder.textContent='Imagem em validação';
+ return placeholder;
+}
 function render(){
- const term=search.value.trim().toLocaleLowerCase('pt-BR');
- let rows=allProducts.filter(function(p){return(activeCategory==='all'||p.category===activeCategory)&&(!term||(p.title+' '+p.category).toLocaleLowerCase('pt-BR').includes(term));});
+ const term=normalizeText(search.value);
+ let rows=allProducts.filter(function(p){
+  return(activeCategory==='all'||p.category===activeCategory)&&(!term||normalizeText(p.title+' '+p.category+' '+p.id).includes(term));
+ });
  if(sort.value==='az')rows.sort(function(a,b){return a.title.localeCompare(b.title,'pt-BR');});
  if(sort.value==='za')rows.sort(function(a,b){return b.title.localeCompare(a.title,'pt-BR');});
  const limit=count.value==='all'?rows.length:Number(count.value);
@@ -186,9 +257,12 @@ function render(){
  rows.forEach(function(p){
   const card=document.createElement('article');card.className='product';
   const media=document.createElement('div');media.className='product-media';
-  const imageUrl=safeImage(p.image_url||p.image);
-  if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt=p.title;img.loading='lazy';img.decoding='async';img.onerror=function(){media.replaceChildren();media.insertAdjacentHTML('afterbegin',svgArt(p.category));};media.appendChild(img);}
-  else media.insertAdjacentHTML('afterbegin',svgArt(p.category));
+  const imageUrl=parseSafeHttpsUrl(p.image_url||p.image);
+  if(imageUrl){
+   const img=document.createElement('img');img.src=imageUrl;img.alt=p.title;img.loading='lazy';img.decoding='async';
+   img.addEventListener('error',function(){media.replaceChildren();media.appendChild(svgArt());},{once:true});
+   media.appendChild(img);
+  }else media.appendChild(svgArt());
   const id=document.createElement('span');id.className='product-id';id.textContent='MODAVO '+p.id;media.appendChild(id);
   const info=document.createElement('div');info.className='product-info';
   const cat=document.createElement('div');cat.className='product-category';cat.textContent=p.category;
@@ -203,26 +277,54 @@ function render(){
  status.textContent=rows.length+' de '+allProducts.length+' ofertas validadas na vitrine.';
  empty.hidden=rows.length!==0;
 }
+function validateCatalog(rows){
+ const seenIds=new Set(),seenUrls=new Set(),accepted=[],acceptedById={},rejected=[];
+ rows.forEach(function(raw,index){
+  const id=String(raw&&raw.id||'').trim();
+  const canonicalId=normalizePilotId(id);
+  const title=typeof raw?.title==='string'?raw.title.trim():'';
+  const rawUrl=typeof raw?.affiliate_url==='string'?raw.affiliate_url.trim():'';
+  const safeUrl=parseSafeHttpsUrl(rawUrl,{affiliateOnly:true});
+  const reasons=[];
+  if(!canonicalId||!PILOT_IDS.has(canonicalId))reasons.push('id_fora_piloto_ou_ausente');
+  if(!title)reasons.push('titulo_ausente');
+  if(!safeUrl)reasons.push('url_afiliada_invalida');
+  if(canonicalId&&seenIds.has(canonicalId))reasons.push('id_duplicado');
+  if(rawUrl&&seenUrls.has(rawUrl))reasons.push('url_duplicada');
+  if(canonicalId&&EXPECTED_AFFILIATE_URLS[canonicalId]!==rawUrl)reasons.push('id_url_nao_correspondentes');
+  const parsedPrice=parsePrice(raw&&raw.price);
+  if(raw&&raw.price!==undefined&&raw.price!==null&&raw.price!==''&&parsedPrice===null)reasons.push('preco_invalido');
+  if(reasons.length){rejected.push({index,id:id||null,canonicalId:canonicalId||null,affiliate_url:rawUrl||null,reasons});return;}
+  const category=inferCategory(title)||categories.find(function(c){return c===raw.category;})||'';
+  if(!categories.includes(category)){rejected.push({index,id,canonicalId,affiliate_url:rawUrl,reasons:['categoria_invalida_ou_ausente']});return;}
+  seenIds.add(canonicalId);seenUrls.add(rawUrl);
+  const item=Object.assign({},raw,{id:id,title:title,category:category,affiliate_url:rawUrl,parsedPrice:parsedPrice});
+  accepted.push(item);acceptedById[canonicalId]=rawUrl;
+ });
+ const missing=Array.from(PILOT_IDS).filter(function(id){return !seenIds.has(id);});
+ window.__MODAVO_CATALOG_AUDIT__={pilotIds:Array.from(PILOT_IDS),acceptedById:acceptedById,rejected:rejected,missingIds:missing,acceptedCount:accepted.length};
+ return accepted;
+}
 async function load(){
  try{
   const response=await fetch('catalogo-publico.json',{cache:'no-store'});
   if(!response.ok)throw new Error('Catálogo HTTP '+response.status);
   const data=await response.json();
   const rows=Array.isArray(data)?data:(Array.isArray(data.products)?data.products:[]);
-  const ids=new Set(),urls=new Set();
-  allProducts=rows.filter(function(p){
-   const id=String(p.id||'').trim();const url=String(p.affiliate_url||'').trim();const title=String(p.title||'').trim();
-   if(!id||!title||!safeAffiliate(url)||ids.has(id)||urls.has(url))return false;
-   ids.add(id);urls.add(url);return true;
-  }).map(function(p){
-   const category=inferCategory(p.title)||categories.find(function(c){return c===p.category;})||'';
-   return Object.assign({},p,{id:String(p.id),title:String(p.title),category:category});
-  }).filter(function(p){return categories.includes(p.category);});
+  allProducts=validateCatalog(rows);
   render();
+  if(window.__MODAVO_CATALOG_AUDIT__.missingIds.length||window.__MODAVO_CATALOG_AUDIT__.rejected.length){
+   status.textContent+=' Atenção: '+window.__MODAVO_CATALOG_AUDIT__.missingIds.length+' ID(s) ausente(s) e '+window.__MODAVO_CATALOG_AUDIT__.rejected.length+' registro(s) rejeitado(s).';
+  }
+  if(!allProducts.length){
+   empty.hidden=false;
+   empty.textContent='Nenhuma oferta passou pela validação. Acesse a lista pública MODAVO no Mercado Livre.';
+   const link=document.createElement('a');link.href=LIST_URL;link.target='_blank';link.rel='sponsored nofollow noopener';link.textContent=' ABRIR LISTA ↗';empty.appendChild(link);
+  }
  }catch(error){
   status.textContent='Não foi possível carregar o catálogo. A lista pública continua disponível.';
-  empty.hidden=false;
-  empty.textContent='A vitrine está temporariamente indisponível. Acesse a lista pública MODAVO no Mercado Livre.';
+  empty.hidden=false;empty.replaceChildren();
+  empty.appendChild(document.createTextNode('A vitrine está temporariamente indisponível. Acesse a lista pública MODAVO no Mercado Livre.'));
   const link=document.createElement('a');link.href=LIST_URL;link.target='_blank';link.rel='sponsored nofollow noopener';link.textContent=' ABRIR LISTA ↗';empty.appendChild(link);
   console.error('MODAVO catalog:',error);
  }
