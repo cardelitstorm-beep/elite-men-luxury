@@ -60,12 +60,14 @@ def validate_product(p, ids=None, urls=None, external_ids=None):
     try: expiry_date=date.fromisoformat(expiry)
     except ValueError: raise ValidationError(f"{pid}: validade da evidência ausente ou inválida")
     if expiry_date<date.today(): raise ValidationError(f"{pid}: evidência vencida")
+    snapshot=str(p.get("source_snapshot_hash") or "")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}",snapshot): raise ValidationError(f"{pid}: hash SHA-256 da captura inválido")
     for key,label in (("source_snapshot_hash","hash da captura"),("validation_version","versão da validação"),
                       ("validated_at","data da validação"),("validated_by","responsável pela validação"),
                       ("source_commit","commit de origem"),("source_branch","branch de origem"),("source_environment","ambiente de origem")):
         if not str(p.get(key) or "").strip(): raise ValidationError(f"{pid}: {label} obrigatório")
-    image=str(p.get("image_url") or "").strip()
-    if image and not image.startswith("https://"): raise ValidationError(f"{pid}: imagem precisa usar HTTPS")
+    image=urlsplit(str(p.get("image_url") or ""))
+    if image.scheme!="https" or not image.netloc or not image.path: raise ValidationError(f"{pid}: foto real do anúncio com URL HTTPS obrigatória")
     return True
 
 def validate_catalog(c):
