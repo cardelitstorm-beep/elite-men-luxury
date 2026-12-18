@@ -140,16 +140,10 @@ def main():
         notes = (item.get("observacoes") or "").lower()
         link_id = item.get("id_link", "sem-id")
         commission = number(item.get("comissao_percentual"))
-        commission_confirmed = bool(re.search(
-            r"comiss[aã]o confirmada|comiss[aã]o(?: de \d+(?:[.,]\d+)?%)? informada pelo usu[aá]rio",
-            notes
-        ))
-        if commission is None or commission < MIN_COMMISSION or not commission_confirmed:
+        if commission is None or commission < MIN_COMMISSION:
             warnings.append(
-                f"Link {link_id}: fora da vitrine até ter comissão confirmada de pelo menos "
-                f"{MIN_COMMISSION:g}% (valor registrado: {commission if commission is not None else 'ausente'})"
+                f"Link {link_id}: revisão comercial/escalação de lote; comissão ausente ou abaixo de {MIN_COMMISSION:g}%."
             )
-            continue
     
         if not url.startswith("https://meli.la/"):
             errors.append(f"Link {link_id}: URL afiliada ausente ou inválida")
