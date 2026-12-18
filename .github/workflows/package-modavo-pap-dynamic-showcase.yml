@@ -1,18 +1,42 @@
-name: Package MODAVO dynamic PAP showcase
+name: Test and package MODAVO dynamic PAP showcase
 on:
   push:
-    branches: [modavo-rebrand]
+    branches:
+      - modavo-rebrand
+      - fix/modavo-global-pap-approval-gate
     paths:
       - 'wordpress-plugin/modavo-pap-dynamic-showcase/**'
+      - 'tests/test-public-approval-gate.php'
+      - 'tests/test-rest-editor-bypass.php'
+      - '.github/workflows/package-modavo-pap-dynamic-showcase.yml'
+  pull_request:
+    branches:
+      - modavo-rebrand
+    paths:
+      - 'wordpress-plugin/modavo-pap-dynamic-showcase/**'
+      - 'tests/test-public-approval-gate.php'
+      - 'tests/test-rest-editor-bypass.php'
       - '.github/workflows/package-modavo-pap-dynamic-showcase.yml'
   workflow_dispatch:
 jobs:
-  package:
+  test-and-package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
         with:
-          ref: modavo-rebrand
+          php-version: '8.2'
+          coverage: none
+      - name: PHP syntax checks
+        run: |
+          php -l wordpress-plugin/modavo-pap-dynamic-showcase/modavo-pap-dynamic-showcase.php
+          php -l tests/test-public-approval-gate.php
+          php -l tests/test-rest-editor-bypass.php
+      - name: Approval gate contract tests
+        run: |
+          php tests/test-public-approval-gate.php
+          php tests/test-rest-editor-bypass.php
       - name: Build installable plugin ZIP
         run: |
           mkdir -p dist

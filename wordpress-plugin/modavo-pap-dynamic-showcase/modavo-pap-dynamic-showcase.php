@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MODAVO — Vitrine Dinâmica PAP
  * Description: Vitrine dinâmica baseada no PAP, com aprovação interna e prévia técnica restrita.
- * Version: 0.2.3
+ * Version: 0.2.6
  * Author: MODAVO
  * Requires PHP: 8.0
  */
@@ -136,3 +136,132 @@ function modavo_pap_showcase_shortcode( $atts ) {
     return do_shortcode( sprintf( '[papafpro_produtos ids="%s" colunas="%d"]', esc_attr( $ids ), $columns ) );
 }
 add_shortcode( 'modavo_pap_vitrine', 'modavo_pap_showcase_shortcode' );
+
+
+/**
+ * Keep editor/admin and authenticated REST editing workflows readable.
+ * Public REST requests remain customer-facing and continue through the gate.
+ */
+function modavo_pap_showcase_skip_approval_gate() {
+    if ( is_admin() ) {
+        if ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() ) { return true; }
+        if ( function_exists( 'current_user_can' ) && current_user_can( 'edit_posts' ) ) { return true; }
+    }
+    if ( defined( 'REST_REQUEST' ) && REST_REQUEST
+        && function_exists( 'current_user_can' ) && current_user_can( 'edit_posts' ) ) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Detect a PAP category in nested taxonomy query clauses.
+ * This is used to protect archive/custom queries that do not declare
+ * post_type explicitly in their query vars.
+ */
+function modavo_pap_showcase_tax_query_has_pap_category( $clauses ) {
+    if ( ! is_array( $clauses ) ) { return false; }
+    foreach ( $clauses as $clause ) {
+        if ( ! is_array( $clause ) ) { continue; }
+        if ( isset( $clause['taxonomy'] ) && 'papafpro_category' === $clause['taxonomy'] ) {
+            return true;
+        }
+        if ( modavo_pap_showcase_tax_query_has_pap_category( $clause ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * The native [papafpro_produtos] shortcode filters by post_status=publish,
+ * but does not enforce MODAVO approval. Apply the approval gate to every
+ * public query that can include PAP products, not only our own shortcode.
+ *
+ * Exact PAP queries use WP_Query meta_query (including when suppress_filters
+ * is enabled). Mixed/any queries use posts_where so non-PAP post types keep
+ * their normal visibility while PAP rows require the explicit true flag.
+ */
+function modavo_pap_showcase_enforce_query_approval( $query ) {
+    if ( modavo_pap_showcase_skip_approval_gate() 
+        || ! is_object( $query ) || ! method_exists( $query, 'get' ) || ! method_exists( $query, 'set' ) ) {
+        return;
+    }
+
+    $post_type = $query->get( 'post_type' );
+    $pap_category_query = 'papafpro_category' === $query->get( 'taxonomy' )
+        || ! empty( $query->get( 'papafpro_category' ) )
+        || modavo_pap_showcase_tax_query_has_pap_category( $query->get( 'tax_query' ) );
+
+    // WordPress taxonomy query vars normally infer the associated post type.
+    // Set it explicitly as a fail-safe for the MODAVO category URLs.
+    if ( $pap_category_query && empty( $post_type ) ) {
+        $query->set( 'post_type', 'papafpro_product' );
+        $post_type = 'papafpro_product';
+    }
+
+    $exact_pap_query = 'papafpro_product' === $post_type
+        || ( is_array( $post_type ) && 1 === count( $post_type ) && in_array( 'papafpro_product', $post_type, true ) );
+
+    if ( $exact_pap_query ) {
+        $meta_query = $query->get( 'meta_query' );
+        if ( ! is_array( $meta_query ) ) { $meta_query = array(); }
+        $meta_query[] = array(
+            'key' => MODAVO_PAP_SHOWCASE_META,
+            'value' => '1',
+            'compare' => '=',
+        );
+        $query->set( 'meta_query', $meta_query );
+        return;
+    }
+
+    // posts_where is suppressed when suppress_filters=true. In that rare
+    // mixed/any case, remove PAP from the query rather than risk a leak.
+    $mixed_query_includes_pap = 'any' === $post_type
+        || ( is_array( $post_type ) && in_array( 'papafpro_product', $post_type, true ) );
+    if ( ! $mixed_query_includes_pap || ! $query->get( 'suppress_filters' ) ) { return; }
+
+    if ( 'any' === $post_type ) {
+        $public_types = function_exists( 'get_post_types' )
+            ? get_post_types( array( 'public' => true, 'exclude_from_search' => false ), 'names' )
+            : array( 'post', 'page' );
+        $public_types = array_values( array_diff( (array) $public_types, array( 'papafpro_product' ) ) );
+        $query->set( 'post_type', $public_types ? $public_types : array( 'post' ) );
+    } else {
+        $remaining_types = array_values( array_diff( $post_type, array( 'papafpro_product' ) ) );
+        $query->set( 'post_type', $remaining_types ? $remaining_types : array( 'post' ) );
+    }
+}
+add_action( 'pre_get_posts', 'modavo_pap_showcase_enforce_query_approval', 20 );
+
+/** Protect mixed post-type and post_type=any queries without hiding other post types. */
+function modavo_pap_showcase_enforce_mixed_query_approval( $where, $query ) {
+    if ( modavo_pap_showcase_skip_approval_gate() 
+        || ! is_object( $query ) || ! method_exists( $query, 'get' ) ) {
+        return $where;
+    }
+
+    $post_type = $query->get( 'post_type' );
+    $mixed_query_includes_pap = 'any' === $post_type
+        || ( is_array( $post_type ) && in_array( 'papafpro_product', $post_type, true ) );
+
+    $has_pap_taxonomy = 'papafpro_category' === $query->get( 'taxonomy' )
+        || ! empty( $query->get( 'papafpro_category' ) )
+        || modavo_pap_showcase_tax_query_has_pap_category( $query->get( 'tax_query' ) );
+
+    if ( ! $mixed_query_includes_pap && ! $has_pap_taxonomy ) { return $where; }
+
+    global $wpdb;
+    if ( ! isset( $wpdb->posts, $wpdb->postmeta ) || ! method_exists( $wpdb, 'prepare' ) ) {
+        // Fail closed for a query known to include PAP products.
+        return $where . ' AND 1=0';
+    }
+
+    return $where . $wpdb->prepare(
+        " AND ( {$wpdb->posts}.post_type <> %s OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} AS modavo_pap_approval WHERE modavo_pap_approval.post_id = {$wpdb->posts}.ID AND modavo_pap_approval.meta_key = %s AND modavo_pap_approval.meta_value = %s ) )",
+        'papafpro_product',
+        MODAVO_PAP_SHOWCASE_META,
+        '1'
+    );
+}
+add_filter( 'posts_where', 'modavo_pap_showcase_enforce_mixed_query_approval', 20, 2 );
