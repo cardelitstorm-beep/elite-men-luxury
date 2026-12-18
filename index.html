@@ -335,20 +335,19 @@
           const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
           products = rows.filter(row => {
             const price = money(row.price);
-            const papApproval = row.pap_approval || {};
-            const papApproved = papApproval.source === 'PAP'
-              && papApproval.meta_key === '_modavo_publicacao_aprovada'
-              && String(papApproval.meta_value || '') === '1'
-              && /^\d+$/.test(String(papApproval.pap_id || '').trim())
-              && Boolean(String(papApproval.verified_at || '').trim())
-              && Boolean(String(papApproval.evidence_ref || '').trim());
+            const publicationApproval = row.publication_approval || {};
+            const publicationApproved = publicationApproval.approved === true
+              && publicationApproval.destination_validated === true
+              && Boolean(String(publicationApproval.approval_evidence || '').trim())
+              && Boolean(String(publicationApproval.approved_by || '').trim())
+              && Boolean(String(publicationApproval.approved_at || '').trim());
             const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
             const sourceTitle = String(row.title || '').trim();
             const validProduct = Boolean(sourceTitle);
             const itemId = String(row.item_id || '').trim().toUpperCase();
             const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
             const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!papApproved || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+            if (!publicationApproved || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
             seen.add(duplicateKey);
             return true;
           }).map(row => {
