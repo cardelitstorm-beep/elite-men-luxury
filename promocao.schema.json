@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modavo.example/schemas/promocao.schema.json",
+  "title": "Registro de promoção MODAVO",
+  "type": "object",
+  "description": "Contrato de promoção separado do manifesto bruto de reconciliação. A promoção deve iniciar sem aprovação e permanecer fora do catálogo público até a validação do destino e a apresentação de evidência de aprovação.",
+  "required": [
+    "pap_approval"
+  ],
+  "properties": {
+    "pap_approval": {
+      "type": "object",
+      "description": "Estado de aprovação para promoção. Não inferir aprovação a partir de status comercial, reconciliação ou teste.",
+      "required": [
+        "approved"
+      ],
+      "properties": {
+        "approved": {
+          "type": "boolean",
+          "default": false
+        },
+        "destination_validated": {
+          "type": "boolean",
+          "default": false
+        },
+        "approval_evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}
