@@ -87,7 +87,7 @@ jobs:
       - name: Testes do plano de importação e quarentena
         run: node tests/test_importer.mjs
       - name: Teste SQL de idempotência em duas execuções SQLite
-        run: python -m unittest tests/test_importer_sql.py -v
+        run: python tests/test_importer_sql.py -v
       - name: Testes HTTP do Worker
         run: node tests/test_worker.mjs
       - name: Testes de integração do HTML da vitrine
