@@ -74,7 +74,7 @@ def _validate_public_catalog(path: Path) -> None:
         "Colares e correntes", "Pulseiras", "Anéis",
         "Pingentes", "Kits e conjuntos", "Acessórios",
     }
-    seen_ids: set[str] = set()
+    seen_products: set[str] = set()
     for index, product in enumerate(data["products"]):
         label = f"products[{index}]"
         if not isinstance(product, dict):
@@ -84,20 +84,22 @@ def _validate_public_catalog(path: Path) -> None:
         affiliate_url = product.get("affiliate_url") or product.get("url")
         if not product_id:
             raise ValueError(f"{label}: identificador obrigatório ausente.")
-        if product_id.casefold() in seen_ids:
+        variation_id = str(product.get("variation_id") or product.get("variant_id") or "").strip().casefold()
+        duplicate_key = f"{product_id.casefold()}::{variation_id}"
+        if duplicate_key in seen_products:
             raise ValueError(f"{label}: identificador duplicado.")
         if not title:
             raise ValueError(f"{label}: título obrigatório ausente.")
-        if not isinstance(affiliate_url, str) or not affiliate_url.strip():
-            raise ValueError(f"{label}: link afiliado obrigatório ausente.")
-        if not re.fullmatch(r"https://meli[.]la/[A-Za-z0-9]+", affiliate_url.strip(), flags=re.IGNORECASE):
+        if not isinstance(affiliate_url, str) or not affiliate_url or affiliate_url != affiliate_url.strip():
+            raise ValueError(f"{label}: link afiliado obrigatório ausente ou contém espaços.")
+        if not re.fullmatch(r"https://meli[.]la/[A-Za-z0-9]+", affiliate_url, flags=re.IGNORECASE):
             raise ValueError(f"{label}: link afiliado inválido; use a URL original https://meli.la/.")
         category = product.get("category")
-        if category is not None and category not in allowed_categories:
+        if category is not None and (not isinstance(category, str) or category not in allowed_categories):
             raise ValueError(f"{label}: categoria fora da taxonomia pública.")
         if any(key in product for key in ("commission", "commission_percent", "commission_rate")):
             raise ValueError(f"{label}: comissão é dado interno e não pode integrar o catálogo público.")
-        seen_ids.add(product_id.casefold())
+        seen_products.add(duplicate_key)
 
 
 def _validate_paths(root: Path, requested_paths: list[str]) -> list[tuple[str, Path]]:
