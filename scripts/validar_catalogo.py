@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Auditoria fail-closed do feed público MODAVO (Mercado Livre na fase 1)."""
 import json, re, sys
+from urllib.parse import urlsplit
 from datetime import date
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def validate_product(p, ids=None, urls=None, external_ids=None):
     if str(p.get("status") or "").lower()!="published": raise ValidationError(f"{pid}: status precisa ser published")
     if str(p.get("validation_status") or "").lower()!="approved": raise ValidationError(f"{pid}: aprovação comercial ausente")
     ext=str(p.get("external_id") or "").strip()
-    if not ext: raise ValidationError(f"{pid}: ID externo/MLB obrigatório")
+    if not re.fullmatch(r"MLB[0-9]+",ext,re.I): raise ValidationError(f"{pid}: ID externo MLB inválido")
     if ext in external_ids: raise ValidationError(f"{pid}: ID externo duplicado: {ext}")
     external_ids.add(ext)
     u=str(p.get("affiliate_url") or "").strip()
@@ -51,14 +52,15 @@ def validate_product(p, ids=None, urls=None, external_ids=None):
         except (TypeError,ValueError): raise ValidationError(f"{pid}: avaliação inválida")
         if rating<0 or rating>5: raise ValidationError(f"{pid}: avaliação deve estar entre 0 e 5")
     if p.get("affiliate_link_verified") is not True: raise ValidationError(f"{pid}: link afiliado não verificado")
-    if not str(p.get("evidence_url") or "").startswith("https://"): raise ValidationError(f"{pid}: evidência HTTPS obrigatória")
+    evidence=urlsplit(str(p.get("evidence_url") or ""))
+    if evidence.scheme!="https" or not evidence.netloc: raise ValidationError(f"{pid}: evidência HTTPS obrigatória")
     expiry=str(p.get("evidence_valid_until") or "")
     try: expiry_date=date.fromisoformat(expiry)
     except ValueError: raise ValidationError(f"{pid}: validade da evidência ausente ou inválida")
     if expiry_date<date.today(): raise ValidationError(f"{pid}: evidência vencida")
     for key,label in (("source_snapshot_hash","hash da captura"),("validation_version","versão da validação"),
                       ("validated_at","data da validação"),("validated_by","responsável pela validação"),
-                      ("source_commit","commit de origem")):
+                      ("source_commit","commit de origem"),("source_branch","branch de origem"),("source_environment","ambiente de origem")):
         if not str(p.get(key) or "").strip(): raise ValidationError(f"{pid}: {label} obrigatório")
     image=str(p.get("image_url") or "").strip()
     if image and not image.startswith("https://"): raise ValidationError(f"{pid}: imagem precisa usar HTTPS")
