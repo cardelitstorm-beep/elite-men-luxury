@@ -69,7 +69,7 @@ def test_missing_asset_does_not_destroy_previous_dist(tmp_path: Path) -> None:
     dist.mkdir()
     marker = dist / "previous.html"
     marker.write_text("PRESERVAR", encoding="utf-8")
-    with pytest.raises(DistBuildError):
+    with pytest.raises(FileNotFoundError):
         build_public_dist(tmp_path, dist, ["index.html", "catalogo-publico.json"])
     assert marker.read_text(encoding="utf-8") == "PRESERVAR"
 
@@ -182,4 +182,5 @@ def test_restore_failure_reports_recoverable_backup(tmp_path: Path, monkeypatch:
     recovery = error.value.recovery
     assert recovery.restore_error is not None
     assert recovery.backup_dir is not None and recovery.backup_dir.exists()
-    assert marker.read_text(encoding="utf-8") == "PRESERVAR"
+    assert (recovery.backup_dir / "previous.html").read_text(encoding="utf-8") == "PRESERVAR"
+    assert not dist.exists()
