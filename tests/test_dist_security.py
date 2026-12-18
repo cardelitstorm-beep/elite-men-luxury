@@ -74,6 +74,8 @@ def test_accepts_valid_affiliate_product_and_preserves_original_url(tmp_path: Pa
         ({"id": "MLB1", "affiliate_url": "https://meli.la/abc123"}, "título"),
         ({"id": "MLB1", "title": "Corrente"}, "link afiliado"),
         ({"id": "MLB1", "title": "Corrente", "affiliate_url": "https://example.com/abc"}, "link afiliado inválido"),
+        ({"id": "MLB1", "title": "Corrente", "affiliate_url": " https://meli.la/abc123"}, "espaços"),
+        ({"id": "MLB1", "title": "Corrente", "affiliate_url": "https://meli.la/abc123", "category": "Brincos"}, "categoria"),
         ({"id": "MLB1", "title": "Corrente", "affiliate_url": "https://meli.la/abc123", "commission_percent": 15}, "comissão"),
     ],
 )
