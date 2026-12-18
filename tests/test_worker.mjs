@@ -29,7 +29,7 @@ const db={
       },
       all: async () => ({results: sql.includes("status='draft'") ? [{
         id:"ODRAFT",product_id:"PDRAFT",marketplace:"mercado_livre",title:"Corrente em staging",
-        description:"",category:"Colares e correntes",image_url:null,status:"draft",
+        description:"",category:"Colares e correntes",image_url:null,external_id:"MLB1234567890",status:"draft",
         validation_status:"pending",price_brl:99
       }] : [{
         id:"O001",product_id:"P001",marketplace:"mercado_livre",title:"Corrente teste",
@@ -72,6 +72,7 @@ assert.equal(payload.preview,true);
 assert.equal(payload.products[0].status,"draft");
 assert.equal(payload.products[0].validation_status,"pending");
 assert.equal(payload.products[0].id,"ODRAFT");
+assert.equal(payload.products[0].external_id,"MLB1234567890");
 assert.equal("affiliate_url" in payload.products[0],false,"preview must not expose affiliate URLs");
 const previewQuery=sqlCalls.find(sql=>sql.includes("status='draft'"));
 assert.ok(previewQuery.includes("validation_status='pending'"));
