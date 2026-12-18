@@ -54,7 +54,7 @@ jobs:
           db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",values)
           db.execute("INSERT INTO offer_validation_history(offer_id,outcome,criteria_json,evidence_url,source_snapshot_hash,validation_version,validated_by,validated_at,source_commit,source_branch,source_environment) VALUES('O001','approved','{}','https://evidence.example/a','sha256:test','ml-v1','MODAVO-AUDIT','2026-12-18T00:00:00Z','abc123','build/modavo-marketplace-foundation','production-check')")
           db.execute("UPDATE marketplace_offers SET status='published',validation_status='approved' WHERE id='O001'")
-          for column,value in (("price_brl",50),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01"),("source_commit",None),("source_branch",None),("source_environment",None)):
+          for column,value in (("price_brl",50),("price_brl",float("inf")),("commission_percent",101),("affiliate_url","https://meli.la/abc?x=1"),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01"),("source_commit",None),("source_branch",None),("source_environment",None)):
               db.execute("SAVEPOINT invalid_update")
               try:
                   db.execute(f"UPDATE marketplace_offers SET {column}=? WHERE id='O001'",(value,))
