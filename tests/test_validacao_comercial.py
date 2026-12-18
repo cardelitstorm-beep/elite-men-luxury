@@ -2,22 +2,46 @@ import sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from validar_catalogo import validate_product,validate_catalog,ValidationError
+
 def good():
- return {"id":"T001","title":"Corrente teste","marketplace":"mercado_livre","status":"published","validation_status":"approved","affiliate_url":"https://meli.la/abc123","category":"Colares e correntes","price_brl":89.9,"commission_percent":12,"rating":4.5,"seller_name":"Loja Teste","seller_country":"BR","shipping_origin":"BR","return_policy_verified":True,"warranty_verified":True,"affiliate_link_verified":True,"evidence_url":"https://example.com/evidence","image_url":"https://example.com/image.jpg"}
+ return {
+  "id":"O001","external_id":"MLB1234567890","title":"Corrente teste",
+  "marketplace":"mercado_livre","status":"published","validation_status":"approved",
+  "affiliate_url":"https://meli.la/abc123","category":"Colares e correntes",
+  "price_brl":89.9,"commission_percent":12,"rating":4.5,
+  "seller_name":"Loja Teste","seller_country":"BR","shipping_origin":"BR",
+  "affiliate_link_verified":True,"evidence_url":"https://example.com/evidence",
+  "evidence_valid_until":"2099-12-31","source_snapshot_hash":"sha256:abc",
+  "validation_version":"ml-v1","validated_at":"2026-12-17T12:00:00Z",
+  "validated_by":"MODAVO-AUDIT","source_commit":"abc123",
+  "image_url":"https://example.com/image.jpg"
+ }
+
 class Tests(unittest.TestCase):
- def test_valid(self): self.assertTrue(validate_product(good()))
- def test_price(self): self.reject("price_brl",79.99)
- def test_commission(self): self.reject("commission_percent",11.99)
- def test_rating(self): self.reject("rating",3.99)
- def test_imported(self): self.reject("shipping_origin","CN")
- def test_affiliate(self): self.reject("affiliate_link_verified",False)
- def test_evidence(self): self.reject("evidence_url","")
- def test_pending(self): self.reject("validation_status","pending")
  def reject(self,key,value):
-  p=good(); p[key]=value
-  with self.assertRaises(ValidationError): validate_product(p)
- def test_duplicate_url(self):
-  p=good()
-  with self.assertRaises(ValidationError): validate_product(p,set(),{p["affiliate_url"]})
- def test_empty_catalog(self): self.assertEqual(validate_catalog({"schemaVersion":1,"marketplace":"mercado_livre","products":[]}),0)
+  product=good(); product[key]=value
+  with self.assertRaises(ValidationError): validate_product(product)
+ def test_valid(self): self.assertTrue(validate_product(good()))
+ def test_price_below_minimum(self): self.reject("price_brl",79.99)
+ def test_commission_below_minimum(self): self.reject("commission_percent",11.99)
+ def test_imported_shipping(self): self.reject("shipping_origin","CN")
+ def test_foreign_seller(self): self.reject("seller_country","CN")
+ def test_unverified_affiliate_link(self): self.reject("affiliate_link_verified",False)
+ def test_missing_evidence(self): self.reject("evidence_url","")
+ def test_expired_evidence(self): self.reject("evidence_valid_until","2000-01-01")
+ def test_missing_provenance(self): self.reject("source_commit","")
+ def test_pending_offer(self): self.reject("validation_status","pending")
+ def test_invalid_affiliate_url(self): self.reject("affiliate_url","https://mercadolivre.com.br/item")
+ def test_duplicate_external_id(self):
+  product=good()
+  with self.assertRaises(ValidationError): validate_product(product,set(),set(),{product["external_id"]})
+ def test_duplicate_affiliate_url(self):
+  product=good()
+  with self.assertRaises(ValidationError): validate_product(product,set(),{product["affiliate_url"]},set())
+ def test_rating_is_optional_metadata(self):
+  product=good(); product["rating"]=None
+  self.assertTrue(validate_product(product))
+ def test_empty_catalog(self):
+  self.assertEqual(validate_catalog({"schemaVersion":1,"marketplace":"mercado_livre","products":[]}),0)
+
 if __name__=="__main__": unittest.main()
