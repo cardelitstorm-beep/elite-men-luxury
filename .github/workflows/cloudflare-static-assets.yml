@@ -72,7 +72,7 @@ jobs:
               pass
           db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P002','Produto Shopee','Acessórios')")
           try:
-              shopee=list(values); shopee[0]="O003"; shopee[1]="P002"; shopee[2]="shopee"; shopee[3]="SHOPEE123"; shopee[4]="https://shopee.com.br/product/1"; shopee[5]="published"; shopee[6]="approved"
+              shopee=list(values); shopee[0]="O003"; shopee[1]="P002"; shopee[2]="shopee"; shopee[3]="SHOPEE123"; shopee[4]="https://shopee.com.br/product/1"; shopee[5]="https://images.example/product.jpg"; shopee[6]="published"; shopee[7]="approved"
               db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",shopee)
               raise AssertionError("D1 aceitou publicação de marketplace desativado")
           except sqlite3.IntegrityError:
