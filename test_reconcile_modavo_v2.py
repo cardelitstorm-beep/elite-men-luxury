@@ -26,7 +26,8 @@ def test_duplicates_conflicts_and_special_cases(tmp_path):
  {"id_link":"203","url_original":"https://meli.la/13wDN3T","produto_identificado":"Anel MLB5100175249","preco_brl":"150,00","comissao_percentual":"18","vendedor":"Loja A","status":"duplicado_consolidado","observacoes":""},
  {"id_link":"212","url_original":"https://meli.la/u212","produto_identificado":"","preco_brl":"100,00","comissao_percentual":"12","vendedor":"Loja B","status":"em_analise","observacoes":""},
  {"id_link":"214","url_original":"https://meli.la/1Eu3G6K","produto_identificado":"Anel MLB5100175249","preco_brl":"150,00","comissao_percentual":"18","vendedor":"Loja A","status":"em_analise","observacoes":"conflito MLB9999999999"},
- {"id_link":"214","url_original":"https://meli.la/divergente","produto_identificado":"Anel MLB5100175249","preco_brl":"150,00","comissao_percentual":"18","vendedor":"Loja A","status":"em_analise","observacoes":""}]
+ {"id_link":"214","url_original":"https://meli.la/divergente","produto_identificado":"Anel MLB5100175249","preco_brl":"150,00","comissao_percentual":"18","vendedor":"Loja A","status":"em_analise","observacoes":""},
+ {"id_link":"215","url_original":"https://meli.la/u215","produto_identificado":"Item 215","preco_brl":"120,00","comissao_percentual":"xx","vendedor":"Loja 215","status":"em_analise","observacoes":""}]
  audits=[{"url":r["url_original"],"id_link":r["id_link"],"preco_minimo_ok":"sim","comissao_minima_confirmada":"nao","material_comprovado":"pendente","reputacao_e_reclamacoes":"pendente","descricao_e_fotos":"ok","entrega_e_prazo":"ok","status":"Frete grátis" if r["id_link"] in {"196","197"} else r["status"],"decisao":"aguardar","pendencias":"sem prova"} for r in rows]
  audits[-1]["url"]="https://meli.la/outro";ip=tmp_path/"inventario.csv";ap=tmp_path/"auditoria.csv"
  write_csv(ip,INV_REQUIRED_COLUMNS,rows);write_csv(ap,AUD_REQUIRED_COLUMNS,audits);m=reconcile_modavo_v2(ip,ap,tmp_path/"manifesto_146.json")
@@ -42,9 +43,10 @@ def test_duplicates_conflicts_and_special_cases(tmp_path):
  assert by["214#2"]["url_comparacao"]=="divergente"
  assert "COMISSAO_AUSENTE" in by["043#1"]["flags"]
  assert "COMISSAO_NAO_INFORMADA" in by["197#1"]["flags"]
- assert "COMISSAO_INVALIDA" not in by["214#1"]["flags"]
+ assert "COMISSAO_INVALIDA" in by["215#1"]["flags"]
  assert m["estatisticas"]["comissao_ausente"]==1
  assert m["estatisticas"]["comissao_nao_informada"]==1
+ assert m["estatisticas"]["comissao_invalida"]==1
 
 def test_real_repo_csvs_if_present(tmp_path):
  ip=Path("inventario.csv");ap=Path("auditoria.csv")
