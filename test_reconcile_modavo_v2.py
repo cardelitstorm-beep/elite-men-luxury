@@ -41,7 +41,8 @@ def test_duplicates_conflicts_and_special_cases(tmp_path):
  assert by["146#1"]["comissao_estado"] == "NAO_CONFIRMADO"
  url_rows=list(csv.DictReader((tmp_path/"urls_evidencia.csv").open(encoding="utf-8-sig"),delimiter=";"))
  urls146=[r for r in url_rows if r["id_modavo"]=="146"]
- assert {r["url"] for r in urls146} >= {"https://meli.la/2zmRmTT","https://meli.la/1WyA2VM"}
+ assert len(urls146) == 2
+ assert {r["url"] for r in urls146} == {"https://meli.la/2zmRmTT","https://meli.la/1WyA2VM"}
  assert all(r["papel_observado"]=="NAO_CONFIRMADO" for r in urls146)
  assert all(r["destino_confirmado"]=="DESTINO_NAO_CONFIRMADO" for r in urls146)
  assert all(r["afiliado_confirmado"]=="PENDENTE_DE_VALIDACAO_AFILIADO" for r in urls146)
