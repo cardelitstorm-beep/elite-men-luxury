@@ -1,16 +1,13 @@
 name: Deploy MODAVO to Cloudflare Workers
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'public/**'
-      - 'src/**'
-      - 'migrations/**'
-      - 'wrangler.jsonc'
-      - '.github/workflows/deploy-cloudflare.yml'
   workflow_dispatch:
+    inputs:
+      confirmar_producao:
+        description: "Autorizo explicitamente aplicar migrations e publicar o Worker em produção."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,7 +18,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: inputs.confirmar_producao == true
     runs-on: ubuntu-latest
     environment: production
     steps:
