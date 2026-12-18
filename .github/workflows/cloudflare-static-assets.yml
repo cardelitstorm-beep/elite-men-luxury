@@ -3,9 +3,9 @@
 name: Validate MODAVO Cloudflare Worker
 on:
   push:
-    paths: ['public/**','src/**','migrations/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
+    paths: ['public/**','src/**','migrations/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   pull_request:
-    paths: ['public/**','src/**','migrations/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
+    paths: ['public/**','src/**','migrations/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -78,5 +78,7 @@ jobs:
           assert db.execute("SELECT status FROM marketplace_offers WHERE id='O001'").fetchone()[0]=="paused"
           print("OK: migração legada em quarentena; migrations 0001-0003; produto/oferta; bloqueio comercial; MLB duplicado; marketplace futuro desativado; pausa ao desabilitar.")
           PY
+      - name: Testes HTTP do Worker
+        run: node tests/test_worker.mjs
       - name: Wrangler deploy dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
