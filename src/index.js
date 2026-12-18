@@ -9,6 +9,7 @@ export default {async fetch(request,env){
    await env.DB.prepare("SELECT 1 FROM catalog_products LIMIT 1").first();
    await env.DB.prepare("SELECT enabled FROM marketplace_settings LIMIT 1").first();
    await env.DB.prepare("SELECT 1 FROM offer_validation_history LIMIT 1").first();
+   await env.DB.prepare("SELECT 1 FROM storefront_events LIMIT 1").first();
    return json({service:"MODAVO",ok:true,databaseConfigured:true,databaseReady:true,model:"central-products-marketplace-offers"});
   }catch{return json({service:"MODAVO",ok:false,databaseConfigured:true,databaseReady:false,error:"database_schema_unavailable"},503);}
  }
@@ -25,9 +26,10 @@ export default {async fetch(request,env){
   let event;try{event=await request.json();}catch{return json({error:"invalid_json"},400);}
   if(!new Set(["page_view","product_click"]).has(event.event_type))return json({error:"invalid_event_type"},400);
   const productId=typeof event.product_id==="string"?event.product_id.slice(0,80):null;
+  const offerId=typeof event.offer_id==="string"?event.offer_id.slice(0,80):null;
   const pagePath=typeof event.page_path==="string"&&event.page_path.startsWith("/")?event.page_path.slice(0,240):"/";
   const source=typeof event.source==="string"?event.source.slice(0,80):"storefront";
-  try{await env.DB.prepare("INSERT INTO events(event_type,product_id,source,page_path) VALUES(?,?,?,?)").bind(event.event_type,productId,source,pagePath).run();return json({accepted:true,stored:true},202);}
+  try{await env.DB.prepare("INSERT INTO storefront_events(event_type,product_id,offer_id,source,page_path) VALUES(?,?,?,?,?)").bind(event.event_type,productId,offerId,source,pagePath).run();return json({accepted:true,stored:true},202);}
   catch{return json({accepted:false,stored:false,error:"event_storage_failed"},503);}
  }
  if(url.pathname.startsWith("/api/"))return json({error:"not_found"},404);
