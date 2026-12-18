@@ -34,6 +34,30 @@ footer{padding:22px 0 28px;border-top:1px solid var(--line);background:#050505;c
  .brand-story{margin-top:24px;padding:22px 0 28px}
 }
 @media(max-width:390px){.hero-layout{grid-template-columns:minmax(0,1fr) 18%;min-height:78px;height:78px}.ambassador{height:70px;max-height:70px}.ambassador svg{height:60px}.product-media{height:116px}.product-info{padding:8px}.product h3{font-size:10px;min-height:30px}.filter{padding:6px 8px;font-size:7px}}
+
+/* Ajuste final de hierarquia mobile: produtos primeiro, sem cortes ou avisos de imagem */
+@media(max-width:700px){
+ .hero-layout{min-height:74px;height:74px}
+ .catalog-intro{padding-top:4px}
+ .toolbar{margin-bottom:4px}
+ .toolbar input{min-height:34px}
+ .filters{margin-bottom:4px;padding-bottom:3px}
+ .catalog-status{margin-bottom:5px;font-size:8px}
+ .products{align-items:stretch;gap:8px}
+ .product{height:100%;min-height:0}
+ .product-media{height:116px;min-height:116px}
+ .image-pending{padding:8px;border:0;background:radial-gradient(circle at 50% 35%,#fffdf6,#e9e0ca 72%,#d8c9a8);color:transparent}
+ .image-pending svg{display:block;width:min(76%,130px);height:90px}
+ .product h3{display:block;-webkit-box-orient:initial;-webkit-line-clamp:unset;overflow:visible;min-height:0;max-height:none;margin:5px 0 8px;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+ .product-info{padding:9px;flex:1}
+ .product-price{padding:5px 0 8px}
+ .product-buy{margin-top:auto}
+}
+@media(max-width:390px){
+ .hero-layout{min-height:72px;height:72px}
+ .product-media{height:108px;min-height:108px}
+ .product h3{font-size:10px;line-height:1.35}
+}
 </style>
 </head>
 <body>
@@ -150,7 +174,7 @@ function inferCategory(title){
 function safeAffiliate(value){return /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(String(value||''));}
 function safeImage(value){try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(_){return '';}}
 function formatPrice(value){const n=Number(value);return Number.isFinite(n)&&n>0?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n):'';}
-function svgArt(){return '<div class="image-pending" role="img" aria-label="Imagem do produto ainda não cadastrada"><svg viewBox="0 0 160 120" aria-hidden="true" focusable="false"><path d="M42 12 C48 62 112 62 118 12" fill="none" stroke="#9b8758" stroke-width="3" stroke-linecap="round"/><path d="M80 62 L80 76" stroke="#9b8758" stroke-width="3"/><path d="M80 75 L95 91 L80 108 L65 91 Z" fill="none" stroke="#9b8758" stroke-width="3"/><circle cx="80" cy="91" r="4" fill="#c4a45b"/></svg></div>';}
+function svgArt(){return '<div class="image-pending" role="img" aria-label="Ilustração decorativa da categoria"><svg viewBox="0 0 160 120" aria-hidden="true" focusable="false"><path d="M42 12 C48 62 112 62 118 12" fill="none" stroke="#9b8758" stroke-width="3" stroke-linecap="round"/><path d="M80 62 L80 76" stroke="#9b8758" stroke-width="3"/><path d="M80 75 L95 91 L80 108 L65 91 Z" fill="none" stroke="#9b8758" stroke-width="3"/><circle cx="80" cy="91" r="4" fill="#c4a45b"/></svg></div>';}
 function render(){
  const term=search.value.trim().toLocaleLowerCase('pt-BR');
  let rows=allProducts.filter(function(p){return(activeCategory==='all'||p.category===activeCategory)&&(!term||(p.title+' '+p.category).toLocaleLowerCase('pt-BR').includes(term));});
