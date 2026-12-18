@@ -145,6 +145,39 @@ header{background:rgba(7,7,7,.97);border-bottom-color:rgba(216,182,94,.22)}
  .products{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 }
 
+
+/* MODAVO — card comercial compacto; 4 colunas no desktop até ampliar o catálogo */
+.product-id{display:none!important}
+.product-info{padding:12px 12px 13px}
+.product-category{font-size:8px;letter-spacing:1.2px}
+.product h3{
+ display:-webkit-box;
+ -webkit-box-orient:vertical;
+ -webkit-line-clamp:2;
+ overflow:hidden;
+ min-height:2.7em;
+ max-height:2.7em;
+ margin:6px 0 8px;
+ font-size:12px;
+ line-height:1.35;
+}
+.product-price{padding:5px 0 8px;font-size:10px}
+.product-price strong{font-size:17px;line-height:1.1}
+.product-price .unknown{font-size:10px}
+.product-buy{min-height:38px;font-size:9px;letter-spacing:.7px}
+@media(min-width:1440px){
+ .products{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+}
+@media(max-width:700px){
+ .product-media{height:auto!important;min-height:0!important;aspect-ratio:1/1}
+ .product-media img{object-fit:contain;padding:8%}
+ .product-info{padding:9px}
+ .product h3{font-size:11px;min-height:2.7em;max-height:2.7em;margin:5px 0 7px}
+ .product-price{padding:4px 0 7px}
+ .product-price strong{font-size:15px}
+ .product-buy{min-height:36px;font-size:8px}
+}
+
 </style>
 </head>
 <body>
