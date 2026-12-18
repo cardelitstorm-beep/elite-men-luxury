@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Verify Worker, static bundle, and D1 commercial schema
+      - name: Validate Worker, static bundle, and full D1 schema
         run: |
           python - <<'PY'
           import json, sqlite3
@@ -26,32 +26,49 @@ jobs:
           assert config["assets"]["directory"]=="./public"
           assert config["assets"]["binding"]=="ASSETS"
           assert config["assets"]["run_worker_first"]==["/api/*"]
+          assert config["d1_databases"][0]["binding"]=="DB"
+          assert config["d1_databases"][0]["database_name"]=="modavo-db"
           catalog=json.loads(Path("public/catalogo-publico.json").read_text())
           assert catalog["marketplace"]=="mercado_livre"
           assert isinstance(catalog["products"],list)
           worker=Path("src/index.js").read_text()
           for route in ("/api/health","/api/products","/api/events"): assert route in worker
+          assert "marketplace_offers" in worker and "catalog_products" in worker
           assert "validation_status='approved'" in worker
           db=sqlite3.connect(":memory:")
-          db.executescript(Path("migrations/0001_initial.sql").read_text())
-          db.executescript(Path("migrations/0002_commercial_validation.sql").read_text())
-          columns="id,marketplace,external_id,title,category,affiliate_url,status,price_brl,commission_percent,rating,seller_name,seller_country,shipping_origin,return_policy_verified,warranty_verified,affiliate_link_verified,evidence_url,evidence_valid_until,validation_status,validated_at,validated_by"
-          values=("T001","mercado_livre","MLB123","Produto teste","Colares e correntes","https://meli.la/abc123","published",99,12,4.5,"Loja BR","BR","BR",1,1,1,"https://evidence.example/a","2099-12-31","approved","2026-12-18T00:00:00Z","MODAVO-AUDIT")
+          db.execute("PRAGMA foreign_keys=ON")
+          for migration in ("0001_initial.sql","0002_commercial_validation.sql","0003_product_offer_separation.sql"):
+              db.executescript(Path("migrations",migration).read_text())
+          db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P001','Produto teste','Colares e correntes')")
+          columns="id,product_id,marketplace,external_id,affiliate_url,status,validation_status,price_brl,commission_percent,seller_name,seller_country,shipping_origin,affiliate_link_verified,evidence_url,evidence_valid_until,source_snapshot_hash,validation_version,validated_at,validated_by,source_commit"
+          values=("O001","P001","mercado_livre","MLB1234567890","https://meli.la/abc123","published","approved",99,12,"Loja BR","BR","BR",1,"https://evidence.example/a","2099-12-31","sha256:test","ml-v1","2026-12-18T00:00:00Z","MODAVO-AUDIT","abc123")
           marks=",".join("?" for _ in values)
-          db.execute(f"INSERT INTO products ({columns}) VALUES ({marks})",values)
-          for change in (("price_brl",50),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01")):
+          db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",values)
+          for column,value in (("price_brl",50),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01"),("source_commit",None)):
+              db.execute("SAVEPOINT invalid_update")
               try:
-                  db.execute(f"UPDATE products SET {change[0]}=? WHERE id='T001'",(change[1],))
-                  raise AssertionError("O banco aceitou alteração que deveria reprovar: "+change[0])
+                  db.execute(f"UPDATE marketplace_offers SET {column}=? WHERE id='O001'",(value,))
+                  raise AssertionError("D1 aceitou alteração inválida: "+column)
               except sqlite3.IntegrityError:
-                  db.execute(f"UPDATE products SET {change[0]}=? WHERE id='T001'",(values[columns.split(",").index(change[0])],))
+                  db.execute("ROLLBACK TO invalid_update")
+              finally:
+                  db.execute("RELEASE invalid_update")
           try:
-              bad=list(values); bad[0]="T002"; bad[7]=None
-              db.execute(f"INSERT INTO products ({columns}) VALUES ({marks})",bad)
-              raise AssertionError("O banco aceitou anúncio sem preço")
+              duplicate=list(values); duplicate[0]="O002"
+              db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",duplicate)
+              raise AssertionError("D1 aceitou MLB duplicado")
           except sqlite3.IntegrityError:
               pass
-          print("Migrations D1 executadas em SQLite; bloqueios de publicação e alterações inválidas confirmados.")
+          db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P002','Produto Shopee','Acessórios')")
+          try:
+              shopee=list(values); shopee[0]="O003"; shopee[1]="P002"; shopee[2]="shopee"; shopee[3]="SHOPEE123"; shopee[4]="https://shopee.com.br/product/1"
+              db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",shopee)
+              raise AssertionError("D1 aceitou publicação de marketplace desativado")
+          except sqlite3.IntegrityError:
+              pass
+          db.execute("UPDATE marketplace_settings SET enabled=0 WHERE marketplace='mercado_livre'")
+          assert db.execute("SELECT status FROM marketplace_offers WHERE id='O001'").fetchone()[0]=="paused"
+          print("OK: migrations 0001-0003; produto/oferta; bloqueio comercial; MLB duplicado; marketplace futuro desativado; pausa ao desabilitar.")
           PY
       - name: Wrangler deploy dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
