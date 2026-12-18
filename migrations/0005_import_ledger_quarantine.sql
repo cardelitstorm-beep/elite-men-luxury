@@ -69,7 +69,16 @@ WHEN NEW.disposition='imported'
  AND EXISTS (
    SELECT 1 FROM marketplace_offers
    WHERE id=NEW.offer_id
-     AND affiliate_url IS NOT NEW.original_affiliate_url
+     AND (
+       affiliate_url IS NOT NEW.original_affiliate_url
+       OR product_id IS NOT NEW.product_id
+       OR external_id IS NOT substr(NEW.product_id,3)
+       OR marketplace IS NOT 'mercado_livre'
+       OR status IS NOT 'draft'
+       OR validation_status IS NOT 'pending'
+       OR affiliate_link_verified IS NOT 0
+       OR commission_percent IS NOT NULL
+     )
  )
 BEGIN
   SELECT RAISE(ABORT, 'import_affiliate_url_mismatch');
