@@ -77,7 +77,7 @@ def write_urls_evidence(path:Path,ig:dict,ag:dict)->list[dict[str,str]]:
  return rows
 def reconcile_modavo_v2(inventario_path:Path,auditoria_path:Path,output_path:Path,urls_output_path:Path|None=None)->dict[str,Any]:
  ig=_read_grouped_rows(inventario_path,INV_REQUIRED_COLUMNS,"inventario.csv");ag=_read_grouped_rows(auditoria_path,AUD_REQUIRED_COLUMNS,"auditoria.csv");ids=sorted(set(ig)|set(ag))
- keys=["registros_processados","ids_duplicados_inventario","ids_duplicados_auditoria","ids_ausentes_em_um_dos_arquivos","urls_coincidentes","urls_divergentes","urls_ausentes","preco_abaixo_80","preco_ausente","comissao_ausente","comissao_nao_informada","comissao_invalida","vendedor_ausente","titulo_ausente","status_nao_padronizado","conflitos_identificadores"]
+ keys=["registros_processados","ids_duplicados_inventario","ids_duplicados_auditoria","ids_ausentes_em_um_dos_arquivos","urls_coincidentes","urls_divergentes","urls_ausentes","preco_abaixo_80","preco_ausente","comissao_ausente","comissao_nao_informada","comissao_invalida","comissao_historica_nao_confirmada","vendedor_ausente","titulo_ausente","status_nao_padronizado","conflitos_identificadores"]
  st={k:0 for k in keys};st["ids_unicos"]=len(ids);records=[];by_mlb=defaultdict(list)
  for rid in ids:
   ir=ig.get(rid,[]);ar=ag.get(rid,[])
@@ -107,7 +107,7 @@ def reconcile_modavo_v2(inventario_path:Path,auditoria_path:Path,output_path:Pat
    elif price<PRICE_FLOOR_BRL:flags.append("PRECO_ABAIXO_80");st["preco_abaixo_80"]+=1
    if cs=="ausente":flags.append("COMISSAO_AUSENTE");st["comissao_ausente"]+=1
    elif cs=="nao_informado":flags.append("COMISSAO_NAO_INFORMADA");st["comissao_nao_informada"]+=1
-   elif cs=="invalido":flags.append("COMISSAO_INVALIDA");st["comissao_invalida"]+=1
+   elif cs=="invalido":flags.append("COMISSAO_INVALIDA");st["comissao_invalida"]+=1\n   elif cs=="ok":flags.append("COMISSAO_HISTORICA_NAO_CONFIRMADA");st["comissao_historica_nao_confirmada"]+=1
    if ni or na:flags.append("STATUS_NAO_PADRONIZADO");st["status_nao_padronizado"]+=1
    if inv.get("status") and aud.get("status") and si!=sa:flags.append("STATUS_DIVERGENTE")
    flags.extend(ident["conflitos"])
