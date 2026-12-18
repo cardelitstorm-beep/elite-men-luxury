@@ -313,6 +313,7 @@
           return true;
         }).map(row => ({
           id:String(row.id),
+          product_id:String(row.product_id || row.id),
           title:String(row.title).trim(),
           description:String(row.description || '').trim(),
           category:String(row.category || 'Acessórios').trim(),
