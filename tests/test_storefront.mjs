@@ -23,6 +23,8 @@ console.log("OK: storefront sends product_id + offer_id and renders D1 price.");
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('preview'\) === '1'/);
 assert.match(html, /api\/preview\/products/);
 assert.match(html, /VER DETALHES · EM VALIDAÇÃO/);
+assert.match(html, /Preço informado na base:/);
+assert.match(html, /RASCUNHO/);
 assert.match(html, /row\.status === 'draft' && row\.validation_status === 'pending'/);
 assert.match(html, /id="product-detail-dialog"/);
 assert.match(html, /data-preview-detail/);
