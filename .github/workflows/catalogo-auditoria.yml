@@ -1,49 +1,25 @@
 name: Validar catálogo MODAVO
-
 on:
   push:
-    paths:
-      - 'public/**'
-      - 'index.html'
-      - 'src/**'
-      - 'migrations/**'
-      - 'scripts/validar_catalogo.py'
-      - '.github/workflows/catalogo-auditoria.yml'
+    paths: ['public/**','index.html','src/**','migrations/**','scripts/**','tests/**','.github/workflows/catalogo-auditoria.yml']
   pull_request:
-    paths:
-      - 'public/**'
-      - 'index.html'
-      - 'src/**'
-      - 'migrations/**'
-      - 'scripts/validar_catalogo.py'
-      - '.github/workflows/catalogo-auditoria.yml'
+    paths: ['public/**','index.html','src/**','migrations/**','scripts/**','tests/**','.github/workflows/catalogo-auditoria.yml']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   validar:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar repositório
-        uses: actions/checkout@v4
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.x'}
+      - name: Testes unitários da validação comercial
+        run: python -m unittest discover -s tests -v
       - name: Validar catálogo público
         run: python scripts/validar_catalogo.py
-      - name: Verificar contrato da vitrine
-        shell: bash
+      - name: Verificar gate do Worker e D1
         run: |
-          grep -q '/api/products' public/index.html
-          grep -q 'id="product-search"' public/index.html
-          grep -q 'id="category-filter"' public/index.html
-          grep -q 'id="product-sort"' public/index.html
-          grep -q 'marketplace !== .mercado_livre.' public/index.html
-          if grep -Eq 'papApproval|_modavo_publicacao_aprovada|pap_approval' public/index.html src/index.js scripts/validar_catalogo.py; then
-            echo "Erro: regra legada PAP encontrada no caminho ativo."
-            exit 1
-          fi
-          echo "Contrato público MODAVO verificado."
+          grep -q "validation_status = 'approved'" src/index.js
+          grep -q 'product_validation_history' migrations/0002_commercial_validation.sql
+          echo "Gate comercial, API e histórico verificados."
