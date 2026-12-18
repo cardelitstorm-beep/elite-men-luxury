@@ -37,9 +37,18 @@ O catálogo individual permanece sem cards até que existam links individuais de
 
 ## Configuração obrigatória da Cloudflare
 
-### 1. Provisionamento automático do D1
+### 1. Criar o banco D1 e registrar o ID real
 
-O `wrangler.jsonc` já declara o binding `DB`, o banco `modavo-db` e a pasta `migrations`, sem um ID fictício. O Wrangler provisiona o D1 na primeira implantação e associa o recurso ao Worker. A Cloudflare informa que, em provisionamento via GitHub, o ID do recurso fica disponível no painel, sem ser gravado automaticamente no repositório.
+O banco D1 precisa ser criado antes do deploy. A configuração Wrangler exige `database_id`; ele não é gerado automaticamente por `wrangler deploy`.
+
+Na raiz do projeto, com Wrangler autenticado na conta Cloudflare, execute uma única vez:
+
+```bash
+npx wrangler@4 login
+npx wrangler@4 d1 create modavo-db --binding DB --update-config
+```
+
+O comando cria o banco remoto e atualiza `wrangler.jsonc` com o UUID verdadeiro. Faça commit desse arquivo atualizado na branch de produção. Não use ID fictício ou de outro projeto.
 
 ### 2. Configurar os secrets do GitHub
 
@@ -54,7 +63,7 @@ Nunca coloque o token no código, em arquivos do repositório ou nesta conversa.
 
 ### 3. Publicar e aplicar a migration
 
-Depois de revisar e mesclar o PR para `main`, o workflow `Deploy MODAVO to Cloudflare Workers` provisiona o Worker e o D1, publica os Static Assets e aplica automaticamente a migration remota. Também pode ser iniciado manualmente em **Actions → Deploy MODAVO to Cloudflare Workers → Run workflow**, selecionando `main`.
+Depois de criar o D1, registrar o `database_id` real no `wrangler.jsonc`, configurar os secrets e mesclar o PR para `main`, o workflow `Deploy MODAVO to Cloudflare Workers` publica o Worker e os Static Assets e aplica a migration remota. O workflow verifica a existência do ID antes de tentar o deploy. Também pode ser iniciado manualmente em **Actions → Deploy MODAVO to Cloudflare Workers → Run workflow**, selecionando `main`.
 
 ### 4. Validar em produção
 
