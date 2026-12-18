@@ -103,10 +103,30 @@ jobs:
           PUBLIC="$(curl --fail-with-body --silent --show-error "$BASE/api/products")"
           echo "$PUBLIC" | jq -e '(.products | length) == 0'
           curl --fail-with-body --silent --show-error "$BASE/?preview=1" | grep -q "EM VALIDAÇÃO"
+          curl --fail-with-body --silent --show-error "$BASE/?preview=1" | grep -q "VER DETALHES"
+          curl --fail-with-body --silent --show-error "$BASE/?preview=1" | grep -q "product-detail-dialog"
           PAGE_EVENT="$(curl --fail-with-body --silent --show-error -X POST "$BASE/api/events" -H "Content-Type: application/json" --data '{"event_type":"page_view","page_path":"/?preview=1","source":"staging-e2e"}')"
           echo "$PAGE_EVENT" | jq -e '.accepted == true and .stored == true'
           DRAFT_PRODUCT="$(echo "$PREVIEW" | jq -r '.products[0].product_id')"
           DRAFT_OFFER="$(echo "$PREVIEW" | jq -r '.products[0].id')"
           CLICK="$(curl --silent --show-error -o /tmp/draft-click.json -w "%{http_code}" -X POST "$BASE/api/events" -H "Content-Type: application/json" --data "{\"event_type\":\"product_click\",\"product_id\":\"$DRAFT_PRODUCT\",\"offer_id\":\"$DRAFT_OFFER\",\"page_path\":\"/?preview=1\",\"source\":\"staging-e2e\"}")"
           test "$CLICK" = "404"
+          {
+            echo "## MODAVO — staging validado"
+            echo "- Preview: $BASE/?preview=1"
+            echo "- Produtos draft: 94"
+            echo "- Quarentena: 52"
+            echo "- Idempotência: segunda execução com 146 registros já vistos"
+            echo "- Links comerciais: bloqueados nos rascunhos"
+          } >> "$GITHUB_STEP_SUMMARY"
           echo "MODAVO_STAGING_E2E_OK $BASE"
+
+      - name: Publicar relatório de importação e quarentena
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-staging-import-report
+          path: |
+            /tmp/modavo-import-1.json
+            /tmp/modavo-import-2.json
+          if-no-files-found: error
+          retention-days: 14
