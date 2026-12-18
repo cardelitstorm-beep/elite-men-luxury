@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { buildImport, parseCsv } from "../scripts/importar_catalogo_staging.mjs";
+
+const inventory = fs.readFileSync(new URL("../inventario.csv", import.meta.url), "utf8");
+const audit = fs.readFileSync(new URL("../auditoria.csv", import.meta.url), "utf8");
+const parsed = parseCsv(inventory);
+assert.equal(parsed.length, 146, "146 linhas devem ser lidas sem quebrar campos com vírgula");
+const result = buildImport(inventory, audit, {runId:"test-run-001"});
+assert.equal(result.report.source_rows, 146);
+assert.equal(result.report.expected_imported, 94);
+assert.equal(result.report.expected_quarantined, 52);
+assert.deepEqual(result.report.reason_counts, {
+  missing_mlb:40,
+  missing_affiliate_url:1,
+  missing_title:1,
+  conflict_multi_mlb:1,
+  duplicate_external_id:4,
+  excluded_commercial:5
+});
+assert.ok(result.report.quarantined.some(row => row.id_link === "043" && row.reason === "missing_affiliate_url"));
+assert.ok(result.report.quarantined.some(row => row.id_link === "128" && row.reason === "conflict_multi_mlb"));
+for (const id of ["148","204","203","214"]) {
+  assert.ok(result.report.quarantined.some(row => row.id_link === id && row.reason === "duplicate_external_id"));
+}
+assert.match(result.sql, /affiliate_link_verified,price_brl,commission_percent/);
+assert.match(result.sql, /'draft'/);
+assert.match(result.sql, /'pending'/);
+assert.doesNotMatch(result.sql, /ON CONFLICT\\s+DO\\s+NOTHING/i);
+assert.ok(result.sql.includes("affiliate_url_is_immutable") === false, "A imutabilidade fica na migration, não no script.");
+console.log("OK: CSV 146 linhas; 94 ofertas draft; 52 quarentenas; MLBs e casos críticos reconciliados.");
