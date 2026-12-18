@@ -114,7 +114,7 @@
           <div class="eyebrow">Curadoria masculina · Mercado Livre</div>
           <h1>Sua presença merece joias à altura.</h1>
           <p>Uma vitrine masculina com ofertas selecionadas. Compare, descubra e finalize sua compra diretamente no Mercado Livre.</p>
-          <a class="button" href="#colecao">EXPLORAR OFERTAS <span aria-hidden="true">→</span></a><a id="primary-list-link" class="button" href="#" target="_blank" rel="sponsored nofollow noopener" hidden>VER LISTA COMPLETA ↗</a>
+          <a class="button" href="#colecao">EXPLORAR OFERTAS <span aria-hidden="true">→</span></a><a id="primary-list-link" class="button" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">VER LISTA COMPLETA ↗</a>
         </div>
       </div>
     </section>
@@ -243,10 +243,11 @@
       }
     }
 
-    function track(eventType, productId, pagePath) {
+    function track(eventType, productId, pagePath, offerId) {
       const payload = JSON.stringify({
         event_type: eventType,
         product_id: productId || null,
+        offer_id: offerId || null,
         page_path: pagePath || location.pathname,
         source: 'modavo-storefront'
       });
@@ -336,7 +337,7 @@
 
     grid.addEventListener('click', event => {
       const link = event.target.closest('[data-product-click]');
-      if (link) track('product_click', link.getAttribute('data-product-click'));
+      if (link) track('product_click', link.getAttribute('data-product-click'), location.pathname, link.getAttribute('data-offer-click'));
     });
 
     [search, category, sort].forEach(control => {
