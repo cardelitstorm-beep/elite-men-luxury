@@ -1,7 +1,7 @@
 name: Validate MODAVO Cloudflare Worker
 on:
   push:
-    paths: ['public/**','src/**','migrations/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
+    paths: ['index.html','public/**','src/**','migrations/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   pull_request:
     paths: ['public/**','src/**','migrations/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   workflow_dispatch:
@@ -85,5 +85,5 @@ jobs:
           PY
       - name: Testes HTTP do Worker
         run: node tests/test_worker.mjs
-      - name: Wrangler deploy dry run
+      - name: Testes de integração do HTML da vitrine\n        run: node tests/test_storefront.mjs\n      - name: Wrangler deploy dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
