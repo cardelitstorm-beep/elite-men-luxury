@@ -35,7 +35,16 @@ def test_duplicates_conflicts_and_special_cases(tmp_path):
  assert m["estatisticas"]["ids_duplicados_inventario"]==1 and "MLB5100175249" in m["duplicidades_por_mlb"]
  by={f'{x["id_link"]}#{x["ocorrencia"]}':x for x in m["registros"]}
  assert by["043#1"]["produto_identificado"] is None and by["043#1"]["url_comparacao"]=="ausente"
- assert "https://meli.la/1WyA2VM" in by["146#1"]["links_afiliados_preservados"]
+ assert "https://meli.la/1WyA2VM" in by["146#1"]["urls_preservadas_sem_papel"]
+ assert by["146#1"]["comissao_percentual"] is None
+ assert by["146#1"]["comissao_percentual_historica"] == 32.0
+ assert by["146#1"]["comissao_estado"] == "NAO_CONFIRMADO"
+ url_rows=list(csv.DictReader((tmp_path/"urls_evidencia.csv").open(encoding="utf-8-sig"),delimiter=";"))
+ urls146=[r for r in url_rows if r["id_modavo"]=="146"]
+ assert {r["url"] for r in urls146} >= {"https://meli.la/2zmRmTT","https://meli.la/1WyA2VM"}
+ assert all(r["papel_observado"]=="NAO_CONFIRMADO" for r in urls146)
+ assert all(r["destino_confirmado"]=="DESTINO_NAO_CONFIRMADO" for r in urls146)
+ assert all(r["afiliado_confirmado"]=="PENDENTE_DE_VALIDACAO_AFILIADO" for r in urls146)
  assert by["196#1"]["status_auditoria_norm"]=="status_nao_padronizado"
  assert by["197#1"]["preco_brl"]==75.0 and "PRECO_ABAIXO_80" in by["197#1"]["flags"]
  assert by["212#1"]["produto_identificado"] is None and "TITULO_AUSENTE" in by["212#1"]["flags"]
