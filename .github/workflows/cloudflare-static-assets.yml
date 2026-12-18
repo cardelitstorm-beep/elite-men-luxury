@@ -44,14 +44,13 @@ jobs:
                   db.execute(f"UPDATE products SET {change[0]}=? WHERE id='T001'",(change[1],))
                   raise AssertionError("O banco aceitou alteração que deveria reprovar: "+change[0])
               except sqlite3.IntegrityError:
-                  db.rollback()
                   db.execute(f"UPDATE products SET {change[0]}=? WHERE id='T001'",(values[columns.split(",").index(change[0])],))
           try:
               bad=list(values); bad[0]="T002"; bad[7]=None
               db.execute(f"INSERT INTO products ({columns}) VALUES ({marks})",bad)
               raise AssertionError("O banco aceitou anúncio sem preço")
           except sqlite3.IntegrityError:
-              db.rollback()
+              pass
           print("Migrations D1 executadas em SQLite; bloqueios de publicação e alterações inválidas confirmados.")
           PY
       - name: Wrangler deploy dry run
