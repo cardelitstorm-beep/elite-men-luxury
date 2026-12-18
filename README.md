@@ -45,10 +45,12 @@ O `wrangler.jsonc` já declara o binding `DB`, o banco `modavo-db` e a pasta `mi
 
 No repositório, abra **Settings → Secrets and variables → Actions → New repository secret** e cadastre:
 
-- `CLOUDFLARE_API_TOKEN`: token de API com permissões mínimas necessárias para implantar Workers e acessar D1.
+- `CLOUDFLARE_API_TOKEN`: token de API da conta com acesso ao Worker e ao D1.
 - `CLOUDFLARE_ACCOUNT_ID`: ID da conta Cloudflare onde o Worker e o D1 serão criados.
 
-Nunca coloque o token no código, em arquivos do repositório ou nesta conversa.
+Como a primeira implantação pode criar o Worker e o D1 automaticamente, a credencial inicial precisa de **Workers Admin** e **D1 Admin** no escopo da conta. Depois que os recursos existirem, reduza a credencial de implantação para **Workers Editor** no Worker MODAVO e **D1 Edit** no banco MODAVO, se a operação de migration exigir acesso direto ao banco. Não conceda permissões de DNS ou de outras zonas se não formos configurar domínio personalizado nesta etapa.
+
+Nunca coloque o token no código, em arquivos do repositório ou nesta conversa. A documentação da Cloudflare distingue criação de recursos (Admin) de implantação de Worker existente (Editor) e acesso direto a D1.
 
 ### 3. Publicar e aplicar a migration
 
