@@ -1,7 +1,7 @@
 name: Validate MODAVO Cloudflare Worker
 on:
   push:
-    paths: ['index.html','public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
+    paths: ['index.html','public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/deploy-cloudflare.yml','.github/workflows/importar-staging.yml','.github/workflows/cloudflare-static-assets.yml']
   pull_request:
     paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   workflow_dispatch:
@@ -88,6 +88,14 @@ jobs:
         run: node tests/test_importer.mjs
       - name: Teste SQL de idempotência em duas execuções SQLite
         run: python tests/test_importer_sql.py -v
+      - name: Verificar gates de deploy e staging
+        run: |
+          grep -q "workflow_dispatch" .github/workflows/deploy-cloudflare.yml
+          grep -q "confirmar_producao" .github/workflows/deploy-cloudflare.yml
+          grep -q "if: inputs.confirmar_producao == true" .github/workflows/deploy-cloudflare.yml
+          ! grep -q "^  push:" .github/workflows/deploy-cloudflare.yml
+          grep -q "modavo-staging" .github/workflows/importar-staging.yml
+          grep -q "confirmar_staging" .github/workflows/importar-staging.yml
       - name: Testes HTTP do Worker
         run: node tests/test_worker.mjs
       - name: Testes de integração do HTML da vitrine
