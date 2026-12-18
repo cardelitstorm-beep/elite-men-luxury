@@ -1,0 +1,47 @@
+name: MODAVO pilot affiliate destination check
+
+on:
+  push:
+    branches:
+      - fix/modavo-public-catalog-validation
+  pull_request:
+    branches:
+      - chore/reconcile-modavo-v2
+
+permissions:
+  contents: read
+
+jobs:
+  verify-pilot-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare 10 exact affiliate URLs from the inventory
+        run: |
+          cat > auditoria.csv <<'CSV'
+          url,id_link,preco_minimo_ok,comissao_minima_confirmada,material_comprovado,reputacao_e_reclamacoes,descricao_e_fotos,entrega_e_prazo,status,decisao,pendencias
+          https://meli.la/2hyXYX7,001,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/1syQ857,012,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/1WdP6kT,015,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/2TrCCn1,028,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/2bpvuD3,029,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/275crba,030,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/1AsohAs,035,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/1J2KLV2,036,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/2ocU9MZ,046,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          https://meli.la/2xGpx2q,053,sim,pendente,pendente,pendente,pendente,pendente,em análise,pendente,Destino a confirmar
+          CSV
+      - name: Resolve affiliate short links and record final destinations
+        run: python scripts/validar_links_afiliados.py
+      - name: Upload destination audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-pilot-destination-audit
+          path: |
+            relatorio-validacao-links.csv
+            resumo-validacao-links.json
+          if-no-files-found: error
+          retention-days: 30
