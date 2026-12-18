@@ -90,7 +90,7 @@ def _validate_public_catalog(path: Path) -> None:
             raise ValueError(f"{label}: título obrigatório ausente.")
         if not isinstance(affiliate_url, str) or not affiliate_url.strip():
             raise ValueError(f"{label}: link afiliado obrigatório ausente.")
-        if not re.fullmatch(r"https://meli\\.la/[A-Za-z0-9]+", affiliate_url.strip(), flags=re.IGNORECASE):
+        if not re.fullmatch(r"https://meli[.]la/[A-Za-z0-9]+", affiliate_url.strip(), flags=re.IGNORECASE):
             raise ValueError(f"{label}: link afiliado inválido; use a URL original https://meli.la/.")
         category = product.get("category")
         if category is not None and category not in allowed_categories:
