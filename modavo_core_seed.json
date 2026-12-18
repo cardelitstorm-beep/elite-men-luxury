@@ -6,7 +6,8 @@
     "file": "inventario.csv",
     "blob_sha": "0838208c2761da8701473017c68a5787ceba92cc",
     "generated_at": "2026-12-17",
-    "method": "deterministic normalization; source values retained"
+    "method": "deterministic normalization; source values retained",
+    "normalization_note": "Blank-title rows are isolated into separate provisional products; no title-based merge is performed for them."
   },
   "marketplaces": [
     {
@@ -1589,6 +1590,32 @@
       "created_at": null,
       "updated_at": null,
       "media": []
+    },
+    {
+      "id": "product-provisional-offer-0021",
+      "legacy_ids": [
+        "R043"
+      ],
+      "title": null,
+      "description": null,
+      "created_at": null,
+      "updated_at": null,
+      "media": [],
+      "needs_title_reconciliation": true,
+      "source_reference": "043"
+    },
+    {
+      "id": "product-provisional-offer-0024",
+      "legacy_ids": [
+        "R212"
+      ],
+      "title": null,
+      "description": null,
+      "created_at": null,
+      "updated_at": null,
+      "media": [],
+      "needs_title_reconciliation": true,
+      "source_reference": "212"
     }
   ],
   "offers": [
@@ -2374,7 +2401,7 @@
     },
     {
       "id": "offer-0021",
-      "product_id": "product-0021",
+      "product_id": "product-provisional-offer-0021",
       "marketplace": "Mercado Livre",
       "seller": null,
       "marketplace_item_id": null,
@@ -2485,7 +2512,7 @@
     },
     {
       "id": "offer-0024",
-      "product_id": "product-0021",
+      "product_id": "product-provisional-offer-0024",
       "marketplace": "Mercado Livre",
       "seller": null,
       "marketplace_item_id": null,
