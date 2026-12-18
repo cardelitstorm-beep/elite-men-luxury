@@ -13,9 +13,9 @@ Vitrine digital masculina de curadoria e ofertas afiliadas.
 ## Regras de publicação
 
 1. Publicar somente ofertas validadas pelo processo comercial da MODAVO.
-2. O link de afiliado precisa ser o link real gerado pelo Mercado Livre. Não converter nem presumir que uma URL comum seja afiliada.
-3. A lista pública principal do Mercado Livre poderá ser configurada em `primary_list_url` quando seu endereço público for confirmado.
-4. Links individuais são complementares e só entram em cards quando forem confirmados.
+2. O link principal da vitrine é a lista pública oficial do Mercado Livre: https://meli.la/2DAvARU.
+3. O link da lista é o CTA prioritário da vitrine; links individuais reais são complementares e usados nos cards de destaque.
+4. Não converter nem presumir que uma URL comum seja link de afiliado individual.
 5. Preço e disponibilidade devem ser consultados no anúncio, pois podem mudar.
 6. O catálogo público não recebe dados internos de comissão, auditoria ou credenciais.
 7. Não usar integrações não autorizadas, scraping autenticado ou credenciais de API no código público.
@@ -26,11 +26,12 @@ Vitrine digital masculina de curadoria e ofertas afiliadas.
 - `public/catalogo-publico.json`: feed público inicial e configuração da lista principal.
 - `src/index.js`: API Worker para catálogo, health check e eventos.
 - `migrations/0001_initial.sql`: estrutura D1 de produtos e eventos.
-- `.github/workflows/deploy-cloudflare.yml`: publicação no Cloudflare.
 
 ## Situação da estreia
 
-O lote prioritário 01 contém oito ofertas comercialmente validadas em 17/12/2026: R076, R032, R034, R056, R073, R059, R035 e R070. Os links individuais de afiliado ainda precisam ser gerados pelo fluxo oficial de compartilhamento do Mercado Livre. Até que o link público principal da lista ou links individuais reais sejam confirmados, os produtos permanecem fora dos cards públicos.
+A base oficial recebida em 17/12/2026 contém 75 produtos, identificados de R001 a R076, com R005 excluído. A lista pública principal foi fornecida: https://meli.la/2DAvARU. Os links individuais continuam complementares e só serão usados nos cards quando forem fornecidos e validados. Duplicidades R044, R065 e R074 permanecem pendentes de decisão.
+
+O catálogo individual permanece sem cards até que existam links individuais de afiliado confirmados. A vitrine, entretanto, já pode encaminhar o visitante para a lista oficial completa pelo CTA principal.
 
 ## Configuração pendente de infraestrutura
 
