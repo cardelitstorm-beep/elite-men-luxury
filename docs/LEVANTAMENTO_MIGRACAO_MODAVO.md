@@ -59,4 +59,4 @@ MODAVO é a única marca comercial ativa. Toda interface, texto público, docume
 6. Renomear o repositório existente para MODAVO e atualizar integrações, URLs e webhooks que dependam do endereço anterior.
 
 ## Limite desta entrega
-Esta etapa consolidou a branch principal e registrou o levantamento. Não representa uma substituição integral de todo o conteúdo de todas as branches, nem uma renomeação do slug do repositório, nem validação dos 147 links, nem publicação no WordPress.
+Esta etapa consolidou a branch principal e registrou o levantamento. Não representa uma substituição integral de todo o conteúdo de todas as branches, nem uma renomeação do slug do repositório, nem validação dos 147 links, nem implantação em plataforma externa legada.
