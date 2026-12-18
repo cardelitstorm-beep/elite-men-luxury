@@ -39,6 +39,7 @@ def test_duplicates_conflicts_and_special_cases(tmp_path):
  assert by["146#1"]["comissao_percentual"] is None
  assert by["146#1"]["comissao_percentual_historica"] == 32.0
  assert by["146#1"]["comissao_estado"] == "NAO_CONFIRMADO"
+ assert "COMISSAO_HISTORICA_NAO_CONFIRMADA" in by["146#1"]["flags"]
  url_rows=list(csv.DictReader((tmp_path/"urls_evidencia.csv").open(encoding="utf-8-sig"),delimiter=";"))
  urls146=[r for r in url_rows if r["id_modavo"]=="146"]
  assert len(urls146) == 2
