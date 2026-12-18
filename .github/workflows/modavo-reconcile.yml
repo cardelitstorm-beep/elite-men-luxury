@@ -26,5 +26,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: modavo-auditoria-146
-          path: |\n            manifesto_146.json\n            urls_evidencia.csv
+          path: |
+            manifesto_146.json
+            urls_evidencia.csv
           if-no-files-found: error
