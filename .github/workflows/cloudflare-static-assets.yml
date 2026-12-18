@@ -63,12 +63,16 @@ jobs:
           assert "/api/health" in worker
           assert "/api/products" in worker
           assert "/api/events" in worker
-          assert "marketplace = 'mercado_livre'" in worker
+          assert "validation_status='approved'" in worker or "validation_status = 'approved'" in worker
 
           migration = Path("migrations/0001_initial.sql").read_text(encoding="utf-8")
           assert "CREATE TABLE IF NOT EXISTS products" in migration
           assert "CREATE TABLE IF NOT EXISTS events" in migration
           assert "CREATE TABLE IF NOT EXISTS site_settings" in migration
+
+          commercial = Path("migrations/0002_commercial_validation.sql").read_text(encoding="utf-8")
+          assert "product_validation_history" in commercial
+          assert "products_require_commercial_approval" in commercial
 
           print("MODAVO Worker, feed and D1 migration contracts verified.")
           PY
