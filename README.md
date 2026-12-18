@@ -37,26 +37,11 @@ O catálogo individual permanece sem cards até que existam links individuais de
 
 ## Configuração obrigatória da Cloudflare
 
-### 1. Criar o banco D1 e registrar o binding
+### 1. Provisionamento automático do D1
 
-Na raiz do repositório, autentique o Wrangler com a conta Cloudflare e execute:
+O `wrangler.jsonc` já declara o binding `DB`, o banco `modavo-db` e a pasta `migrations`, sem um ID fictício. O Wrangler provisiona o D1 na primeira implantação e associa o recurso ao Worker. A Cloudflare informa que, em provisionamento via GitHub, o ID do recurso fica disponível no painel, sem ser gravado automaticamente no repositório.
 
-```bash
-npx wrangler@4 login
-npx wrangler@4 d1 create modavo-db --binding DB --update-config
-```
-
-O segundo comando cria o banco remoto e grava o `database_id` real no `wrangler.jsonc`. Não invente nem reutilize um ID de outro banco. Confirme que o binding ficou com o nome `DB`, o banco `modavo-db` e o ID retornado pela Cloudflare.
-
-### 2. Aplicar a migration no banco remoto
-
-```bash
-npx wrangler@4 d1 migrations apply modavo-db --remote
-```
-
-A migration cria as tabelas `products`, `events` e `site_settings`, incluindo a configuração inicial do link principal da lista.
-
-### 3. Configurar os secrets do GitHub
+### 2. Configurar os secrets do GitHub
 
 No repositório, abra **Settings → Secrets and variables → Actions → New repository secret** e cadastre:
 
@@ -65,11 +50,11 @@ No repositório, abra **Settings → Secrets and variables → Actions → New r
 
 Nunca coloque o token no código, em arquivos do repositório ou nesta conversa.
 
-### 4. Publicar
+### 3. Publicar e aplicar a migration
 
-Depois de revisar e mesclar o PR para `main`, o workflow `Deploy MODAVO to Cloudflare Workers` publica o Worker e os Static Assets. O workflow valida os dois secrets antes de iniciar a implantação. Também pode ser iniciado manualmente em **Actions → Deploy MODAVO to Cloudflare Workers → Run workflow**, selecionando `main`.
+Depois de revisar e mesclar o PR para `main`, o workflow `Deploy MODAVO to Cloudflare Workers` provisiona o Worker e o D1, publica os Static Assets e aplica automaticamente a migration remota. Também pode ser iniciado manualmente em **Actions → Deploy MODAVO to Cloudflare Workers → Run workflow**, selecionando `main`.
 
-### 5. Validar em produção
+### 4. Validar em produção
 
 Após o deploy, testar:
 
