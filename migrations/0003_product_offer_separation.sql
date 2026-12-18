@@ -108,7 +108,7 @@ WHEN NEW.status='published' AND (
  COALESCE((SELECT enabled FROM marketplace_settings WHERE marketplace=NEW.marketplace),0) <> 1
  OR NEW.marketplace IS NOT 'mercado_livre'
  OR NEW.validation_status <> 'approved'
- OR NEW.external_id IS NULL OR trim(NEW.external_id)=''
+ OR NEW.external_id IS NULL OR trim(NEW.external_id)='' OR length(NEW.external_id)<4 OR upper(substr(NEW.external_id,1,3))<>'MLB' OR substr(NEW.external_id,4) GLOB '*[^0-9]*'
  OR NEW.price_brl IS NULL OR NEW.price_brl < 80
  OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12
  OR (NEW.rating IS NOT NULL AND (NEW.rating < 0 OR NEW.rating > 5))
@@ -127,6 +127,8 @@ WHEN NEW.status='published' AND (
  OR NEW.validated_at IS NULL OR trim(NEW.validated_at)=''
  OR NEW.validated_by IS NULL OR trim(NEW.validated_by)=''
  OR NEW.source_commit IS NULL OR trim(NEW.source_commit)=''
+ OR NEW.source_branch IS NULL OR trim(NEW.source_branch)=''
+ OR NEW.source_environment IS NULL OR trim(NEW.source_environment)=''
  OR NOT EXISTS(SELECT 1 FROM catalog_products p WHERE p.id=NEW.product_id)
 )
 BEGIN SELECT RAISE(ABORT,'offer_commercial_validation_required'); END;
