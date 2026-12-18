@@ -98,7 +98,7 @@ def _validate_public_catalog(path: Path) -> None:
         if not re.fullmatch(r"https://meli[.]la/[A-Za-z0-9]+", affiliate_url, flags=re.IGNORECASE):
             raise ValueError(f"{label}: link afiliado inválido; use a URL original https://meli.la/.")
         category = product.get("category")
-        if category is not None and (not isinstance(category, str) or category not in allowed_categories):
+        if not isinstance(category, str) or category not in allowed_categories:
             raise ValueError(f"{label}: categoria fora da taxonomia pública.")
         if any(key in product for key in ("commission", "commission_percent", "commission_rate")):
             raise ValueError(f"{label}: comissão é dado interno e não pode integrar o catálogo público.")

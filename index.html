@@ -346,7 +346,7 @@
             const seoTitle = String(row.seo_title || '').trim();
             const inferred = categoryOf(seoTitle || sourceTitle);
             const savedCategory = String(row.category || '').trim();
-            const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
+            const finalCategory = allowedCategories.has(savedCategory) ? savedCategory : (allowedCategories.has(inferred) ? inferred : 'Acessórios');
             return {
               title: seoTitle || sourceTitle,
               sourceTitle,

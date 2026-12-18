@@ -9,8 +9,13 @@ from scripts.build_public_dist import DistBuildError, build_public_dist
 
 def make_public_inputs(root: Path, *, products: str = "[]") -> None:
     (root / "index.html").write_text("<h1>MODAVO</h1>", encoding="utf-8")
+    import json
+    records = json.loads(products)
+    for product in records:
+        product.setdefault("category", "Pulseiras")
+    categories = ["Pulseiras", "Kits e conjuntos", "Colares e correntes", "Anéis", "Pingentes", "Acessórios"]
     (root / "catalogo-publico.json").write_text(
-        '{"products": ' + products + '}',
+        json.dumps({"categories": categories, "products": records}),
         encoding="utf-8",
     )
 
