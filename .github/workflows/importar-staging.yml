@@ -64,7 +64,7 @@ jobs:
         run: |
           node scripts/importar_catalogo_staging.mjs --output /tmp/modavo-import-1.sql --report /tmp/modavo-import-1.json
           cat /tmp/modavo-import-1.json
-          jq -e '.source_rows == 146 and .expected_imported == 94 and .expected_quarantined == 52' /tmp/modavo-import-1.json
+          jq -e '.source_rows == 146 and .rows_with_mlb == 104 and .rows_without_mlb == 42 and .mlb_occurrences == 105 and .unique_mlbs == 103 and .expected_imported == 94 and .expected_quarantined == 52' /tmp/modavo-import-1.json
       - name: Executar primeira importação no D1 staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
