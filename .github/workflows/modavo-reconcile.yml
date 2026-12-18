@@ -20,11 +20,11 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
       - name: Generate real manifest
-        run: python reconcile_modavo_v2.py --inventario inventario.csv --auditoria auditoria.csv --output manifesto_146.json
+        run: python reconcile_modavo_v2.py --inventario inventario.csv --auditoria auditoria.csv --output manifesto_146.json --urls-output urls_evidencia.csv
       - name: Validate manifest
         run: python -c "import json; d=json.load(open('manifesto_146.json', encoding='utf-8')); assert d['public_publishable'] is False; assert d['estatisticas']['ids_unicos'] == 146; print(json.dumps(d['estatisticas'], ensure_ascii=False, indent=2))"
       - uses: actions/upload-artifact@v4
         with:
-          name: modavo-manifesto-146
-          path: manifesto_146.json
+          name: modavo-auditoria-146
+          path: |\n            manifesto_146.json\n            urls_evidencia.csv
           if-no-files-found: error
