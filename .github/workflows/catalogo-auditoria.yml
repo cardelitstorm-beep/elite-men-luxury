@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: '3.x'
       - name: Validar critérios comerciais
-        run: python scripts/validar_catalogo.py
+        run: python scripts/validar_catalogo.py --mode pilot
       - name: Verificar integração da vitrine com o catálogo público
         shell: bash
         run: |
