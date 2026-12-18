@@ -27,7 +27,7 @@ export default {async fetch(request,env){
   if(env.MODAVO_PREVIEW_MODE!=="true")return json({error:"not_found"},404);
   if(!env.DB)return json({error:"d1_binding_missing",products:[]},503);
   try{
-   const result=await env.DB.prepare("SELECT o.id,p.id AS product_id,o.marketplace,COALESCE(o.title_override,p.title) AS title,p.description,p.category,o.image_url,o.status,o.validation_status,o.price_brl FROM marketplace_offers o INNER JOIN catalog_products p ON p.id=o.product_id WHERE o.marketplace='mercado_livre' AND o.status='draft' AND o.validation_status='pending' ORDER BY p.title COLLATE NOCASE").all();
+   const result=await env.DB.prepare("SELECT o.id,p.id AS product_id,o.marketplace,COALESCE(o.title_override,p.title) AS title,p.description,p.category,o.image_url,o.external_id,o.status,o.validation_status,o.price_brl FROM marketplace_offers o INNER JOIN catalog_products p ON p.id=o.product_id WHERE o.marketplace='mercado_livre' AND o.status='draft' AND o.validation_status='pending' ORDER BY p.title COLLATE NOCASE").all();
    return json({preview:true,products:result.results||[]});
   }catch{return json({error:"preview_catalog_unavailable",products:[]},503);}
  }
