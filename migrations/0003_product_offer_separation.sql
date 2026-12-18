@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS marketplace_offers (
   title_override TEXT,
   affiliate_url TEXT NOT NULL,
   image_url TEXT,
+  affiliate_link_verified INTEGER NOT NULL DEFAULT 0 CHECK(affiliate_link_verified IN (0,1)),
   price_brl REAL,
   commission_percent REAL,
   rating REAL,
@@ -84,13 +85,13 @@ INSERT OR IGNORE INTO catalog_products(id,title,description,category,created_at,
 SELECT id,title,description,category,created_at,updated_at FROM products;
 
 INSERT OR IGNORE INTO marketplace_offers(
- id,product_id,marketplace,external_id,title_override,affiliate_url,image_url,
+ id,product_id,marketplace,external_id,title_override,affiliate_url,image_url,affiliate_link_verified,
  price_brl,commission_percent,rating,seller_name,seller_country,shipping_origin,
  status,validation_status,validation_notes,evidence_url,evidence_valid_until,
  validated_at,validated_by,created_at,updated_at
 )
 SELECT
- id,id,marketplace,external_id,title,affiliate_url,image_url,
+ id,id,marketplace,external_id,title,affiliate_url,image_url,affiliate_link_verified,
  price_brl,commission_percent,rating,seller_name,seller_country,shipping_origin,
  CASE WHEN status='published'
    AND validation_status='approved'
@@ -127,6 +128,7 @@ WHEN NEW.status='published' AND (
  OR NEW.seller_name IS NULL OR trim(NEW.seller_name)=''
  OR NEW.seller_country IS NOT 'BR'
  OR NEW.shipping_origin IS NOT 'BR'
+ OR NEW.affiliate_link_verified IS NOT 1
  OR NEW.affiliate_url NOT LIKE 'https://meli.la/%'
  OR instr(NEW.affiliate_url,' ') > 0
  OR NEW.evidence_url IS NULL OR NEW.evidence_url NOT LIKE 'https://%'
