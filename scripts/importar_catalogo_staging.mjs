@@ -39,9 +39,9 @@ function classify(row,mlbs,frequency){
  if(!row.url_original)return "missing_affiliate_url";
  if(!clean(row.produto_identificado))return "missing_title";
  if(mlbs.length>1)return "conflict_multi_mlb";
- if(mlbs.length===0)return "missing_mlb";
- if(frequency.get(mlbs[0])>1)return "duplicate_external_id";
+ if(mlbs.length===1&&frequency.get(mlbs[0])>1)return "duplicate_external_id";
  if(clean(row.status).toLocaleLowerCase("pt-BR")==="excluido comercial")return "excluded_commercial";
+ if(mlbs.length===0)return "missing_mlb";
  if(!AFFILIATE_RE.test(row.url_original))return "invalid_affiliate_url_format";
  return null;
 }
@@ -63,7 +63,7 @@ export function buildImport(inventoryText,auditText,options={}){
  const reasonCounts=quarantined.reduce((counts,item)=>(counts[item.reason]=(counts[item.reason]||0)+1,counts),{});
  const rowsWithMlb=rows.filter(item=>item.mlbs.length>0).length;
  const mlbOccurrences=rows.reduce((total,item)=>total+item.mlbs.length,0);
- const sql=["PRAGMA foreign_keys=ON;"];
+ const sql=[];
  sql.push("INSERT INTO modavo_import_runs(run_id,source_sha256,source_rows,expected_imported,expected_quarantined,status) VALUES("+[sqlText(runId),sqlText(sourceSha),inventory.length,importable.length,quarantined.length,sqlText("prepared")].join(",")+");");
  for(const item of classified){
   const key=sqlText(item.sourceKey),hash=sqlText(item.rowHash),url=item.row.url_original===""?"NULL":sqlText(item.row.url_original),baseReason=item.reason;
