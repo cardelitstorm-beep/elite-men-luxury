@@ -25,7 +25,7 @@ Consolidar as bases históricas antes de montar o primeiro lote de 50 produtos p
 3. Bloqueios internacionais históricos: IDs 026, 128, 175 e 182. Não reintroduzir.
 4. IDs 112, 114, 116, 162, 166, 170, 175 e 182 aparecem abaixo do piso histórico de R$80; confirmar preço atual antes de qualquer decisão, sem apagar o histórico.
 5. Vendedores Saimons Joias — IDs 196 e 197 — tiveram alerta histórico de reputação sem definição no Reclame Aqui, 57,1% de respostas e reclamações aguardando resposta. Não colocar no lote até reauditoria.
-6. Fotos: nenhum dos arquivos CSV/JSON cruzados contém URL de imagem de produto utilizável. Os quatro rascunhos PAP 61–64 também não têm URL de imagem; a inspeção WordPress histórica indicou `featured_media=0` nos quatro. Portanto, foto é uma pendência real de coleta nos anúncios, não um dado já disponível nas bases.
+6. Fotos: nenhum dos arquivos CSV/JSON cruzados contém URL de imagem de produto utilizável. Os quatro registros históricos 61–64 também não têm URL de imagem utilizável registrada. Portanto, foto é uma pendência real de coleta nos anúncios, não um dado já disponível nas bases.
 7. Os arquivos `pap/liberacoes.csv` têm somente cabeçalho: zero liberações formais registradas. O lote anterior de quatro produtos não foi importado no PAP.
 8. Os quatro registros PAP existentes devem ser preservados e não duplicados: IDs 61, 62, 63 e 64. Os IDs 61–63 correspondem às URLs 2Quito8, 33L5teK e 1jVTRES; ID 64 usa 13tLN2n e não foi localizado no inventário principal, devendo permanecer em conciliação separada.
 
@@ -78,4 +78,4 @@ Para cada produto: recuperar imagem diretamente do anúncio (URL de imagem utili
 - Os candidatos descobertos Nino/Nina Abravanel e outros modelos sem link meli.la original permanecem em recuperação; não criar link substituto por suposição.
 
 ## Regra de conclusão
-O lote só pode ser chamado de “50 prontos para PAP” quando houver 50 registros únicos, com foto, descrição individual, link afiliado e tags preenchidos, além das validações comerciais aplicáveis. Até lá, manter a fila e os motivos de pendência no GitHub; não exportar planilha parcial como final e não publicar automaticamente no WordPress.
+O lote só pode ser chamado de “50 prontos para PAP” quando houver 50 registros únicos, com foto, descrição individual, link afiliado e tags preenchidos, além das validações comerciais aplicáveis. Até lá, manter a fila e os motivos de pendência no GitHub; não exportar planilha parcial como final nem promover registros automaticamente.
