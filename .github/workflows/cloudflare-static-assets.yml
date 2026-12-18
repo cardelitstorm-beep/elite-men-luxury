@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'favicon.svg'
       - 'catalogo-publico.json'
       - 'public/**'
       - 'wrangler.jsonc'
@@ -11,6 +12,7 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'favicon.svg'
       - 'catalogo-publico.json'
       - 'public/**'
       - 'wrangler.jsonc'
@@ -41,7 +43,7 @@ jobs:
           assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
 
           public = Path("public")
-          expected = {"index.html", "catalogo-publico.json"}
+          expected = {"index.html", "catalogo-publico.json", "favicon.svg"}
           actual = {p.name for p in public.iterdir() if p.is_file()}
           assert actual == expected, f"Public bundle has unexpected/missing files: {actual}"
 
