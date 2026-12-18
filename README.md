@@ -16,7 +16,7 @@ A relação produto/oferta permite que o mesmo produto tenha ofertas distintas p
 
 ## Regras de publicação
 
-1. A publicação exige oferta aprovada, evidência HTTPS vigente e proveniência auditável.
+1. A publicação exige oferta aprovada, foto HTTPS utilizável, link afiliado confirmado, evidência HTTPS vigente, hash SHA-256 e proveniência auditável.
 2. Na fase 1, somente ofertas Mercado Livre podem ser publicadas.
 3. Critérios mínimos Mercado Livre: preço de R$ 80,00; comissão de 12%; vendedor e origem de envio nacionais; link de afiliado Mercado Livre confirmado; ID externo/MLB único; evidência dentro da validade.
 4. Avaliação, política de devolução e garantia podem ser metadados de qualidade, mas não são critérios bloqueadores nesta versão.
@@ -35,6 +35,7 @@ A relação produto/oferta permite que o mesmo produto tenha ofertas distintas p
 - `migrations/0001_initial.sql`: esquema legado, mantido para compatibilidade.
 - `migrations/0002_commercial_validation.sql`: campos e bloqueios legados.
 - `migrations/0003_product_offer_separation.sql`: modelo central produto/oferta, configuração dos marketplaces, histórico e eventos.
+- `migrations/0004_publication_integrity.sql`: exige foto HTTPS utilizável, link afiliado verificado, hash SHA-256 válido e aprovação auditável em toda publicação.
 - `scripts/validar_catalogo.py`: auditoria fail-closed do feed estático.
 - `tests/test_validacao_comercial.py`: testes da política do feed.
 - `wrangler.jsonc`: configuração Worker, Static Assets e binding D1.
