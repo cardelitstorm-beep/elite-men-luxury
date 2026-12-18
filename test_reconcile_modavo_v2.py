@@ -40,6 +40,11 @@ def test_duplicates_conflicts_and_special_cases(tmp_path):
  assert by["212#1"]["produto_identificado"] is None and "TITULO_AUSENTE" in by["212#1"]["flags"]
  assert any(x.startswith("MLB_CONFLICT:") for x in by["214#1"]["flags"])
  assert by["214#2"]["url_comparacao"]=="divergente"
+ assert "COMISSAO_AUSENTE" in by["043#1"]["flags"]
+ assert "COMISSAO_NAO_INFORMADA" in by["197#1"]["flags"]
+ assert "COMISSAO_INVALIDA" not in by["214#1"]["flags"]
+ assert m["estatisticas"]["comissao_ausente"]==1
+ assert m["estatisticas"]["comissao_nao_informada"]==1
 
 def test_real_repo_csvs_if_present(tmp_path):
  ip=Path("inventario.csv");ap=Path("auditoria.csv")
