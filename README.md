@@ -47,30 +47,30 @@ A relação produto/oferta permite que o mesmo produto tenha ofertas distintas p
 
 A base oficial informada contém 75 produtos, IDs R001–R076, com R005 excluído. A lista pública principal informada é https://meli.la/2DAvARU. R044, R065 e R074 permanecem como possíveis duplicidades aguardando decisão. Não publicar cards individuais sem links de afiliado gerados e validados.
 
-## Preparação obrigatória do D1 remoto
+## Preparação do D1 remoto sem UUID manual
 
-O `database_id` real não pode ser inventado nem inferido. O campo permanece ausente até o banco ser criado na conta Cloudflare correta.
+O `database_id` não fica hardcoded nem precisa ser copiado manualmente. No deploy de produção, o workflow:
 
-Na raiz do projeto, autenticado na conta Cloudflare correta:
+1. autentica na conta Cloudflare indicada pelos secrets;
+2. procura o banco D1 com nome exato `modavo-db`;
+3. se já existir, reutiliza o UUID real sem recriar nem apagar dados;
+4. se não existir, cria o D1 `modavo-db` e captura o UUID retornado pela API;
+5. injeta o UUID no `wrangler.jsonc` somente no ambiente temporário do workflow;
+6. aplica as migrations remotas antes do deploy do Worker.
 
-```bash
-npx wrangler@4 login
-npx wrangler@4 d1 create modavo-db --binding DB --update-config
-```
-
-O comando cria o banco e grava o UUID real em `wrangler.jsonc`. Revise e faça commit desse arquivo. Não copie IDs de outros ambientes.
+O workflow aborta se não conseguir autenticar, se houver mais de um banco com o mesmo nome ou se a API não confirmar o UUID. Não inventa identificador e não sobrescreve um banco existente.
 
 No GitHub, cadastre em **Settings → Secrets and variables → Actions**:
 
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN` — token com permissões de leitura/criação D1 e deploy de Workers na conta correta.
+- `CLOUDFLARE_ACCOUNT_ID` — ID da conta Cloudflare que deve hospedar a MODAVO.
 
-Nunca coloque o token no código, em arquivos do repositório ou nesta conversa. A implantação deve usar um token restrito ao Worker e ao D1 da MODAVO.
+Nunca coloque o token no código, em arquivos do repositório ou nesta conversa. Não é necessário inserir o `database_id` manualmente no repositório.
 
 ## Ordem de implantação
 
 1. Revisar e aprovar o PR.
-2. Criar D1 e registrar o `database_id` real.
+2. Configurar os dois secrets Cloudflare no GitHub; o workflow resolve ou cria o D1 automaticamente.
 3. Configurar os dois secrets no GitHub.
 4. Mesclar o PR para `main`.
 5. O workflow aplica as migrations remotas antes do deploy do Worker.
