@@ -24,8 +24,8 @@ for (const id of ["148","204","203","214"]) {
   assert.ok(result.report.quarantined.some(row => row.id_link === id && row.reason === "duplicate_external_id"));
 }
 assert.match(result.sql, /affiliate_link_verified,price_brl,commission_percent/);
-assert.match(result.sql, /'draft'/);
-assert.match(result.sql, /'pending'/);
+assert.match(result.sql, /X'6472616674'/); // draft em UTF-8/hex.
+assert.match(result.sql, /X'70656e64696e67'/); // pending em UTF-8/hex.
 assert.doesNotMatch(result.sql, /ON CONFLICT DO NOTHING/i);
-assert.ok(result.sql.includes("affiliate_url_is_immutable") === false, "A imutabilidade fica na migration, não no script.");
+assert.deepEqual(result.report.invariants, {status:"draft",validation_status:"pending",affiliate_link_verified:0,commission_percent:null,affiliate_url_preserved:true});
 console.log("OK: CSV 146 linhas; 94 ofertas draft; 52 quarentenas; MLBs e casos críticos reconciliados.");
