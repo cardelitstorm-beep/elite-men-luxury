@@ -25,7 +25,7 @@ const sha256=value=>crypto.createHash("sha256").update(value).digest("hex");
 const sqlText=value=>value==null?"NULL":"CAST(X'"+Buffer.from(String(value),"utf8").toString("hex")+"' AS TEXT)";
 const sqlNumber=value=>Number.isFinite(value)?String(value):"NULL";
 const clean=value=>String(value??"").trim();
-function parsePrice(value){const normalized=clean(value).replace(/\./g,"").replace(",",".");if(!normalized)return null;const n=Number(normalized);return Number.isFinite(n)&&n>=0?n:null;}
+function parsePrice(value){const normalized=clean(value).replace(",",".");if(!normalized)return null;const n=Number(normalized);return Number.isFinite(n)&&n>=0?n:null;}
 function categoryFor(title){
  const value=clean(title).toLocaleLowerCase("pt-BR");
  if(/\b(kit|conjunto)\b/.test(value))return "Kits e conjuntos";
@@ -61,6 +61,8 @@ export function buildImport(inventoryText,auditText,options={}){
  const classified=rows.map(item=>({...item,reason:classify(item.row,item.mlbs,frequency),mlb:item.mlbs.length===1?item.mlbs[0]:null}));
  const importable=classified.filter(item=>!item.reason),quarantined=classified.filter(item=>item.reason);
  const reasonCounts=quarantined.reduce((counts,item)=>(counts[item.reason]=(counts[item.reason]||0)+1,counts),{});
+ const rowsWithMlb=rows.filter(item=>item.mlbs.length>0).length;
+ const mlbOccurrences=rows.reduce((total,item)=>total+item.mlbs.length,0);
  const sql=["PRAGMA foreign_keys=ON;"];
  sql.push("INSERT INTO modavo_import_runs(run_id,source_sha256,source_rows,expected_imported,expected_quarantined,status) VALUES("+[sqlText(runId),sqlText(sourceSha),inventory.length,importable.length,quarantined.length,sqlText("prepared")].join(",")+");");
  for(const item of classified){
@@ -82,7 +84,7 @@ export function buildImport(inventoryText,auditText,options={}){
  sql.push("UPDATE modavo_import_runs SET status='applied',finished_at=CURRENT_TIMESTAMP WHERE run_id="+sqlText(runId)+";");
  sql.push("SELECT run_id,source_rows,expected_imported,expected_quarantined,status FROM modavo_import_runs WHERE run_id="+sqlText(runId)+";");
  sql.push("SELECT action,reason,COUNT(*) AS total FROM modavo_import_run_rows WHERE run_id="+sqlText(runId)+" GROUP BY action,reason ORDER BY action,reason;");
- return {sql:sql.join("\n")+"\n",report:{run_id:runId,source_sha256:sourceSha,source_rows:inventory.length,expected_imported:importable.length,expected_quarantined:quarantined.length,reason_counts:reasonCounts,imported_source_ids:importable.map(x=>x.sourceKey),quarantined:quarantined.map(x=>({id_link:x.sourceKey,reason:x.reason,mlbs:x.mlbs})),invariants:{status:"draft",validation_status:"pending",affiliate_link_verified:0,commission_percent:null,affiliate_url_preserved:true}}};
+ return {sql:sql.join("\n")+"\n",report:{run_id:runId,source_sha256:sourceSha,source_rows:inventory.length,rows_with_mlb:rowsWithMlb,rows_without_mlb:inventory.length-rowsWithMlb,mlb_occurrences:mlbOccurrences,unique_mlbs:frequency.size,expected_imported:importable.length,expected_quarantined:quarantined.length,reason_counts:reasonCounts,imported_source_ids:importable.map(x=>x.sourceKey),quarantined:quarantined.map(x=>({id_link:x.sourceKey,reason:x.reason,mlbs:x.mlbs})),invariants:{status:"draft",validation_status:"pending",affiliate_link_verified:0,commission_percent:null,affiliate_url_preserved:true}}};
 }
 function arg(name,fallback){const i=process.argv.indexOf(name);return i>=0&&process.argv[i+1]?process.argv[i+1]:fallback;}
 async function main(){
