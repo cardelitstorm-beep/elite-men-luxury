@@ -40,15 +40,14 @@ jobs:
           API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
           LIST="$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API")"
           echo "$LIST" | jq -e '.success == true' >/dev/null
-          IDS="$(echo "$LIST" | jq -r '.result[] | select(.name == "modavo-db") | .uuid')"
-          COUNT="$(printf '%s\\n' "$IDS" | sed '/^$/d' | wc -l)"
+          COUNT="$(echo "$LIST" | jq '[.result[] | select(.name == "modavo-db")] | length')"
           if [ "$COUNT" -eq 0 ]; then
             echo "D1 modavo-db não existe na conta informada; criando agora."
             CREATED="$(curl --fail-with-body --silent --show-error -X POST "$API" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data '{"name":"modavo-db"}')"
             echo "$CREATED" | jq -e '.success == true' >/dev/null
             DB_ID="$(echo "$CREATED" | jq -r '.result.uuid')"
           elif [ "$COUNT" -eq 1 ]; then
-            DB_ID="$IDS"
+            DB_ID="$(echo "$LIST" | jq -r '[.result[] | select(.name == "modavo-db")][0].uuid')"
             echo "D1 modavo-db existente localizado; preservando o banco."
           else
             echo "::error::Mais de um D1 modavo-db encontrado; abortando para evitar banco ambíguo."
