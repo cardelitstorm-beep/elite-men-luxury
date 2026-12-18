@@ -58,6 +58,76 @@ footer{padding:22px 0 28px;border-top:1px solid var(--line);background:#050505;c
  .product-media{height:108px;min-height:108px}
  .product h3{font-size:10px;line-height:1.35}
 }
+
+/* MODAVO 2026 — refinamento comercial da vitrine mobile-first */
+:root{--gold:#d8b65e;--gold2:#f3dfa2;--red:#bd2528;--cream:#f7f4ec}
+header{background:rgba(7,7,7,.97);border-bottom-color:rgba(216,182,94,.22)}
+.nav{min-height:68px}
+.hero{padding:4px 0 8px;background:radial-gradient(ellipse at 86% 45%,rgba(216,182,94,.16),transparent 34%),linear-gradient(110deg,#090909 0%,#15120b 58%,#090909 100%)}
+.hero-layout{grid-template-columns:minmax(0,85%) minmax(72px,15%);min-height:104px;gap:12px}
+.hero h1{font-size:clamp(22px,3vw,36px);letter-spacing:-.7px}
+.ambassador{max-width:112px;max-height:108px}
+.catalog-intro{padding-top:18px}
+.catalog-heading{margin-bottom:12px}
+.catalog-heading h2{font-size:clamp(27px,3.2vw,40px);letter-spacing:-.4px}
+.toolbar{margin:12px 0 14px}
+.toolbar input,.toolbar select{border-radius:3px;background:#12110e;border-color:rgba(216,182,94,.42)}
+.filters{gap:7px;margin:10px 0 14px}
+.filter{border-radius:2px;padding:9px 13px;letter-spacing:.65px}
+.products{gap:18px}
+.product{border:1px solid #e2d8c1;border-radius:3px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.product-media{aspect-ratio:1/1;height:auto;min-height:0;background:linear-gradient(145deg,#fffefa 0%,#f0eadb 100%)}
+.product-media img{width:100%;height:100%;object-fit:contain;padding:9%}
+.product-id{display:none}
+.product-info{padding:16px 16px 17px}
+.product-category{font-size:9px;letter-spacing:1.6px}
+.product h3{font-size:14px;line-height:1.4;min-height:2.8em;margin:8px 0 12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.product-price{padding:7px 0 13px;color:#8e2022;font-size:12px}
+.product-price strong{font-size:21px;line-height:1.1;color:#a91f24;letter-spacing:-.4px}
+.product-price .unknown{font-size:12px;color:#6d6658}
+.product-buy{min-height:44px;border-radius:2px;background:linear-gradient(110deg,#a91d22,#d02d31);font-size:10px;letter-spacing:1.1px;box-shadow:0 4px 12px rgba(143,20,24,.18)}
+.product-buy:hover{background:#8f171b}
+.image-pending{border:1px solid rgba(160,135,78,.25);background:radial-gradient(circle at 50% 38%,#fffefa 0%,#f2ecde 62%,#e7ddc7 100%);color:#8b7950;font-size:9px;letter-spacing:1.1px}
+.catalog-status{font-size:10px;letter-spacing:.2px}
+@media(max-width:700px){
+ .nav{height:58px;min-height:58px}
+ .hero{padding:0}
+ .hero-layout{grid-template-columns:minmax(0,85%) minmax(60px,15%);gap:6px;min-height:84px;height:84px}
+ .hero h1{font-size:clamp(17px,4.5vw,23px);line-height:1.08}
+ .hero-copy .eyebrow{font-size:8px;letter-spacing:1.2px}
+ .ambassador{max-width:82px;height:76px;max-height:76px}
+ .ambassador svg{height:64px}
+ .ambassador-label{font-size:5px;letter-spacing:.25px}
+ .catalog-intro{padding:9px 0 0}
+ .catalog-heading{display:none}
+ .toolbar{grid-template-columns:minmax(0,1fr);margin:0 0 8px}
+ .toolbar input{grid-column:auto;min-height:40px;border-radius:3px}
+ .filters{gap:7px;margin:0 0 8px;padding:2px 0 7px;scroll-snap-type:x proximity}
+ .filter{scroll-snap-align:start;min-height:34px;padding:7px 11px;font-size:8px;border-radius:2px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product{border-radius:3px}
+ .product-media{height:auto;min-height:0;aspect-ratio:1/1}
+ .product-info{padding:10px}
+ .product h3{font-size:11px;line-height:1.35;min-height:2.7em;margin:6px 0 8px}
+ .product-category{font-size:7px;letter-spacing:1.1px}
+ .product-price{padding:5px 0 9px;font-size:10px}
+ .product-price strong{font-size:16px}
+ .product-price .unknown{font-size:10px}
+ .product-buy{min-height:38px;font-size:8px;letter-spacing:.7px}
+ .image-pending{min-height:0;padding:8px;font-size:8px;letter-spacing:.6px}
+ .catalog-status{margin:0 0 8px;font-size:9px}
+}
+@media(max-width:390px){
+ .hero-layout{min-height:78px;height:78px}
+ .ambassador{height:70px;max-height:70px}
+ .ambassador svg{height:58px}
+ .products{gap:8px}
+ .product-info{padding:9px}
+ .product h3{font-size:10px}
+ .product-price strong{font-size:15px}
+ .product-buy{min-height:36px}
+}
+
 </style>
 </head>
 <body>
