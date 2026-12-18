@@ -37,14 +37,19 @@ jobs:
           assert "validation_status='approved'" in worker
           db=sqlite3.connect(":memory:")
           db.execute("PRAGMA foreign_keys=ON")
-          for migration in ("0001_initial.sql","0002_commercial_validation.sql","0003_product_offer_separation.sql"):
+          for migration in ("0001_initial.sql","0002_commercial_validation.sql"):
               db.executescript(Path("migrations",migration).read_text())
+          db.execute("INSERT INTO products(id,marketplace,external_id,title,category,affiliate_url,status) VALUES('LEG001','mercado_livre','MLB777','Legado 1','Colares e correntes','https://meli.la/leg001','draft')")
+          db.execute("INSERT INTO products(id,marketplace,external_id,title,category,affiliate_url,status) VALUES('LEG002','mercado_livre','MLB777','Legado 2','Colares e correntes','https://meli.la/leg002','draft')")
+          db.executescript(Path("migrations","0003_product_offer_separation.sql").read_text())
+          assert db.execute("SELECT COUNT(*) FROM catalog_products WHERE id IN ('LEG001','LEG002')").fetchone()[0]==2
+          assert db.execute("SELECT COUNT(*) FROM marketplace_offers WHERE id IN ('LEG001','LEG002') AND external_id IS NULL AND status='draft'").fetchone()[0]==2
           db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P001','Produto teste','Colares e correntes')")
-          columns="id,product_id,marketplace,external_id,affiliate_url,status,validation_status,price_brl,commission_percent,seller_name,seller_country,shipping_origin,affiliate_link_verified,evidence_url,evidence_valid_until,source_snapshot_hash,validation_version,validated_at,validated_by,source_commit"
-          values=("O001","P001","mercado_livre","MLB1234567890","https://meli.la/abc123","published","approved",99,12,"Loja BR","BR","BR",1,"https://evidence.example/a","2099-12-31","sha256:test","ml-v1","2026-12-18T00:00:00Z","MODAVO-AUDIT","abc123")
+          columns="id,product_id,marketplace,external_id,affiliate_url,status,validation_status,price_brl,commission_percent,seller_name,seller_country,shipping_origin,affiliate_link_verified,evidence_url,evidence_valid_until,source_snapshot_hash,validation_version,validated_at,validated_by,source_commit,source_branch,source_environment"
+          values=("O001","P001","mercado_livre","MLB1234567890","https://meli.la/abc123","published","approved",99,12,"Loja BR","BR","BR",1,"https://evidence.example/a","2099-12-31","sha256:test","ml-v1","2026-12-18T00:00:00Z","MODAVO-AUDIT","abc123","build/modavo-marketplace-foundation","production-check")
           marks=",".join("?" for _ in values)
           db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",values)
-          for column,value in (("price_brl",50),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01"),("source_commit",None)):
+          for column,value in (("price_brl",50),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01"),("source_commit",None),("source_branch",None),("source_environment",None)):
               db.execute("SAVEPOINT invalid_update")
               try:
                   db.execute(f"UPDATE marketplace_offers SET {column}=? WHERE id='O001'",(value,))
@@ -68,7 +73,7 @@ jobs:
               pass
           db.execute("UPDATE marketplace_settings SET enabled=0 WHERE marketplace='mercado_livre'")
           assert db.execute("SELECT status FROM marketplace_offers WHERE id='O001'").fetchone()[0]=="paused"
-          print("OK: migrations 0001-0003; produto/oferta; bloqueio comercial; MLB duplicado; marketplace futuro desativado; pausa ao desabilitar.")
+          print("OK: migração legada em quarentena; migrations 0001-0003; produto/oferta; bloqueio comercial; MLB duplicado; marketplace futuro desativado; pausa ao desabilitar.")
           PY
       - name: Wrangler deploy dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
