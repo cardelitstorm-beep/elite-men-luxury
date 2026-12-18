@@ -203,12 +203,6 @@
           <label class="sr-only" for="category-filter">Filtrar categoria</label>
           <select id="category-filter">
             <option value="">Todas as categorias</option>
-            <option>Colares e correntes</option>
-            <option>Pulseiras</option>
-            <option>Anéis</option>
-            <option>Pingentes</option>
-            <option>Kits e conjuntos</option>
-            <option>Acessórios</option>
           </select>
         </div>
         <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Preparando a seleção…</p>
@@ -332,7 +326,9 @@
           const catalog = await response.json();
           const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
           const seen = new Set();
-          const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
+          const canonicalCategories = Array.isArray(catalog.categories) ? catalog.categories : [];
+          const allowedCategories = new Set(canonicalCategories);
+          category.innerHTML = '<option value="">Todas as categorias</option>' + canonicalCategories.map(value => '<option value="' + safe(value) + '">' + safe(value) + '</option>').join('');
           products = rows.filter(row => {
             const price = money(row.price);
             const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');

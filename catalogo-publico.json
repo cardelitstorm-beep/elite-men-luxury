@@ -1,6 +1,5 @@
 {
   "updatedAt": "2026-12-18",
-  "minimumCommission": 12,
   "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
   "products": [
     {
@@ -46,5 +45,13 @@
       "category": "Colares e correntes"
     }
   ],
-  "publicationPolicy": "Piloto documental de sete itens. A confirmação de destino, comissão e demais critérios comerciais permanece em auditoria separada."
+  "publicationPolicy": "Piloto estrutural de sete itens. Comissão, disponibilidade e confirmação de destino são revisões comerciais externas ao schema público.",
+  "categories": [
+    "Pulseiras",
+    "Kits e conjuntos",
+    "Colares e correntes",
+    "Anéis",
+    "Pingentes",
+    "Acessórios"
+  ]
 }

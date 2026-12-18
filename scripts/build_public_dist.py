@@ -70,15 +70,18 @@ def _validate_public_catalog(path: Path) -> None:
     if not isinstance(data, dict) or not isinstance(data.get("products"), list):
         raise ValueError("catalogo-publico.json inválido: 'products' deve ser lista.")
 
-    allowed_categories = {
-        "Colares e correntes", "Pulseiras", "Anéis",
-        "Pingentes", "Kits e conjuntos", "Acessórios",
-    }
+    allowed_categories = data.get("categories")
+    if not isinstance(allowed_categories, list) or not allowed_categories or len(allowed_categories) != len(set(allowed_categories)):
+        raise ValueError("catalogo-publico.json precisa declarar categories únicas.")
+    if set(allowed_categories) != {"Pulseiras", "Kits e conjuntos", "Colares e correntes", "Anéis", "Pingentes", "Acessórios"}:
+        raise ValueError("Taxonomia pública diverge da lista canônica.")
     seen_products: set[str] = set()
     for index, product in enumerate(data["products"]):
         label = f"products[{index}]"
         if not isinstance(product, dict):
             raise ValueError(f"{label} deve ser um objeto.")
+        if set(product) - {"id", "title", "affiliate_url", "category"}:
+            raise ValueError(f"{label}: campos não permitidos no catálogo público.")
         product_id = str(product.get("id") or product.get("item_id") or product.get("mlb_id") or "").strip()
         title = str(product.get("title") or "").strip()
         affiliate_url = product.get("affiliate_url") or product.get("url")

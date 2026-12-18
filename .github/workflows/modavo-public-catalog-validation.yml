@@ -15,8 +15,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install pytest
@@ -48,8 +48,25 @@ jobs:
                       zf.write(path, path.name)
           print(f"ZIP criado: {archive} ({archive.stat().st_size} bytes)")
           PY
+      - name: Verify ZIP contains exactly the two public files
+        run: |
+          python - <<'PY'
+          import json
+          from zipfile import ZipFile
+          expected = {"index.html", "catalogo-publico.json"}
+          with ZipFile("dist/modavo-preview.zip") as archive:
+              names = archive.namelist()
+              if len(names) != 2 or set(names) != expected:
+                  raise SystemExit(f"ZIP fora da allowlist: {names}")
+              if any("/" in name or "\\" in name for name in names):
+                  raise SystemExit(f"ZIP contém subpastas: {names}")
+              catalog = json.loads(archive.read("catalogo-publico.json"))
+              if len(catalog.get("products", [])) != 7:
+                  raise SystemExit("ZIP piloto deve conter exatamente 7 produtos.")
+          print("ZIP validado: 2 arquivos públicos, sem subpastas/CSV interno, 7 produtos.")
+          PY
       - name: Upload public preview ZIP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: modavo-public-preview
           path: dist/modavo-preview.zip

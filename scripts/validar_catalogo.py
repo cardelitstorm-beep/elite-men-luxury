@@ -21,6 +21,7 @@ def rows(name, root=ROOT):
 
 PILOT_IDS = {"001", "012", "015", "028", "029", "030", "035"}
 PUBLIC_FIELDS = {"id", "title", "affiliate_url", "category"}
+PUBLIC_CATEGORIES = {"Pulseiras", "Kits e conjuntos", "Colares e correntes", "Anéis", "Pingentes", "Acessórios"}
 
 
 def validate_public_catalog(errors, mode="audit", root=ROOT):
@@ -38,11 +39,19 @@ def validate_public_catalog(errors, mode="audit", root=ROOT):
         if products:
             errors.append("Modo auditoria exige catálogo vazio.")
         return len(products)
-    if mode != "pilot":
+    if mode not in {"pilot", "release"}:
         errors.append(f"Modo de validação desconhecido: {mode}")
         return len(products)
-    if set(catalog) - {"updatedAt", "minimumCommission", "pricePolicy", "products", "publicationPolicy"}:
+    if mode == "release" and not products:
+        errors.append("Modo release exige ao menos um produto.")
+    if set(catalog) - {"updatedAt", "categories", "pricePolicy", "products", "publicationPolicy"}:
         errors.append("Catálogo contém campos de topo não autorizados.")
+    categories = catalog.get("categories")
+    if not isinstance(categories, list) or not categories or len(categories) != len(set(categories)):
+        errors.append("Catálogo precisa declarar categories como lista única.")
+        categories = []
+    if set(categories) != PUBLIC_CATEGORIES:
+        errors.append("Taxonomia categories diverge da lista canônica.")
     inventory = {r.get("id_link", "").strip(): r for r in rows("inventario.csv", root)}
     classes = {r.get("id_link", "").strip(): r for r in rows("catalogo/classificacao_inventario.csv", root)}
     found = []
@@ -68,6 +77,8 @@ def validate_public_catalog(errors, mode="audit", root=ROOT):
         for field, value in expected.items():
             if not value or product.get(field) != value:
                 errors.append(f"{label}: {field} diverge da fonte documental do ID {product_id}.")
+        if product.get("category") not in categories:
+            errors.append(f"{label}: categoria não pertence à taxonomia canônica.")
         url = product.get("affiliate_url", "")
         if not isinstance(url, str) or not re.fullmatch(r"https://meli[.]la/[A-Za-z0-9]+", url):
             errors.append(f"{label}: URL meli.la inválida.")
@@ -77,7 +88,7 @@ def validate_public_catalog(errors, mode="audit", root=ROOT):
             seen_urls.add(url)
     if len(found) != len(set(found)):
         errors.append("Catálogo contém IDs duplicados.")
-    if set(found) != PILOT_IDS or len(found) != len(PILOT_IDS):
+    if mode == "pilot" and (set(found) != PILOT_IDS or len(found) != len(PILOT_IDS)):
         errors.append(f"Modo piloto exige exatamente os IDs autorizados: {sorted(PILOT_IDS)}.")
     return len(products)
 
@@ -108,7 +119,7 @@ def sales_count(item):
 
 def main():
     parser = argparse.ArgumentParser(description="Validação MODAVO em modo auditoria ou piloto.")
-    parser.add_argument("--mode", choices=("audit", "pilot"), default="audit")
+    parser.add_argument("--mode", choices=("audit", "pilot", "release"), default="audit")
     args = parser.parse_args()
     
     inventory = rows("inventario.csv")
