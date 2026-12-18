@@ -24,7 +24,7 @@ ITEM_RE = re.compile(r"(MLB-?\d{6,})", re.I)
 SHORT_RE = re.compile(r"^https://meli\.la/[A-Za-z0-9]+/?$", re.I)
 
 
-def check(url):
+def _check_once(url):
     result = {"url": url, "http_status": "", "final_url": "", "item_id": "",
               "status_validacao": "", "observacao": ""}
     if not SHORT_RE.match(url):
@@ -64,6 +64,18 @@ def check(url):
     except (URLError, TimeoutError, ValueError) as exc:
         result["status_validacao"] = "REVISAO_MANUAL"
         result["observacao"] = f"Falha de rede: {type(exc).__name__}: {exc}"
+    return result
+
+
+
+def check(url):
+    """Retry transient network/rate-limit failures; keep unresolved links visible."""
+    result = None
+    for attempt in range(3):
+        result = _check_once(url)
+        if result["status_validacao"] != "REVISAO_MANUAL" or attempt == 2:
+            return result
+        time.sleep(2 ** attempt)
     return result
 
 

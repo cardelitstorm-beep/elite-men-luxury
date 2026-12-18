@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import tempfile
 import uuid
@@ -59,15 +60,51 @@ def _validate_parent_dir(parent: Path, root: Path) -> Path:
     return resolved
 
 
-def _validate_catalog_empty(path: Path) -> None:
+def _validate_public_catalog(path: Path) -> None:
+    """Validate public product records without inventing commercial data."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError("catalogo-publico.json não contém JSON válido.") from exc
+
     if not isinstance(data, dict) or not isinstance(data.get("products"), list):
         raise ValueError("catalogo-publico.json inválido: 'products' deve ser lista.")
-    if data["products"]:
-        raise ValueError("catalogo-publico.json deve ter 'products' vazio.")
+
+    allowed_categories = data.get("categories")
+    if not isinstance(allowed_categories, list) or not allowed_categories or len(allowed_categories) != len(set(allowed_categories)):
+        raise ValueError("catalogo-publico.json precisa declarar categories únicas.")
+    if set(allowed_categories) != {"Pulseiras", "Kits e conjuntos", "Colares e correntes", "Anéis", "Pingentes", "Acessórios"}:
+        raise ValueError("Taxonomia pública diverge da lista canônica.")
+    seen_products: set[str] = set()
+    for index, product in enumerate(data["products"]):
+        label = f"products[{index}]"
+        if not isinstance(product, dict):
+            raise ValueError(f"{label} deve ser um objeto.")
+        if any(key in product for key in ("commission", "commission_percent", "commission_rate")):
+            raise ValueError(f"{label}: comissão é dado interno e não pode integrar o catálogo público.")
+        if set(product) - {"id", "title", "affiliate_url", "category"}:
+            raise ValueError(f"{label}: campos não permitidos no catálogo público.")
+        product_id = str(product.get("id") or product.get("item_id") or product.get("mlb_id") or "").strip()
+        title = str(product.get("title") or "").strip()
+        affiliate_url = product.get("affiliate_url") or product.get("url")
+        if not product_id:
+            raise ValueError(f"{label}: identificador obrigatório ausente.")
+        variation_id = str(product.get("variation_id") or product.get("variant_id") or "").strip().casefold()
+        duplicate_key = f"{product_id.casefold()}::{variation_id}"
+        if duplicate_key in seen_products:
+            raise ValueError(f"{label}: identificador duplicado.")
+        if not title:
+            raise ValueError(f"{label}: título obrigatório ausente.")
+        if not isinstance(affiliate_url, str) or not affiliate_url or affiliate_url != affiliate_url.strip():
+            raise ValueError(f"{label}: link afiliado obrigatório ausente ou contém espaços.")
+        if not re.fullmatch(r"https://meli[.]la/[A-Za-z0-9]+", affiliate_url, flags=re.IGNORECASE):
+            raise ValueError(f"{label}: link afiliado inválido; use a URL original https://meli.la/.")
+        category = product.get("category")
+        if not isinstance(category, str) or category not in allowed_categories:
+            raise ValueError(f"{label}: categoria fora da taxonomia pública.")
+        if any(key in product for key in ("commission", "commission_percent", "commission_rate")):
+            raise ValueError(f"{label}: comissão é dado interno e não pode integrar o catálogo público.")
+        seen_products.add(duplicate_key)
 
 
 def _validate_paths(root: Path, requested_paths: list[str]) -> list[tuple[str, Path]]:
@@ -101,7 +138,7 @@ def _validate_paths(root: Path, requested_paths: list[str]) -> list[tuple[str, P
         if not resolved.is_relative_to(root) or not resolved.is_file():
             raise ValueError(f"Origem fora da raiz permitida: {raw}")
         if raw == "catalogo-publico.json":
-            _validate_catalog_empty(resolved)
+            _validate_public_catalog(resolved)
 
         seen.add(raw)
         validated.append((raw, resolved))
@@ -157,7 +194,7 @@ def build_public_dist(
             if not current_src.is_relative_to(root) or not current_src.is_file():
                 raise ValueError(f"Origem fora da raiz durante a cópia: {raw}")
             if raw == "catalogo-publico.json":
-                _validate_catalog_empty(current_src)
+                _validate_public_catalog(current_src)
             shutil.copyfile(current_src, staging / raw)
 
         # Revalidar o destino imediatamente antes da troca.

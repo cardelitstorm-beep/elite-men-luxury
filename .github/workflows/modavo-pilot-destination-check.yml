@@ -1,0 +1,55 @@
+name: MODAVO pilot affiliate destination check
+
+on:
+  push:
+    branches:
+      - fix/modavo-public-catalog-validation
+  pull_request:
+    branches:
+      - chore/reconcile-modavo-v2
+
+permissions:
+  contents: read
+
+jobs:
+  verify-pilot-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Read only affiliate URLs present in the public pilot catalog
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          catalog = json.load(open("catalogo-publico.json", encoding="utf-8"))
+          products = catalog["products"]
+          with open("auditoria.csv", "w", encoding="utf-8", newline="") as handle:
+              writer = csv.DictWriter(handle, fieldnames=["url", "id_link"])
+              writer.writeheader()
+              for product in products:
+                  writer.writerow({"url": product["affiliate_url"], "id_link": product["id"]})
+          print(f"{len(products)} URLs do catálogo serão verificadas.")
+          PY
+      - name: Resolve affiliate short links with retries
+        run: python scripts/validar_links_afiliados.py
+      - name: Publish destination report without masking unresolved redirects
+        if: always()
+        run: |
+          if [ -f resumo-validacao-links.json ]; then
+            cat resumo-validacao-links.json
+          else
+            echo "Relatório de destino não foi produzido."
+          fi
+      - name: Upload destination audit
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: modavo-pilot-destination-audit
+          path: |
+            relatorio-validacao-links.csv
+            resumo-validacao-links.json
+          if-no-files-found: warn
+          retention-days: 30
