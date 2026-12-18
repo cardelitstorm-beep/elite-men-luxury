@@ -51,7 +51,26 @@ def compare_urls(a:str,b:str)->str:
  if not a and not b:return "ausente"
  if a and b and a==b:return "coincidente"
  return "divergente"
-def reconcile_modavo_v2(inventario_path:Path,auditoria_path:Path,output_path:Path)->dict[str,Any]:
+URL_HEADERS=["id_modavo","url","papel_observado","origem_registro","destino_confirmado","afiliado_confirmado","evidencia","data_consulta"]
+def write_urls_evidence(path:Path,ig:dict,ag:dict)->list[dict[str,str]]:
+ rows=[];seen=set()
+ def add(rid,url,origin):
+  if not url:return
+  key=(rid,url,origin)
+  if key in seen:return
+  seen.add(key);rows.append({"id_modavo":rid,"url":url,"papel_observado":"NAO_CONFIRMADO","origem_registro":origin,"destino_confirmado":"DESTINO_NAO_CONFIRMADO","afiliado_confirmado":"PENDENTE_DE_VALIDACAO_AFILIADO","evidencia":"origem_historica_sem_validacao_ao_vivo","data_consulta":""})
+ for rid in sorted(set(ig)|set(ag)):
+  for inv in ig.get(rid,[]):
+   add(rid,inv.get("url_original",""),"inventario.url_original")
+   for url in extract_meli_links(inv.get("observacoes","")):add(rid,url,"inventario.observacoes")
+  for aud in ag.get(rid,[]):
+   add(rid,aud.get("url",""),"auditoria.url")
+   for url in extract_meli_links(aud.get("pendencias","")):add(rid,url,"auditoria.pendencias")
+ path.parent.mkdir(parents=True,exist_ok=True)
+ with path.open("w",encoding="utf-8-sig",newline="") as f:
+  w=csv.DictWriter(f,fieldnames=URL_HEADERS,delimiter=";");w.writeheader();w.writerows(rows)
+ return rows
+def reconcile_modavo_v2(inventario_path:Path,auditoria_path:Path,output_path:Path,urls_output_path:Path|None=None)->dict[str,Any]:
  ig=_read_grouped_rows(inventario_path,INV_REQUIRED_COLUMNS,"inventario.csv");ag=_read_grouped_rows(auditoria_path,AUD_REQUIRED_COLUMNS,"auditoria.csv");ids=sorted(set(ig)|set(ag))
  keys=["registros_processados","ids_duplicados_inventario","ids_duplicados_auditoria","ids_ausentes_em_um_dos_arquivos","urls_coincidentes","urls_divergentes","urls_ausentes","preco_abaixo_80","preco_ausente","comissao_ausente","comissao_nao_informada","comissao_invalida","vendedor_ausente","titulo_ausente","status_nao_padronizado","conflitos_identificadores"]
  st={k:0 for k in keys};st["ids_unicos"]=len(ids);records=[];by_mlb=defaultdict(list)
@@ -87,11 +106,11 @@ def reconcile_modavo_v2(inventario_path:Path,auditoria_path:Path,output_path:Pat
    if ni or na:flags.append("STATUS_NAO_PADRONIZADO");st["status_nao_padronizado"]+=1
    if inv.get("status") and aud.get("status") and si!=sa:flags.append("STATUS_DIVERGENTE")
    flags.extend(ident["conflitos"])
-   rec={"id_link":rid,"ocorrencia":ix+1,"linha_inventario":int(inv["_linha_csv"]) if inv.get("_linha_csv") else None,"linha_auditoria":int(aud["_linha_csv"]) if aud.get("_linha_csv") else None,"url_comparacao":us,"url_original_inventario":ui or None,"url_auditoria":ua or None,"links_afiliados_preservados":links,"links_alternativos_observacoes":alt,"produto_identificado":title or None,"preco_brl":price,"preco_estado":ps,"comissao_percentual":comm,"comissao_estado":cs,"vendedor":seller or None,"status_inventario_raw":inv.get("status",""),"status_inventario_norm":si,"status_auditoria_raw":aud.get("status",""),"status_auditoria_norm":sa,"observacoes_inventario":obs,"auditoria":{k:aud.get(k) or None for k in ["preco_minimo_ok","comissao_minima_confirmada","material_comprovado","reputacao_e_reclamacoes","descricao_e_fotos","entrega_e_prazo","decisao","pendencias"]},"identificadores":ident,"flags":flags,"public_publishable":False}
+   rec={"id_link":rid,"ocorrencia":ix+1,"linha_inventario":int(inv["_linha_csv"]) if inv.get("_linha_csv") else None,"linha_auditoria":int(aud["_linha_csv"]) if aud.get("_linha_csv") else None,"url_comparacao":us,"url_original_inventario":ui or None,"url_auditoria":ua or None,"urls_preservadas_sem_papel":urls,"links_alternativos_historicos":alt,"produto_identificado":title or None,"preco_brl":price,"preco_estado":ps,"comissao_percentual":None,"comissao_percentual_historica":comm,"comissao_estado":"NAO_CONFIRMADO","vendedor":seller or None,"status_inventario_raw":inv.get("status",""),"status_inventario_norm":si,"status_auditoria_raw":aud.get("status",""),"status_auditoria_norm":sa,"observacoes_inventario":obs,"auditoria":{k:aud.get(k) or None for k in ["preco_minimo_ok","comissao_minima_confirmada","material_comprovado","reputacao_e_reclamacoes","descricao_e_fotos","entrega_e_prazo","decisao","pendencias"]},"identificadores":ident,"flags":flags,"public_publishable":False}
    records.append(rec);st["registros_processados"]+=1
-   for mlb in ident["mlbs_detectados"]:by_mlb[mlb].append({"id_link":rid,"ocorrencia":ix+1,"links_afiliados_preservados":links,"status_inventario_raw":inv.get("status",""),"status_auditoria_raw":aud.get("status","")})
+   for mlb in ident["mlbs_detectados"]:by_mlb[mlb].append({"id_link":rid,"ocorrencia":ix+1,"urls_preservadas_sem_papel":urls,"status_inventario_raw":inv.get("status",""),"status_auditoria_raw":aud.get("status","")})
  manifest={"schema_version":"2.0","repository":"cardelitstorm-beep/elite-men-luxury","source_branch":"modavo-rebrand","public_publishable":False,"estatisticas":st,"duplicidades_por_mlb":{k:v for k,v in sorted(by_mlb.items()) if len(v)>1},"registros":records}
  output_path.parent.mkdir(parents=True,exist_ok=True);output_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8");return manifest
 def main():
- p=argparse.ArgumentParser(description="Reconciliador MODAVO V2");p.add_argument("--inventario",type=Path,default=Path("inventario.csv"));p.add_argument("--auditoria",type=Path,default=Path("auditoria.csv"));p.add_argument("--output",type=Path,default=Path("manifesto_146.json"));a=p.parse_args();reconcile_modavo_v2(a.inventario,a.auditoria,a.output)
+ p=argparse.ArgumentParser(description="Reconciliador MODAVO V2");p.add_argument("--inventario",type=Path,default=Path("inventario.csv"));p.add_argument("--auditoria",type=Path,default=Path("auditoria.csv"));p.add_argument("--output",type=Path,default=Path("manifesto_146.json"));p.add_argument("--urls-output",type=Path,default=Path("urls_evidencia.csv"));a=p.parse_args();reconcile_modavo_v2(a.inventario,a.auditoria,a.output,a.urls_output)
 if __name__=="__main__":main()
