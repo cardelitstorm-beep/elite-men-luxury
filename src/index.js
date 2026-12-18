@@ -5,15 +5,17 @@ export default {async fetch(request,env){
   if(!env.DB)return json({service:"MODAVO",ok:false,databaseConfigured:false,databaseReady:false,error:"d1_binding_missing"},503);
   try{
    await env.DB.prepare("SELECT 1 AS ok").first();
-   await env.DB.prepare("SELECT validation_status FROM products LIMIT 1").first();
-   await env.DB.prepare("SELECT 1 FROM product_validation_history LIMIT 1").first();
-   return json({service:"MODAVO",ok:true,databaseConfigured:true,databaseReady:true});
+   await env.DB.prepare("SELECT validation_status FROM marketplace_offers LIMIT 1").first();
+   await env.DB.prepare("SELECT 1 FROM catalog_products LIMIT 1").first();
+   await env.DB.prepare("SELECT enabled FROM marketplace_settings LIMIT 1").first();
+   await env.DB.prepare("SELECT 1 FROM offer_validation_history LIMIT 1").first();
+   return json({service:"MODAVO",ok:true,databaseConfigured:true,databaseReady:true,model:"central-products-marketplace-offers"});
   }catch{return json({service:"MODAVO",ok:false,databaseConfigured:true,databaseReady:false,error:"database_schema_unavailable"},503);}
  }
  if(url.pathname==="/api/products"&&request.method==="GET"){
   if(!env.DB)return json({error:"d1_binding_missing",products:[]},503);
   try{
-   const result=await env.DB.prepare("SELECT id,marketplace,title,description,category,affiliate_url,image_url,status FROM products WHERE status='published' AND validation_status='approved' AND marketplace='mercado_livre' ORDER BY featured DESC,title COLLATE NOCASE").all();
+   const result=await env.DB.prepare("SELECT o.id,p.id AS product_id,o.marketplace,COALESCE(o.title_override,p.title) AS title,p.description,p.category,o.affiliate_url,o.image_url,o.status,o.price_brl,o.commission_percent FROM marketplace_offers o INNER JOIN catalog_products p ON p.id=o.product_id INNER JOIN marketplace_settings ms ON ms.marketplace=o.marketplace WHERE o.status='published' AND o.validation_status='approved' AND ms.enabled=1 AND o.marketplace='mercado_livre' ORDER BY p.title COLLATE NOCASE").all();
    const setting=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='primary_list_url'").first();
    return json({products:result.results||[],primary_list_url:setting?.setting_value||""});
   }catch{return json({error:"catalog_unavailable",products:[]},503);}
