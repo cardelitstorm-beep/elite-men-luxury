@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Auditoria fail-closed do feed público MODAVO (Mercado Livre na fase 1)."""
-import json, re, sys
+import json, re, sys, math
 from urllib.parse import urlsplit
 from datetime import date
 from pathlib import Path
@@ -41,6 +41,8 @@ def validate_product(p, ids=None, urls=None, external_ids=None):
         commission=float(p["commission_percent"])
     except (KeyError,TypeError,ValueError):
         raise ValidationError(f"{pid}: preço e comissão são obrigatórios")
+    if not math.isfinite(price) or not math.isfinite(commission): raise ValidationError(f"{pid}: preço ou comissão não finitos")
+    if commission>100: raise ValidationError(f"{pid}: comissão acima de 100%")
     if price<MIN_PRICE_BRL: raise ValidationError(f"{pid}: preço abaixo de R$80")
     if commission<MIN_COMMISSION_PERCENT: raise ValidationError(f"{pid}: comissão abaixo de 12%")
     if not str(p.get("seller_name") or "").strip(): raise ValidationError(f"{pid}: vendedor não identificado")
@@ -50,7 +52,7 @@ def validate_product(p, ids=None, urls=None, external_ids=None):
     if rating is not None:
         try: rating=float(rating)
         except (TypeError,ValueError): raise ValidationError(f"{pid}: avaliação inválida")
-        if rating<0 or rating>5: raise ValidationError(f"{pid}: avaliação deve estar entre 0 e 5")
+        if not math.isfinite(rating) or rating<0 or rating>5: raise ValidationError(f"{pid}: avaliação deve estar entre 0 e 5")
     if p.get("affiliate_link_verified") is not True: raise ValidationError(f"{pid}: link afiliado não verificado")
     evidence=urlsplit(str(p.get("evidence_url") or ""))
     if evidence.scheme!="https" or not evidence.netloc: raise ValidationError(f"{pid}: evidência HTTPS obrigatória")
