@@ -114,7 +114,7 @@
           <div class="eyebrow">Curadoria masculina · Mercado Livre</div>
           <h1>Sua presença merece joias à altura.</h1>
           <p>Uma vitrine masculina com ofertas selecionadas. Compare, descubra e finalize sua compra diretamente no Mercado Livre.</p>
-          <a class="button" href="#colecao">EXPLORAR OFERTAS <span aria-hidden="true">→</span></a><a id="primary-list-link" class="button" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">VER LISTA COMPLETA ↗</a>
+          <a class="button" href="#colecao">EXPLORAR OFERTAS <span aria-hidden="true">→</span></a><a id="primary-list-link" class="button" href="#" target="_blank" rel="sponsored nofollow noopener" hidden>VER LISTA COMPLETA ↗</a>
         </div>
       </div>
     </section>
@@ -218,6 +218,7 @@
     const category = document.getElementById('category-filter');
     const sort = document.getElementById('product-sort');
     let products = [];
+    const previewMode = new URLSearchParams(location.search).get('preview') === '1';
 
     function safe(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -243,7 +244,7 @@
       }
     }
 
-    function track(eventType, productId, pagePath, offerId) {
+    function track(eventType, productId, offerId, pagePath) {
       const payload = JSON.stringify({
         event_type: eventType,
         product_id: productId || null,
@@ -283,20 +284,22 @@
           '<div class="product-body">' +
             '<span class="product-kicker">' + safe(product.category) + ' · Mercado Livre</span>' +
             '<h3>' + safe(product.title) + '</h3>' +
-            '<p class="price">' + safe(product.description || 'Confira detalhes, preço e disponibilidade diretamente no anúncio.') + '</p>' +
-            '<a class="product-link" href="' + safe(product.affiliate_url) + '" target="_blank" rel="sponsored nofollow noopener" data-product-click="' + safe(product.id) + '">VER NO MERCADO LIVRE ↗</a>' +
+            '<p class="price">' + safe(product.price_brl != null ? new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(product.price_brl) : 'Consulte preço e disponibilidade no anúncio.') + '</p>' +
+            (previewMode
+              ? '<span class="product-link" aria-disabled="true">EM VALIDAÇÃO · LINK COMERCIAL BLOQUEADO</span>'
+              : '<a class="product-link" href="' + safe(product.affiliate_url) + '" target="_blank" rel="sponsored nofollow noopener" data-product-click="' + safe(product.product_id) + '" data-offer-id="' + safe(product.id) + '">VER NO MERCADO LIVRE ↗</a>') +
           '</div></article>';
       }).join('');
 
       status.textContent = visible.length
-        ? visible.length + ' oferta(s) disponíveis na seleção MODAVO.'
+        ? (previewMode ? visible.length + ' rascunho(s) reais em staging. Links comerciais bloqueados.' : visible.length + ' oferta(s) disponíveis na seleção MODAVO.')
         : 'As ofertas individuais estão sendo preparadas para publicação.';
       empty.hidden = visible.length !== 0;
     }
 
     async function loadCatalog() {
       try {
-        const response = await fetch('/api/products', {cache:'no-store'});
+        const response = await fetch(previewMode ? '/api/preview/products' : '/api/products', {cache:'no-store'});
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const catalog = await response.json();
         const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
@@ -306,19 +309,20 @@
           const title = String(row.title || '').trim();
           const url = row.affiliate_url || row.url || '';
           const marketplace = String(row.marketplace || 'mercado_livre').toLowerCase();
-          const published = row.status === 'published';
+          const allowedState = previewMode ? row.status === 'draft' && row.validation_status === 'pending' : row.status === 'published' && validAffiliateUrl(url);
           const key = id || url;
-          if (!id || !title || marketplace !== 'mercado_livre' || !published || !validAffiliateUrl(url) || seen.has(key)) return false;
+          if (!id || !title || marketplace !== 'mercado_livre' || !allowedState || seen.has(key)) return false;
           seen.add(key);
           return true;
         }).map(row => ({
           id:String(row.id),
-          product_id:String(row.product_id || row.id),
+          product_id:String(row.product_id || ''),
           title:String(row.title).trim(),
           description:String(row.description || '').trim(),
           category:String(row.category || 'Acessórios').trim(),
-          affiliate_url:row.affiliate_url || row.url,
-          image_url:row.image_url || ''
+          affiliate_url:row.affiliate_url || row.url || '',
+          image_url:row.image_url || '',
+          price_brl:row.price_brl == null ? null : Number(row.price_brl)
         }));
         render();
         if (catalog.primary_list_url) {
@@ -338,7 +342,7 @@
 
     grid.addEventListener('click', event => {
       const link = event.target.closest('[data-product-click]');
-      if (link) track('product_click', link.getAttribute('data-product-click'), location.pathname, link.getAttribute('data-offer-click'));
+      if (link) track('product_click', link.getAttribute('data-product-click'), link.getAttribute('data-offer-id'));
     });
 
     [search, category, sort].forEach(control => {
@@ -346,7 +350,7 @@
       control.addEventListener('change', render);
     });
 
-    track('page_view', null, location.pathname);
+    track('page_view', null, null, location.pathname);
     loadCatalog();
   })();
 </script>
