@@ -60,31 +60,3 @@ Não preencher esses campos com valores históricos ou estimativas.
 **Nenhuma importação PAP foi executada por esta auditoria.** O documento registra a reconciliação e os bloqueios encontrados; não declara 50 produtos prontos, não altera registros existentes e não publica produtos na vitrine.
 
 
-## Verificação direta do PAP — WordPress staging (12/12/2026)
-Consulta realizada no site `selfless-hologram-tastemaker.wpcomstaging.com`, tipo de conteúdo `papafpro_product`.
-
-- A listagem do tipo PAP retornou 56 registros; somente **1** apareceu com imagem destacada preenchida.
-- O registro PAP **150** está em rascunho e corresponde à **Pulseira Masculina Grumet Flat 6 mm Banhada a Ouro 18K**, com link `https://meli.la/2twVDD5` e imagem destacada de mídia **149**.
-- A mídia 149 foi confirmada como imagem WebP do produto, com URL: `https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/modavo-pulseira-grumet-flat-6mm-matri.webp`.
-- O registro PAP **71** para o mesmo Grumet Flat 6 mm está na lixeira (`trash`), não é o registro ativo em rascunho.
-- Portanto, para o anúncio `https://meli.la/2twVDD5`, o registro PAP a preservar é **150**. Não criar outro produto para esse link e não restaurar o 71 sem necessidade.
-- A divergência com o número 150 na planilha mestre deve ser tratada como diferença entre referência da planilha/inventário e ID real do PAP; o ID PAP foi resolvido pela consulta direta ao WordPress.
-
-### Consequência operacional
-O único item identificado com imagem destacada nesta consulta é o PAP 150. Os outros registros sem imagem destacada não devem ser considerados prontos para importação. Isso não prova que inexistam outras imagens reutilizáveis em anúncios externos; apenas confirma que não estão associadas como imagem destacada nesses registros PAP.
-
-
-## Segunda imagem de produto localizada e conferência pública dos anúncios
-A biblioteca de mídia do WordPress contém também:
-- Mídia **148**: `Pulseira Grumet Lacraia 9mm — MATRI JOIAS`, WebP 922×1024, com texto alternativo identificando a pulseira masculina Grumet Lacraia 9 mm. URL: `https://selfless-hologram-tastemaker.wpcomstaging.com/wp-content/uploads/2026/12/modavo-pulseira-grumet-lacraia-9mm-matri.webp`.
-- Essa imagem não está associada como imagem destacada a um produto PAP. Não associar ao produto de 13 mm (PAP 76), pois a medida não corresponde. A imagem só pode ser usada no candidato 9 mm se o link e a identidade do anúncio forem confirmados.
-
-### Sinais encontrados em resultados públicos do Mercado Livre
-- MLB3552269945 / Grumet Flat 6 mm: resultado público consultado exibe R$117,80 no Pix, nota 4,6 com 1.189 opiniões, mais de 1.000 vendidos, estoque disponível e vendedor MATRI JOIAS. O anúncio informa variações de comprimento. O PAP 150 já possui imagem destacada.
-- MLB4878931054 / Grumet Lacraia 9 mm: resultados públicos exibem nota 4,7 e mais de 500 vendidos, mas os preços variam conforme oferta/cupom e a quantidade de opiniões aparece diferente entre variantes (197/209). Não fixar preço sem abrir a oferta pelo link afiliado no momento da aprovação.
-- Os resultados públicos não confirmam a comissão do programa de afiliados. A comissão de 22% que aparece no inventário é histórica/registrada, não substitui confirmação atual no painel.
-
-### Decisão atualizada
-- Grumet Flat 6 mm: manter o PAP 150 existente; não importar duplicata.
-- Grumet Lacraia 9 mm: imagem correspondente localizada e link existente no inventário (`https://meli.la/2ZpWs1U`), mas não há produto PAP correspondente confirmado nesta verificação. Manter como candidato em validação, sem importar até confirmar preço no anúncio afiliado e comissão atual >=12%, além da origem/envio nacional.
-- Não emitir ainda lote PAP de 50: a auditoria encontrou apenas duas imagens de produtos identificadas na biblioteca, insuficientes para cumprir a regra de foto utilizável para todo o lote.
