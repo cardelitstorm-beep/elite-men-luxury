@@ -75,6 +75,19 @@ class ImporterSqlTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM modavo_import_quarantine WHERE source_key=? AND reason='duplicate_external_id'", (source_id,)).fetchone()[0], 1)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM marketplace_offers WHERE status='published' OR validation_status='approved'").fetchone()[0], 0)
 
+            # Simula falha entre a criação da oferta e o ledger: a próxima execução reconstitui o ledger sem duplicar nem reescrever URL.
+            recovered_source_id = first["imported_source_ids"][0]
+            db.execute("DELETE FROM modavo_import_rows WHERE source_key=?", (recovered_source_id,))
+            sql3, report3 = tmp / "run3.sql", tmp / "run3.json"
+            subprocess.run(["node", str(script), "--output", str(sql3), "--report", str(report3)], cwd=ROOT, check=True, capture_output=True, text=True)
+            third = json.loads(report3.read_text())
+            db.executescript(sql3.read_text())
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM marketplace_offers").fetchone()[0], 94)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_products").fetchone()[0], 94)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM modavo_import_rows").fetchone()[0], 146)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM modavo_import_run_rows WHERE run_id=? AND action='imported'", (third["run_id"],)).fetchone()[0], 1)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM modavo_import_run_rows WHERE run_id=? AND action='already_seen'", (third["run_id"],)).fetchone()[0], 145)
+
             # Every imported original URL is byte-for-byte equal to the inventory CSV value.
             with (ROOT / "inventario.csv").open(encoding="utf-8", newline="") as handle:
                 source_rows = {row["id_link"]: row["url_original"] for row in csv.DictReader(handle)}
