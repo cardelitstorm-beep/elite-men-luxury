@@ -13,7 +13,8 @@ def good():
   "affiliate_link_verified":True,"evidence_url":"https://example.com/evidence",
   "evidence_valid_until":"2099-12-31","source_snapshot_hash":"sha256:abc",
   "validation_version":"ml-v1","validated_at":"2026-12-17T12:00:00Z",
-  "validated_by":"MODAVO-AUDIT","source_commit":"abc123",
+  "validated_by":"MODAVO-AUDIT","source_commit":"abc123","source_branch":"build/modavo-marketplace-foundation",
+  "source_environment":"production-check",
   "image_url":"https://example.com/image.jpg"
  }
 
@@ -30,6 +31,8 @@ class Tests(unittest.TestCase):
  def test_missing_evidence(self): self.reject("evidence_url","")
  def test_expired_evidence(self): self.reject("evidence_valid_until","2000-01-01")
  def test_missing_provenance(self): self.reject("source_commit","")
+ def test_missing_branch(self): self.reject("source_branch","")
+ def test_invalid_mlb(self): self.reject("external_id","ABC123")
  def test_pending_offer(self): self.reject("validation_status","pending")
  def test_invalid_affiliate_url(self): self.reject("affiliate_url","https://mercadolivre.com.br/item")
  def test_duplicate_external_id(self):
