@@ -1,9 +1,9 @@
 name: Validate MODAVO Cloudflare Worker
 on:
   push:
-    paths: ['index.html','public/**','src/**','migrations/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
+    paths: ['index.html','public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   pull_request:
-    paths: ['public/**','src/**','migrations/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
+    paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,6 +44,7 @@ jobs:
           db.execute("INSERT INTO product_validation_history(product_id,outcome,criteria_json,evidence_url,notes) VALUES('LEG002','approved','{}','https://evidence.example/legacy','old approval')")
           db.executescript(Path("migrations","0003_product_offer_separation.sql").read_text())
           db.executescript(Path("migrations","0004_publication_integrity.sql").read_text())
+          db.executescript(Path("migrations","0005_import_ledger_quarantine.sql").read_text())
           assert db.execute("SELECT COUNT(*) FROM catalog_products WHERE id='LEG001'").fetchone()[0]==1
           assert db.execute("SELECT COUNT(*) FROM marketplace_offers WHERE id='LEG001' AND external_id='MLB777' AND status='draft'").fetchone()[0]==1
           assert db.execute("SELECT status FROM marketplace_offers WHERE id='LEG002'").fetchone()[0]=="paused"
@@ -83,6 +84,10 @@ jobs:
           assert db.execute("SELECT status FROM marketplace_offers WHERE id='O001'").fetchone()[0]=="paused"
           print("OK: migração legada em quarentena; migrations 0001-0003; produto/oferta; bloqueio comercial; MLB duplicado; marketplace futuro desativado; pausa ao desabilitar.")
           PY
+      - name: Testes do plano de importação e quarentena
+        run: node tests/test_importer.mjs
+      - name: Teste SQL de idempotência em duas execuções SQLite
+        run: python -m unittest tests/test_importer_sql.py -v
       - name: Testes HTTP do Worker
         run: node tests/test_worker.mjs
       - name: Testes de integração do HTML da vitrine
