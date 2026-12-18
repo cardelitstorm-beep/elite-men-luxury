@@ -20,18 +20,20 @@ footer{padding:22px 0 28px;border-top:1px solid var(--line);background:#050505;c
 @media(max-width:390px){.hero-layout{grid-template-columns:minmax(0,1fr) 15%}.hero h1{font-size:18px}.ambassador-label{font-size:5px}.filter{padding:7px 9px;font-size:9px}.product-media{height:145px}.product-info{padding:10px}.product h3{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
-/* MODAVO mobile-first correction: product grid above the fold */
+/* MODAVO: catálogo como protagonista, embaixador compacto e sempre visível */
 @media(max-width:700px){
  .nav{height:58px;gap:10px}.brand-symbol{width:36px;height:36px;font-size:24px}.brand-name{font-size:18px;letter-spacing:3px}.brand-sub{font-size:8px;margin-top:3px}.menu{padding:7px 10px;font-size:11px}
- .hero{padding:0}.hero-layout{display:flex;justify-content:flex-end;align-items:center;min-height:42px;height:42px}.hero-copy{display:none}.ambassador{width:58px;max-width:58px;height:40px;max-height:40px}.ambassador:before{inset:2px 12px 0}.ambassador svg{height:38px;width:100%}.ambassador-label{display:none}
+ .hero{padding:0}.hero-layout{display:grid;grid-template-columns:minmax(0,1fr) 18%;gap:8px;align-items:center;min-height:82px;height:82px}
+ .hero-copy{display:block;min-width:0}.hero-copy .eyebrow{font-size:8px;letter-spacing:1.4px}.hero h1{margin:3px 0;font-size:clamp(16px,4.4vw,21px);line-height:1.08}
+ .ambassador{width:100%;max-width:88px;height:76px;max-height:76px;justify-self:end}.ambassador:before{inset:4px 2px 0}.ambassador svg{height:66px;width:100%}.ambassador-label{display:block;font-size:5px;letter-spacing:.2px;margin-top:-1px}
  .catalog-intro{padding:5px 0 0}.catalog-heading{display:none}
  .toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 6px}.toolbar input{grid-column:auto;min-height:38px;padding:0 11px;font-size:12px}.toolbar select{display:none}
  .filters{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;margin:0 0 7px;padding:2px 0 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.filters::-webkit-scrollbar{display:none}.filter{flex:0 0 auto;padding:6px 9px;font-size:8px;letter-spacing:.35px}
  .catalog-status{min-height:0;margin:0 0 7px;font-size:9px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.product-media{height:126px}.product-info{padding:9px}.product-category{font-size:8px;letter-spacing:1px}.product h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:33px;margin:5px 0 7px;font-size:11px;line-height:1.45;overflow-wrap:anywhere}.product-price{padding:5px 0 8px;font-size:10px}.product-price strong{font-size:14px}.product-buy{min-height:34px;font-size:8px;letter-spacing:.5px}
- .image-pending{width:100%;height:100%;min-height:0;padding:0;display:grid;place-items:center;border:0;background:linear-gradient(145deg,#f4f0e4,#e5dcc6);color:transparent;font-size:0}.image-pending svg{width:66%;height:66%;max-height:105px;opacity:.78}
+ .image-pending{width:100%;height:100%;min-height:0;padding:8px;display:grid;place-items:center;text-align:center;border:1px dashed #b9aa88;background:linear-gradient(145deg,#f4f0e4,#e5dcc6);color:#756b55;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
  .brand-story{margin-top:24px;padding:22px 0 28px}
 }
-@media(max-width:390px){.product-media{height:116px}.product-info{padding:8px}.product h3{font-size:10px;min-height:30px}.filter{padding:6px 8px;font-size:7px}}
+@media(max-width:390px){.hero-layout{grid-template-columns:minmax(0,1fr) 18%;min-height:78px;height:78px}.ambassador{height:70px;max-height:70px}.ambassador svg{height:60px}.product-media{height:116px}.product-info{padding:8px}.product h3{font-size:10px;min-height:30px}.filter{padding:6px 8px;font-size:7px}}
 </style>
 </head>
 <body>
