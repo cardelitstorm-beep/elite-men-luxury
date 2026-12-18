@@ -22,6 +22,10 @@ console.log("OK: storefront sends product_id + offer_id and renders D1 price.");
 
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('preview'\) === '1'/);
 assert.match(html, /api\/preview\/products/);
-assert.match(html, /EM VALIDAÇÃO · LINK COMERCIAL BLOQUEADO/);
+assert.match(html, /VER DETALHES · EM VALIDAÇÃO/);
 assert.match(html, /row\.status === 'draft' && row\.validation_status === 'pending'/);
-console.log("OK: preview de staging exibe rascunhos sem CTA comercial.");
+assert.match(html, /id="product-detail-dialog"/);
+assert.match(html, /data-preview-detail/);
+const deployedHtml = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+assert.equal(deployedHtml, html, "O HTML testado deve ser o mesmo arquivo servido pelo Worker.");
+console.log("OK: preview de staging exibe cards, detalhe local e bloqueia CTA comercial.");
