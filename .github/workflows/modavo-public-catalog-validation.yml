@@ -25,3 +25,33 @@ jobs:
         run: python -m compileall -q scripts tests
       - name: Run complete test suite
         run: python -m pytest -q
+      - name: Validate documented seven-product pilot
+        run: python scripts/validar_catalogo.py --mode pilot
+      - name: Build allowlisted public preview
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.build_public_dist import build_public_dist
+          copied = build_public_dist(Path.cwd(), Path.cwd() / "dist", ["index.html", "catalogo-publico.json"])
+          print("Arquivos na prévia:", ", ".join(copied))
+          PY
+      - name: Package preview ZIP
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+          dist = Path("dist")
+          archive = Path("dist/modavo-preview.zip")
+          with ZipFile(archive, "w", ZIP_DEFLATED) as zf:
+              for path in sorted(dist.iterdir()):
+                  if path.is_file() and path != archive:
+                      zf.write(path, path.name)
+          print(f"ZIP criado: {archive} ({archive.stat().st_size} bytes)")
+          PY
+      - name: Upload public preview ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-public-preview
+          path: dist/modavo-preview.zip
+          if-no-files-found: error
+          retention-days: 30
