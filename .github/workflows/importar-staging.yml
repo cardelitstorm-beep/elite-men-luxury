@@ -105,6 +105,7 @@ jobs:
           curl --fail-with-body --silent --show-error "$BASE/?preview=1" | grep -q "EM VALIDAÇÃO"
           curl --fail-with-body --silent --show-error "$BASE/?preview=1" | grep -q "VER DETALHES"
           curl --fail-with-body --silent --show-error "$BASE/?preview=1" | grep -q "product-detail-dialog"
+          curl --fail-with-body --silent --show-error "$BASE/?preview=1" | grep -q "Preço informado na base:"
           PAGE_EVENT="$(curl --fail-with-body --silent --show-error -X POST "$BASE/api/events" -H "Content-Type: application/json" --data '{"event_type":"page_view","page_path":"/?preview=1","source":"staging-e2e"}')"
           echo "$PAGE_EVENT" | jq -e '.accepted == true and .stored == true'
           DRAFT_PRODUCT="$(echo "$PREVIEW" | jq -r '.products[0].product_id')"
