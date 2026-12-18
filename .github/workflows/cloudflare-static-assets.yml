@@ -3,7 +3,7 @@ on:
   push:
     paths: ['index.html','public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/deploy-cloudflare.yml','.github/workflows/importar-staging.yml','.github/workflows/cloudflare-static-assets.yml']
   pull_request:
-    paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
+    paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/deploy-cloudflare.yml','.github/workflows/importar-staging.yml','.github/workflows/cloudflare-static-assets.yml']
   workflow_dispatch:
 permissions:
   contents: read
