@@ -46,9 +46,11 @@ jobs:
           assert db.execute("SELECT COUNT(*) FROM marketplace_offers WHERE id IN ('LEG001','LEG002') AND external_id IS NULL AND status='draft'").fetchone()[0]==2
           db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P001','Produto teste','Colares e correntes')")
           columns="id,product_id,marketplace,external_id,affiliate_url,status,validation_status,price_brl,commission_percent,seller_name,seller_country,shipping_origin,affiliate_link_verified,evidence_url,evidence_valid_until,source_snapshot_hash,validation_version,validated_at,validated_by,source_commit,source_branch,source_environment"
-          values=("O001","P001","mercado_livre","MLB1234567890","https://meli.la/abc123","published","approved",99,12,"Loja BR","BR","BR",1,"https://evidence.example/a","2099-12-31","sha256:test","ml-v1","2026-12-18T00:00:00Z","MODAVO-AUDIT","abc123","build/modavo-marketplace-foundation","production-check")
+          values=("O001","P001","mercado_livre","MLB1234567890","https://meli.la/abc123","draft","pending",99,12,"Loja BR","BR","BR",1,"https://evidence.example/a","2099-12-31","sha256:test","ml-v1","2026-12-18T00:00:00Z","MODAVO-AUDIT","abc123","build/modavo-marketplace-foundation","production-check")
           marks=",".join("?" for _ in values)
           db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",values)
+          db.execute("INSERT INTO offer_validation_history(offer_id,outcome,criteria_json,evidence_url,source_snapshot_hash,validation_version,validated_by) VALUES('O001','approved','{}','https://evidence.example/a','sha256:test','ml-v1','MODAVO-AUDIT')")
+          db.execute("UPDATE marketplace_offers SET status='published',validation_status='approved' WHERE id='O001'")
           for column,value in (("price_brl",50),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01"),("source_commit",None),("source_branch",None),("source_environment",None)):
               db.execute("SAVEPOINT invalid_update")
               try:
@@ -66,7 +68,7 @@ jobs:
               pass
           db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P002','Produto Shopee','Acessórios')")
           try:
-              shopee=list(values); shopee[0]="O003"; shopee[1]="P002"; shopee[2]="shopee"; shopee[3]="SHOPEE123"; shopee[4]="https://shopee.com.br/product/1"
+              shopee=list(values); shopee[0]="O003"; shopee[1]="P002"; shopee[2]="shopee"; shopee[3]="SHOPEE123"; shopee[4]="https://shopee.com.br/product/1"; shopee[5]="published"; shopee[6]="approved"
               db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",shopee)
               raise AssertionError("D1 aceitou publicação de marketplace desativado")
           except sqlite3.IntegrityError:
