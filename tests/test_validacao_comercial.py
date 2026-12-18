@@ -11,7 +11,7 @@ def good():
   "price_brl":89.9,"commission_percent":12,"rating":4.5,
   "seller_name":"Loja Teste","seller_country":"BR","shipping_origin":"BR",
   "affiliate_link_verified":True,"evidence_url":"https://example.com/evidence",
-  "evidence_valid_until":"2099-12-31","source_snapshot_hash":"sha256:abc",
+  "evidence_valid_until":"2099-12-31","source_snapshot_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "validation_version":"ml-v1","validated_at":"2026-12-17T12:00:00Z",
   "validated_by":"MODAVO-AUDIT","source_commit":"abc123","source_branch":"build/modavo-marketplace-foundation",
   "source_environment":"production-check",
@@ -31,6 +31,8 @@ class Tests(unittest.TestCase):
  def test_foreign_seller(self): self.reject("seller_country","CN")
  def test_unverified_affiliate_link(self): self.reject("affiliate_link_verified",False)
  def test_missing_evidence(self): self.reject("evidence_url","")
+ def test_missing_image(self): self.reject("image_url","")
+ def test_invalid_snapshot_hash(self): self.reject("source_snapshot_hash","sha256:abc")
  def test_expired_evidence(self): self.reject("evidence_valid_until","2000-01-01")
  def test_missing_provenance(self): self.reject("source_commit","")
  def test_missing_branch(self): self.reject("source_branch","")
