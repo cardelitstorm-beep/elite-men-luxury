@@ -26,6 +26,6 @@ for (const id of ["148","204","203","214"]) {
 assert.match(result.sql, /affiliate_link_verified,price_brl,commission_percent/);
 assert.match(result.sql, /'draft'/);
 assert.match(result.sql, /'pending'/);
-assert.doesNotMatch(result.sql, /ON CONFLICT\\s+DO\\s+NOTHING/i);
+assert.doesNotMatch(result.sql, /ON CONFLICT DO NOTHING/i);
 assert.ok(result.sql.includes("affiliate_url_is_immutable") === false, "A imutabilidade fica na migration, não no script.");
 console.log("OK: CSV 146 linhas; 94 ofertas draft; 52 quarentenas; MLBs e casos críticos reconciliados.");
