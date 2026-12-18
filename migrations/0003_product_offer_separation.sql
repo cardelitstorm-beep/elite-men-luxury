@@ -108,7 +108,7 @@ WHEN NEW.status='published' AND (
  COALESCE((SELECT enabled FROM marketplace_settings WHERE marketplace=NEW.marketplace),0) <> 1
  OR NEW.marketplace IS NOT 'mercado_livre'
  OR NEW.validation_status <> 'approved'
- OR NEW.external_id IS NULL OR trim(NEW.external_id)='' OR length(NEW.external_id)<4 OR upper(substr(NEW.external_id,1,3))<>'MLB' OR substr(NEW.external_id,4) GLOB '*[^0-9]*' OR length(NEW.external_id)<4 OR upper(substr(NEW.external_id,1,3))<>'MLB' OR substr(NEW.external_id,4) GLOB '*[^0-9]*'
+ OR NEW.external_id IS NULL OR trim(NEW.external_id)='' OR length(NEW.external_id)<4 OR upper(substr(NEW.external_id,1,3))<>'MLB' OR substr(NEW.external_id,4) GLOB '*[^0-9]*'
  OR NEW.price_brl IS NULL OR NEW.price_brl < 80
  OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12
  OR (NEW.rating IS NOT NULL AND (NEW.rating < 0 OR NEW.rating > 5))
