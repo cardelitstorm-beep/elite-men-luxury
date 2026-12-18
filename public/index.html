@@ -299,12 +299,18 @@
         const image = validImageUrl(product.image_url)
           ? '<img src="' + safe(product.image_url) + '" alt="' + safe(product.title) + '" loading="lazy" decoding="async">'
           : '<span class="product-symbol" aria-hidden="true">M</span>';
+        const formattedPrice = product.price_brl != null
+          ? new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(product.price_brl)
+          : '';
+        const priceLabel = previewMode
+          ? (formattedPrice ? 'Preço informado na base: ' + formattedPrice + ' (não validado).' : 'Preço ainda não informado.')
+          : (formattedPrice || 'Consulte preço e disponibilidade no anúncio.');
         return '<article class="product" data-product-id="' + safe(product.id) + '">' +
           '<div class="product-top">' + image + '</div>' +
           '<div class="product-body">' +
-            '<span class="product-kicker">' + safe(product.category) + ' · Mercado Livre</span>' +
+            '<span class="product-kicker">' + safe(product.category) + ' · Mercado Livre' + (previewMode ? ' · RASCUNHO' : '') + '</span>' +
             '<h3>' + safe(product.title) + '</h3>' +
-            '<p class="price">' + safe(product.price_brl != null ? new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(product.price_brl) : 'Consulte preço e disponibilidade no anúncio.') + '</p>' +
+            '<p class="price">' + safe(priceLabel) + '</p>' +
             (previewMode
               ? '<button type="button" class="product-link" data-preview-detail="' + safe(product.id) + '">VER DETALHES · EM VALIDAÇÃO</button>'
               : '<a class="product-link" href="' + safe(product.affiliate_url) + '" target="_blank" rel="sponsored nofollow noopener" data-product-click="' + safe(product.product_id) + '" data-offer-id="' + safe(product.id) + '">VER NO MERCADO LIVRE ↗</a>') +
