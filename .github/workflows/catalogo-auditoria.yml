@@ -27,12 +27,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.x'
-      - name: Validar critérios comerciais
+          python-version: '3.12'
+      - name: Validar estrutura do catálogo (modo piloto)
         run: python scripts/validar_catalogo.py --mode pilot
       - name: Verificar integração da vitrine com o catálogo público
         shell: bash
