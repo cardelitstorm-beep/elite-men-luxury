@@ -25,6 +25,8 @@ class Tests(unittest.TestCase):
  def test_valid(self): self.assertTrue(validate_product(good()))
  def test_price_below_minimum(self): self.reject("price_brl",79.99)
  def test_commission_below_minimum(self): self.reject("commission_percent",11.99)
+ def test_commission_above_100(self): self.reject("commission_percent",101)
+ def test_non_finite_price(self): self.reject("price_brl",float("inf"))
  def test_imported_shipping(self): self.reject("shipping_origin","CN")
  def test_foreign_seller(self): self.reject("seller_country","CN")
  def test_unverified_affiliate_link(self): self.reject("affiliate_link_verified",False)
