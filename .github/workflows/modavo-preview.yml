@@ -1,0 +1,73 @@
+name: MODAVO preview artifact
+
+on:
+  push:
+    branches:
+      - preview/modavo-dist-artifact
+    paths:
+      - ".github/workflows/modavo-preview.yml"
+      - "scripts/build_public_dist.py"
+      - "tests/test_dist_security.py"
+      - "index.html"
+      - "catalogo-publico.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modavo-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-preview:
+    name: Test and package static preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated preview branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependency
+        run: python -m pip install pytest
+
+      - name: Run repository tests
+        run: python -m pytest -q
+
+      - name: Build allowlisted dist
+        run: |
+          python -c "from pathlib import Path; from scripts.build_public_dist import build_public_dist; print(build_public_dist(Path.cwd(), Path('dist'), ['index.html', 'catalogo-publico.json']))"
+
+      - name: Verify exact preview contents
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          dist = Path("dist")
+          actual = sorted(p.name for p in dist.iterdir())
+          expected = ["catalogo-publico.json", "index.html"]
+          assert actual == expected, f"Unexpected dist contents: {actual}"
+          assert all((dist / name).is_file() and not (dist / name).is_symlink() for name in expected)
+          catalog = json.loads((dist / "catalogo-publico.json").read_text(encoding="utf-8"))
+          assert isinstance(catalog, dict)
+          assert catalog.get("products") == [], "Preview must remain empty until products are explicitly validated"
+          print(json.dumps({
+              "dist_files": actual,
+              "product_count": len(catalog["products"]),
+              "publishable": False,
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-preview-dist-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
