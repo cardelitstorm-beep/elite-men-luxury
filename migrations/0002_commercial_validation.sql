@@ -30,9 +30,9 @@ CREATE TRIGGER IF NOT EXISTS products_require_commercial_approval
 BEFORE UPDATE OF status, validation_status ON products
 WHEN NEW.status = 'published' AND (
   NEW.validation_status <> 'approved'
-  OR NEW.price_brl < 80
-  OR NEW.commission_percent < 12
-  OR NEW.rating < 4.0
+  OR NEW.price_brl IS NULL OR NEW.price_brl < 80
+  OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12
+  OR NEW.rating IS NULL OR NEW.rating < 4.0
   OR NEW.seller_name IS NULL OR trim(NEW.seller_name) = ''
   OR NEW.seller_country <> 'BR'
   OR NEW.shipping_origin <> 'BR'
