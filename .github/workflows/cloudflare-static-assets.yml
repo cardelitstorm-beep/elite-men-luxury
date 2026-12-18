@@ -96,6 +96,7 @@ jobs:
           ! grep -q "^  push:" .github/workflows/deploy-cloudflare.yml
           grep -q "modavo-staging" .github/workflows/importar-staging.yml
           grep -q "confirmar_staging" .github/workflows/importar-staging.yml
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file, aliases: true); puts "YAML OK: #{file}" }' .github/workflows/deploy-cloudflare.yml .github/workflows/importar-staging.yml
       - name: Testes HTTP do Worker
         run: node tests/test_worker.mjs
       - name: Testes de integração do HTML da vitrine
