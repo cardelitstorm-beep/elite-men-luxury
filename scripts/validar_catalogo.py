@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 CATALOG_PATH=ROOT/"public"/"catalogo-publico.json"
 AFFILIATE_RE=re.compile(r"^https://meli\.la/[a-z0-9]+$",re.I)
 LIST_RE=re.compile(r"^https://(www\.)?(mercadolivre\.com\.br|meli\.la)/[^\s]+$",re.I)
-ALLOWED_CATEGORIES={"Colares e correntes","Pulseiras","Anéis","Pingentes","Kits e conjuntos","Acessórios"}
+ALLOWED_CATEGORIES={"Correntes e colares","Pulseiras","Anéis","Kits","Pingentes e escapulários"}
 MIN_PRICE_BRL=80.0
 MIN_COMMISSION_PERCENT=12.0
 
