@@ -66,6 +66,14 @@
     .price{margin:2px 0 16px;color:var(--muted);font-size:13px;font-weight:650;line-height:1.5}
     .product-link{margin-top:auto;display:flex;justify-content:center;padding:12px;border-radius:999px;background:var(--blue);color:white;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.5px}
     .product-link:hover,.product-link:focus-visible{background:var(--navy)}
+    button.product-link{width:100%;border:0;font:inherit;cursor:pointer}
+    .product-detail-dialog{width:min(560px,calc(100% - 28px));padding:0;border:0;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.28);color:var(--ink)}
+    .product-detail-dialog::backdrop{background:rgba(8,22,48,.68)}
+    .product-detail-content{position:relative;padding:28px}
+    .product-detail-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:var(--muted);font-size:28px;cursor:pointer}
+    .product-detail-content h3{margin:12px 36px 10px 0;color:var(--navy);font-size:24px;line-height:1.25}
+    .product-detail-content p{color:var(--muted);font-size:14px}
+    .product-detail-warning{padding:12px;border-radius:10px;background:var(--soft);color:var(--navy)!important;font-weight:700}
     .catalog-empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #CBD7EA;border-radius:16px;background:#FBFCFF}
     .trust-section{background:var(--soft)}
     .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
@@ -172,6 +180,17 @@
         </div>
         <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Carregando ofertas validadas…</p>
         <div class="grid" id="product-grid" aria-live="polite"></div>
+        <dialog class="product-detail-dialog" id="product-detail-dialog" aria-labelledby="detail-title">
+          <div class="product-detail-content">
+            <button class="product-detail-close" id="close-product-detail" type="button" aria-label="Fechar detalhes">×</button>
+            <span class="product-kicker" id="detail-category">Produto MODAVO</span>
+            <h3 id="detail-title"></h3>
+            <p id="detail-description"></p>
+            <p id="detail-price"></p>
+            <p id="detail-external-id"></p>
+            <p class="product-detail-warning">Rascunho em staging. Comissão e atribuição não comprovadas. Link comercial bloqueado.</p>
+          </div>
+        </dialog>
         <div class="catalog-empty" id="catalog-empty" hidden>As ofertas estão em preparação. Em breve, você poderá acessar os anúncios validados diretamente no Mercado Livre.</div>
       </div>
     </section>
@@ -217,6 +236,7 @@
     const search = document.getElementById('product-search');
     const category = document.getElementById('category-filter');
     const sort = document.getElementById('product-sort');
+    const detailDialog = document.getElementById('product-detail-dialog');
     let products = [];
     const previewMode = new URLSearchParams(location.search).get('preview') === '1';
 
@@ -286,7 +306,7 @@
             '<h3>' + safe(product.title) + '</h3>' +
             '<p class="price">' + safe(product.price_brl != null ? new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(product.price_brl) : 'Consulte preço e disponibilidade no anúncio.') + '</p>' +
             (previewMode
-              ? '<span class="product-link" aria-disabled="true">EM VALIDAÇÃO · LINK COMERCIAL BLOQUEADO</span>'
+              ? '<button type="button" class="product-link" data-preview-detail="' + safe(product.id) + '">VER DETALHES · EM VALIDAÇÃO</button>'
               : '<a class="product-link" href="' + safe(product.affiliate_url) + '" target="_blank" rel="sponsored nofollow noopener" data-product-click="' + safe(product.product_id) + '" data-offer-id="' + safe(product.id) + '">VER NO MERCADO LIVRE ↗</a>') +
           '</div></article>';
       }).join('');
@@ -322,6 +342,7 @@
           category:String(row.category || 'Acessórios').trim(),
           affiliate_url:row.affiliate_url || row.url || '',
           image_url:row.image_url || '',
+          external_id:row.external_id || '',
           price_brl:row.price_brl == null ? null : Number(row.price_brl)
         }));
         render();
@@ -340,7 +361,23 @@
       }
     }
 
+    function openPreviewDetail(offerId) {
+      if (!previewMode || !detailDialog) return;
+      const product = products.find(item => item.id === offerId);
+      if (!product) return;
+      document.getElementById('detail-category').textContent = product.category + ' · Mercado Livre';
+      document.getElementById('detail-title').textContent = product.title;
+      document.getElementById('detail-description').textContent = product.description || 'Descrição complementar ainda não validada.';
+      document.getElementById('detail-price').textContent = product.price_brl != null
+        ? 'Preço informado na base: ' + new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(product.price_brl) + ' (não validado).'
+        : 'Preço ainda não informado.';
+      document.getElementById('detail-external-id').textContent = 'Identificador do anúncio: ' + (product.external_id || 'pendente');
+      detailDialog.showModal();
+    }
+    document.getElementById('close-product-detail').addEventListener('click', () => detailDialog.close());
     grid.addEventListener('click', event => {
+      const detail = event.target.closest('[data-preview-detail]');
+      if (detail) { openPreviewDetail(detail.getAttribute('data-preview-detail')); return; }
       const link = event.target.closest('[data-product-click]');
       if (link) track('product_click', link.getAttribute('data-product-click'), link.getAttribute('data-offer-id'));
     });
