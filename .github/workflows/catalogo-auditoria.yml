@@ -38,10 +38,12 @@ jobs:
         shell: bash
         run: |
           grep -q 'catalogo-publico.json' index.html
-          grep -q "papApproval.source === 'PAP'" index.html
-          grep -q "papApproval.meta_key === '_modavo_publicacao_aprovada'" index.html
-          grep -q "String(papApproval.meta_value || '') === '1'" index.html
-          grep -q "papApproval.evidence_ref" index.html
+          grep -q "publicationApproval.approved === true" index.html
+          grep -q "publicationApproval.destination_validated === true" index.html
+          grep -q "publicationApproval.approval_evidence" index.html
+          grep -q "publicationApproval.approved_by" index.html
+          grep -q "publicationApproval.approved_at" index.html
+          python -c "import json; c=json.load(open('catalogo-publico.json', encoding='utf-8')); assert c.get('products') == []; print('Catálogo público permanece vazio.')"
           grep -q 'id="product-search"' index.html
           grep -q 'id="category-filter"' index.html
           if grep -q 'id="product-sort"' index.html; then
