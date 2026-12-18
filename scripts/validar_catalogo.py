@@ -1,190 +1,89 @@
 #!/usr/bin/env python3
-"""Valida a publicação e ordena a auditoria da MODAVO."""
-import csv
-import json
-import re
-import sys
+"""Auditoria fail-closed do feed público MODAVO (Mercado Livre na fase 1)."""
+import json, re, sys, math
+from urllib.parse import urlsplit
+from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-PUBLICATION_STATUSES = {"aprovado"}
-EXCLUDED_STATUSES = {"excluido comercial"}
-SALES_PATTERN = re.compile(r"(\d[\d.]*)\s*\+?\s*(?:vendidos?|vendas?)", re.I)
+ROOT=Path(__file__).resolve().parents[1]
+CATALOG_PATH=ROOT/"public"/"catalogo-publico.json"
+AFFILIATE_RE=re.compile(r"^https://meli\.la/[a-z0-9]+$",re.I)
+LIST_RE=re.compile(r"^https://(www\.)?(mercadolivre\.com\.br|meli\.la)/[^\s]+$",re.I)
+ALLOWED_CATEGORIES={"Correntes e colares","Pulseiras","Anéis","Kits","Pingentes e escapulários"}
+MIN_PRICE_BRL=80.0
+MIN_COMMISSION_PERCENT=12.0
 
+class ValidationError(ValueError): pass
 
-def rows(name):
-    with (ROOT / name).open(encoding="utf-8-sig", newline="") as file:
-        return list(csv.DictReader(file))
-
-
-def pap_approval_is_verified(item):
-    """Fail-closed contract: approval must be verifiable from a PAP snapshot."""
-    approval = item.get("pap_approval")
-    if not isinstance(approval, dict):
-        return False
-    return (
-        approval.get("source") == "PAP"
-        and approval.get("meta_key") == "_modavo_publicacao_aprovada"
-        and str(approval.get("meta_value") or "") == "1"
-        and str(approval.get("pap_id") or "").strip().isdigit()
-        and bool(str(approval.get("verified_at") or "").strip())
-        and bool(str(approval.get("evidence_ref") or "").strip())
-    )
-
-
-def validate_public_catalog(errors):
-    catalog_path = ROOT / "catalogo-publico.json"
+def validate_product(p, ids=None, urls=None, external_ids=None):
+    ids=ids if ids is not None else set()
+    urls=urls if urls is not None else set()
+    external_ids=external_ids if external_ids is not None else set()
+    if not isinstance(p,dict): raise ValidationError("registro de oferta inválido")
+    pid=str(p.get("id") or "").strip()
+    if not pid or not str(p.get("title") or "").strip(): raise ValidationError("ID e título são obrigatórios")
+    if pid in ids: raise ValidationError(f"ID duplicado: {pid}")
+    ids.add(pid)
+    if str(p.get("marketplace","mercado_livre")).lower()!="mercado_livre": raise ValidationError(f"{pid}: marketplace não habilitado nesta fase")
+    if str(p.get("status") or "").lower()!="published": raise ValidationError(f"{pid}: status precisa ser published")
+    if str(p.get("validation_status") or "").lower()!="approved": raise ValidationError(f"{pid}: aprovação comercial ausente")
+    ext=str(p.get("external_id") or "").strip()
+    if not re.fullmatch(r"MLB[0-9]+",ext,re.I): raise ValidationError(f"{pid}: ID externo MLB inválido")
+    if ext in external_ids: raise ValidationError(f"{pid}: ID externo duplicado: {ext}")
+    external_ids.add(ext)
+    u=str(p.get("affiliate_url") or "").strip()
+    if not AFFILIATE_RE.fullmatch(u): raise ValidationError(f"{pid}: link afiliado Mercado Livre inválido")
+    if u in urls: raise ValidationError(f"{pid}: link afiliado duplicado")
+    urls.add(u)
+    if p.get("category") not in ALLOWED_CATEGORIES: raise ValidationError(f"{pid}: categoria inválida")
     try:
-        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        errors.append(f"Catálogo público inválido ou indisponível: {exc}")
-        return 0
-    products = catalog.get("products", []) if isinstance(catalog, dict) else catalog
-    if not isinstance(products, list):
-        errors.append("Catálogo público precisa conter uma lista products.")
-        return 0
-    seen_items, seen_urls = set(), set()
-    for position, item in enumerate(products, 1):
-        if not isinstance(item, dict) or not pap_approval_is_verified(item):
-            errors.append(f"Catálogo público item {position}: sem evidência de aprovação PAP verificada.")
-            continue
-        item_id = str(item.get("item_id") or "").strip().upper()
-        url = str(item.get("affiliate_url") or item.get("url") or "").strip().lower()
-        if not item_id or not re.fullmatch(r"MLB\d+", item_id):
-            errors.append(f"Catálogo público item {position}: item_id MLB ausente ou inválido.")
-        elif item_id in seen_items:
-            errors.append(f"Catálogo público item {position}: anúncio duplicado {item_id}.")
-        else:
-            seen_items.add(item_id)
-        if not re.fullmatch(r"https://meli\.la/[a-z0-9]+", url):
-            errors.append(f"Catálogo público item {position}: link afiliado inválido.")
-        elif url in seen_urls:
-            errors.append(f"Catálogo público item {position}: URL afiliada duplicada.")
-        else:
-            seen_urls.add(url)
-    index_source = (ROOT / "index.html").read_text(encoding="utf-8")
-    required_gate = (
-        "papApproval.source === 'PAP'",
-        "papApproval.meta_key === '_modavo_publicacao_aprovada'",
-        "String(papApproval.meta_value || '') === '1'",
-        "papApproval.evidence_ref",
-    )
-    if not all(token in index_source for token in required_gate):
-        errors.append("index.html não contém o contrato completo fail-closed de aprovação PAP.")
+        price=float(p["price_brl"])
+        commission=float(p["commission_percent"])
+    except (KeyError,TypeError,ValueError):
+        raise ValidationError(f"{pid}: preço e comissão são obrigatórios")
+    if not math.isfinite(price) or not math.isfinite(commission): raise ValidationError(f"{pid}: preço ou comissão não finitos")
+    if commission>100: raise ValidationError(f"{pid}: comissão acima de 100%")
+    if price<MIN_PRICE_BRL: raise ValidationError(f"{pid}: preço abaixo de R$80")
+    if commission<MIN_COMMISSION_PERCENT: raise ValidationError(f"{pid}: comissão abaixo de 12%")
+    if not str(p.get("seller_name") or "").strip(): raise ValidationError(f"{pid}: vendedor não identificado")
+    if p.get("seller_country")!="BR" or p.get("shipping_origin")!="BR":
+        raise ValidationError(f"{pid}: vendedor e envio devem ser nacionais")
+    rating=p.get("rating")
+    if rating is not None:
+        try: rating=float(rating)
+        except (TypeError,ValueError): raise ValidationError(f"{pid}: avaliação inválida")
+        if not math.isfinite(rating) or rating<0 or rating>5: raise ValidationError(f"{pid}: avaliação deve estar entre 0 e 5")
+    if p.get("affiliate_link_verified") is not True: raise ValidationError(f"{pid}: link afiliado não verificado")
+    evidence=urlsplit(str(p.get("evidence_url") or ""))
+    if evidence.scheme!="https" or not evidence.netloc: raise ValidationError(f"{pid}: evidência HTTPS obrigatória")
+    expiry=str(p.get("evidence_valid_until") or "")
+    try: expiry_date=date.fromisoformat(expiry)
+    except ValueError: raise ValidationError(f"{pid}: validade da evidência ausente ou inválida")
+    if expiry_date<date.today(): raise ValidationError(f"{pid}: evidência vencida")
+    snapshot=str(p.get("source_snapshot_hash") or "")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}",snapshot): raise ValidationError(f"{pid}: hash SHA-256 da captura inválido")
+    for key,label in (("source_snapshot_hash","hash da captura"),("validation_version","versão da validação"),
+                      ("validated_at","data da validação"),("validated_by","responsável pela validação"),
+                      ("source_commit","commit de origem"),("source_branch","branch de origem"),("source_environment","ambiente de origem")):
+        if not str(p.get(key) or "").strip(): raise ValidationError(f"{pid}: {label} obrigatório")
+    image=urlsplit(str(p.get("image_url") or ""))
+    if image.scheme!="https" or not image.netloc or not image.path: raise ValidationError(f"{pid}: foto real do anúncio com URL HTTPS obrigatória")
+    return True
+
+def validate_catalog(c):
+    if not isinstance(c,dict) or c.get("schemaVersion")!=1: raise ValidationError("schemaVersion/catálogo inválido")
+    if c.get("marketplace")!="mercado_livre": raise ValidationError("somente Mercado Livre habilitado nesta fase")
+    lu=c.get("primary_list_url","")
+    if lu and not LIST_RE.fullmatch(lu): raise ValidationError("primary_list_url não é URL oficial HTTPS")
+    products=c.get("products")
+    if not isinstance(products,list): raise ValidationError("products precisa ser uma lista")
+    ids=set(); urls=set(); external_ids=set()
+    for product in products: validate_product(product,ids,urls,external_ids)
     return len(products)
 
-
-def number(value):
-    """Converte números brasileiros ou simples; retorna None se ausente/inválido."""
-    raw = (value or "").strip().replace("%", "").replace(" ", "")
-    if not raw:
-        return None
-    if "," in raw:
-        raw = raw.replace(".", "").replace(",", ".")
-    try:
-        return float(raw)
-    except ValueError:
-        return None
-
-
-def sales_count(item):
-    """Usa coluna explícita de vendas; na ausência, extrai observações documentadas."""
-    for field in ("vendas", "quantidade_vendida", "vendidos", "sales"):
-        value = number(item.get(field))
-        if value is not None:
-            return int(value)
-    match = SALES_PATTERN.search(item.get("observacoes") or "")
-    if not match:
-        return None
-    return int(match.group(1).replace(".", ""))
-
-
-# Self-test do contrato: positivo explícito passa; false/ausente não passam.
-_valid_approval = {"pap_approval": {"source": "PAP", "meta_key": "_modavo_publicacao_aprovada", "meta_value": "1", "pap_id": "123", "verified_at": "2026-12-14T00:00:00Z", "evidence_ref": "snapshot:abc"}}
-assert pap_approval_is_verified(_valid_approval)
-assert not pap_approval_is_verified({"pap_approval": {**_valid_approval["pap_approval"], "meta_value": "0"}})
-assert not pap_approval_is_verified({"pap_approval": {**_valid_approval["pap_approval"], "meta_value": ""}})
-assert not pap_approval_is_verified({})
-
-inventory = rows("inventario.csv")
-errors = []
-warnings = []
-seen = {}
-public_catalog_count = validate_public_catalog(errors)
-
-publication = [
-    item for item in inventory
-    if (item.get("status") or "").strip().lower() in PUBLICATION_STATUSES
-]
-
-for item in publication:
-    url = (item.get("url_original") or "").strip()
-    title = (item.get("produto_identificado") or "").strip()
-    price = number(item.get("preco_brl"))
-    notes = (item.get("observacoes") or "").lower()
-    link_id = item.get("id_link", "sem-id")
-
-    if not url.startswith("https://meli.la/"):
-        errors.append(f"Link {link_id}: URL afiliada ausente ou inválida")
-    if not title:
-        errors.append(f"Link {link_id}: produto sem identificação")
-    if price is None or price < 80:
-        errors.append(f"Link {link_id}: preço ausente ou abaixo do piso de R$80")
-    if re.search(r"envio internacional|origem internacional|china", notes):
-        errors.append(f"Link {link_id}: origem/envio internacional incompatível")
-    if url in seen:
-        errors.append(f"Link {link_id}: URL duplicada também registrada em {seen[url]}")
-    elif url:
-        seen[url] = link_id
-
-    commission = number(item.get("comissao_percentual"))
-    if commission is None:
-        warnings.append(f"Link {link_id}: comissão não confirmada; acompanhar no painel")
-    if not item.get("vendedor"):
-        warnings.append(f"Link {link_id}: vendedor a acompanhar")
-
-# Fila operacional: inclui também itens bloqueados/em análise para investigação.
-# Apenas exclusões comerciais objetivas saem da fila; nenhum status é liberado automaticamente.
-audit_queue = [
-    item for item in inventory
-    if (item.get("status") or "").strip().lower() not in EXCLUDED_STATUSES
-]
-# Prioridade operacional: volume de vendas decrescente. Comissão não altera a ordem
-# nem cria faixa especial; o piso vigente de 12% é verificado para publicação.
-audit_queue.sort(key=lambda item: (
-    -(sales_count(item) if sales_count(item) is not None else -1),
-    item.get("id_link", ""),
-))
-
-unknown_sales = sum(1 for item in audit_queue if sales_count(item) is None)
-
-print(f"Catálogo público: {public_catalog_count} produtos com contrato de aprovação PAP")
-print(f"Inventário total: {len(inventory)} registros")
-print(f"Produtos em validação de publicação: {len(publication)}")
-print(f"Fila de auditoria: {len(audit_queue)} produtos elegíveis (inclui bloqueados para investigação)")
-print(f"Excluídos comercialmente: {len(inventory) - len(audit_queue)} registros preservados no histórico")
-print(f"Produtos sem número de vendas identificável: {unknown_sales}")
-print("ORDEM DE AUDITORIA (vendas decrescentes; sem faixa especial de comissão):")
-for position, item in enumerate(audit_queue, 1):
-    sold = sales_count(item)
-    commission = number(item.get("comissao_percentual"))
-    sold_label = str(sold) if sold is not None else "vendas não informadas"
-    commission_label = f"{commission:g}%" if commission is not None else "comissão não confirmada"
-    print(
-        f"{position}. Link {item.get('id_link', 'sem-id')} | "
-        f"{sold_label} | {commission_label} | "
-        f"{(item.get('status') or 'sem status').strip()}"
-    )
-
-print(f"Pendências monitoráveis: {len(warnings)}")
-if errors:
-    print("BLOQUEIOS:")
-    for error in errors:
-        print(f"- {error}")
-    sys.exit(1)
-
-print("Validação concluída: comissão não recebe prioridade especial; o piso vigente para publicação é 12%.")
-if warnings:
-    print("Acompanhar:")
-    for warning in warnings:
-        print(f"- {warning}")
+def main():
+    try: count=validate_catalog(json.loads(CATALOG_PATH.read_text(encoding="utf-8")))
+    except (OSError,json.JSONDecodeError,ValidationError) as error:
+        print(f"ERRO: {error}"); sys.exit(1)
+    print(f"Catálogo MODAVO aprovado: {count} oferta(s).")
+if __name__=="__main__": main()

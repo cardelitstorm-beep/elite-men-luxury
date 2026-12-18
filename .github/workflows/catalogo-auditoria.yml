@@ -1,52 +1,30 @@
 name: Validar catálogo MODAVO
-
 on:
   push:
-    paths:
-      - 'inventario.csv'
-      - 'auditoria.csv'
-      - 'index.html'
-      - 'catalogo-publico.json'
-      - 'scripts/validar_catalogo.py'
-      - '.github/workflows/catalogo-auditoria.yml'
+    paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','.github/workflows/catalogo-auditoria.yml']
   pull_request:
-    paths:
-      - 'inventario.csv'
-      - 'auditoria.csv'
-      - 'index.html'
-      - 'catalogo-publico.json'
-      - 'scripts/validar_catalogo.py'
-      - '.github/workflows/catalogo-auditoria.yml'
+    paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','.github/workflows/catalogo-auditoria.yml']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   validar:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar repositório
-        uses: actions/checkout@v4
-      - name: Configurar Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Validar critérios comerciais
+      - name: Testes unitários da validação comercial
+        run: python -m unittest discover -s tests -v
+      - name: Validar catálogo público
         run: python scripts/validar_catalogo.py
-      - name: Verificar integração da vitrine com o catálogo público
-        shell: bash
+      - name: Verificar gate da API e do D1
         run: |
-          grep -q 'catalogo-publico.json' index.html
-          grep -q "papApproval.source === 'PAP'" index.html
-          grep -q "papApproval.meta_key === '_modavo_publicacao_aprovada'" index.html
-          grep -q "String(papApproval.meta_value || '') === '1'" index.html
-          grep -q "papApproval.evidence_ref" index.html
-          grep -q 'id="product-search"' index.html
-          grep -q 'id="category-filter"' index.html
-          grep -q 'id="product-sort"' index.html
-          if grep -q 'href="https://meli.la/' index.html; then
-            echo "Erro: há ofertas hardcoded no HTML; a vitrine deve consumir o catálogo público."
-            exit 1
-          fi
-          echo "Vitrine MODAVO conectada ao catálogo público; busca, filtros e ordenação presentes."
+          grep -q "validation_status='approved'" src/index.js
+          grep -q "marketplace_offers" src/index.js
+          grep -q "catalog_products" src/index.js
+          grep -q "date(o.evidence_valid_until)>=date('now')" src/index.js
+          grep -q "offer_validation_history" migrations/0003_product_offer_separation.sql
+          grep -q "storefront_events" migrations/0003_product_offer_separation.sql
+          echo "API, evidência vigente, histórico e modelo produto/oferta verificados."

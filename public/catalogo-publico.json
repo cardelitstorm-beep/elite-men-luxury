@@ -1,7 +1,8 @@
 {
-  "updatedAt": "2026-12-14",
-  "minimumCommission": 12,
-  "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-17",
+  "marketplace": "mercado_livre",
+  "primary_list_url": "https://meli.la/2DAvARU",
   "products": [],
-  "publicationPolicy": "A vitrine só exibe registros com aprovação PAP verificada; ausência de evidência mantém o produto fora do catálogo."
+  "publicationPolicy": "Somente ofertas validadas e com link de afiliado real gerado pelo Mercado Livre. Nunca publicar URL comum como link afiliado. Shopee e Amazon permanecem desativadas nesta fase."
 }

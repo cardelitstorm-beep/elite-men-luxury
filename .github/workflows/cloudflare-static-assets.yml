@@ -1,62 +1,105 @@
-name: Validate Cloudflare static assets
-
+name: Validate MODAVO Cloudflare Worker
 on:
   push:
-    paths:
-      - 'index.html'
-      - 'catalogo-publico.json'
-      - 'public/**'
-      - 'wrangler.jsonc'
-      - '.github/workflows/cloudflare-static-assets.yml'
+    paths: ['index.html','public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/deploy-cloudflare.yml','.github/workflows/importar-staging.yml','.github/workflows/cloudflare-static-assets.yml']
   pull_request:
-    paths:
-      - 'index.html'
-      - 'catalogo-publico.json'
-      - 'public/**'
-      - 'wrangler.jsonc'
-      - '.github/workflows/cloudflare-static-assets.yml'
+    paths: ['public/**','src/**','migrations/**','scripts/**','tests/**','wrangler.jsonc','.github/workflows/deploy-cloudflare.yml','.github/workflows/importar-staging.yml','.github/workflows/cloudflare-static-assets.yml']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  validate-static-assets:
+  validate-worker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Verify Cloudflare config and public bundle
+      - name: Validate Worker, static bundle, and full D1 schema
         run: |
           python - <<'PY'
-          import json
+          import json, sqlite3
           from pathlib import Path
-
-          config = json.loads(Path("wrangler.jsonc").read_text(encoding="utf-8"))
-          assert config["name"] == "elite-men-luxury"
-          assert config["assets"]["directory"] == "./public"
-          assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
-          assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
-
-          public = Path("public")
-          expected = {"index.html", "catalogo-publico.json"}
-          actual = {p.name for p in public.iterdir() if p.is_file()}
-          assert actual == expected, f"Public bundle has unexpected/missing files: {actual}"
-
-          for name in expected:
-              assert (public / name).read_bytes() == Path(name).read_bytes(), f"public/{name} is stale"
-
-          catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
-          assert isinstance(catalog.get("products"), list), "Catalog products must be a list"
-          html = (public / "index.html").read_text(encoding="utf-8")
-          assert "catalogo-publico.json" in html
-          assert "papApproval.source === 'PAP'" in html
-          assert "papApproval.meta_key === '_modavo_publicacao_aprovada'" in html
-          assert "String(papApproval.meta_value || '') === '1'" in html
-
-          print("Cloudflare static bundle is isolated, synchronized, and PAP-gated.")
+          config=json.loads(Path("wrangler.jsonc").read_text())
+          assert config["name"]=="modavo"
+          assert config["main"]=="src/index.js"
+          assert config["assets"]["directory"]=="./public"
+          assert config["assets"]["binding"]=="ASSETS"
+          assert config["assets"]["run_worker_first"]==["/api/*"]
+          assert config["d1_databases"][0]["binding"]=="DB"
+          assert config["d1_databases"][0]["database_name"]=="modavo-db"
+          catalog=json.loads(Path("public/catalogo-publico.json").read_text())
+          assert catalog["marketplace"]=="mercado_livre"
+          assert isinstance(catalog["products"],list)
+          worker=Path("src/index.js").read_text()
+          for route in ("/api/health","/api/products","/api/events"): assert route in worker
+          assert "marketplace_offers" in worker and "catalog_products" in worker
+          assert "validation_status='approved'" in worker
+          db=sqlite3.connect(":memory:")
+          db.execute("PRAGMA foreign_keys=ON")
+          for migration in ("0001_initial.sql","0002_commercial_validation.sql"):
+              db.executescript(Path("migrations",migration).read_text())
+          db.execute("INSERT INTO products(id,marketplace,external_id,title,category,affiliate_url,status) VALUES('LEG001','mercado_livre','MLB777','Legado 1','Correntes e colares','https://meli.la/leg001','draft')")
+          db.execute("INSERT INTO products(id,marketplace,external_id,title,category,affiliate_url,status,price_brl,commission_percent,rating,seller_name,seller_country,shipping_origin,return_policy_verified,warranty_verified,affiliate_link_verified,evidence_url,evidence_valid_until,validation_status,validated_at,validated_by) VALUES('LEG002','mercado_livre','MLB888','Legado publicado','Correntes e colares','https://meli.la/leg002','published',99,12,4.5,'Loja BR','BR','BR',1,1,1,'https://evidence.example/legacy','2099-12-31','approved','2026-12-18T00:00:00Z','legacy-audit')")
+          db.execute("INSERT INTO product_validation_history(product_id,outcome,criteria_json,evidence_url,notes) VALUES('LEG002','approved','{}','https://evidence.example/legacy','old approval')")
+          db.executescript(Path("migrations","0003_product_offer_separation.sql").read_text())
+          db.executescript(Path("migrations","0004_publication_integrity.sql").read_text())
+          db.executescript(Path("migrations","0005_import_ledger_quarantine.sql").read_text())
+          assert db.execute("SELECT COUNT(*) FROM catalog_products WHERE id='LEG001'").fetchone()[0]==1
+          assert db.execute("SELECT COUNT(*) FROM marketplace_offers WHERE id='LEG001' AND external_id='MLB777' AND status='draft'").fetchone()[0]==1
+          assert db.execute("SELECT status FROM marketplace_offers WHERE id='LEG002'").fetchone()[0]=="paused"
+          assert db.execute("SELECT COUNT(*) FROM offer_validation_history WHERE offer_id='LEG002' AND source_snapshot_hash IS NULL").fetchone()[0]==1
+          db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P001','Produto teste','Correntes e colares')")
+          columns="id,product_id,marketplace,external_id,affiliate_url,image_url,status,validation_status,price_brl,commission_percent,seller_name,seller_country,shipping_origin,affiliate_link_verified,evidence_url,evidence_valid_until,source_snapshot_hash,validation_version,validated_at,validated_by,source_commit,source_branch,source_environment"
+          values=("O001","P001","mercado_livre","MLB1234567890","https://meli.la/abc123","https://images.example/product.jpg","draft","pending",99,12,"Loja BR","BR","BR",1,"https://evidence.example/a","2099-12-31","sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","ml-v1","2026-12-18T00:00:00Z","MODAVO-AUDIT","abc123","build/modavo-marketplace-foundation","production-check")
+          marks=",".join("?" for _ in values)
+          db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",values)
+          db.execute("INSERT INTO offer_validation_history(offer_id,outcome,criteria_json,evidence_url,source_snapshot_hash,validation_version,validated_by,validated_at,source_commit,source_branch,source_environment) VALUES('O001','approved','{}','https://evidence.example/a','sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ml-v1','MODAVO-AUDIT','2026-12-18T00:00:00Z','abc123','build/modavo-marketplace-foundation','production-check')")
+          db.execute("UPDATE marketplace_offers SET status='published',validation_status='approved' WHERE id='O001'")
+          for column,value in (("price_brl",50),("price_brl",float("inf")),("commission_percent",101),("affiliate_url","https://meli.la/abc?x=1"),("seller_country",None),("shipping_origin","CN"),("validation_status","pending"),("evidence_valid_until","2000-01-01"),("source_commit",None),("source_branch",None),("source_environment",None),("affiliate_link_verified",0),("image_url",None),("source_snapshot_hash","sha256:bad")):
+              db.execute("SAVEPOINT invalid_update")
+              try:
+                  db.execute(f"UPDATE marketplace_offers SET {column}=? WHERE id='O001'",(value,))
+                  raise AssertionError("D1 aceitou alteração inválida: "+column)
+              except sqlite3.IntegrityError:
+                  db.execute("ROLLBACK TO invalid_update")
+              finally:
+                  db.execute("RELEASE invalid_update")
+          try:
+              duplicate=list(values); duplicate[0]="O002"
+              db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",duplicate)
+              raise AssertionError("D1 aceitou MLB duplicado")
+          except sqlite3.IntegrityError:
+              pass
+          db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P002','Produto Shopee','Acessórios')")
+          shopee=list(values); shopee[0]="O003"; shopee[1]="P002"; shopee[2]="shopee"; shopee[3]="SHOPEE123"; shopee[4]="https://shopee.com.br/product/1"
+          db.execute(f"INSERT INTO marketplace_offers({columns}) VALUES({marks})",shopee)
+          db.execute("INSERT INTO offer_validation_history(offer_id,outcome,criteria_json,evidence_url,source_snapshot_hash,validation_version,validated_by,validated_at,source_commit,source_branch,source_environment) VALUES('O003','approved','{}','https://evidence.example/a','sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ml-v1','MODAVO-AUDIT','2026-12-18T00:00:00Z','abc123','build/modavo-marketplace-foundation','production-check')")
+          try:
+              db.execute("UPDATE marketplace_offers SET status='published',validation_status='approved' WHERE id='O003'")
+              raise AssertionError("D1 aceitou publicação de marketplace desativado")
+          except sqlite3.IntegrityError:
+              pass
+          db.execute("UPDATE marketplace_settings SET enabled=0 WHERE marketplace='mercado_livre'")
+          assert db.execute("SELECT status FROM marketplace_offers WHERE id='O001'").fetchone()[0]=="paused"
+          print("OK: migração legada em quarentena; migrations 0001-0003; produto/oferta; bloqueio comercial; MLB duplicado; marketplace futuro desativado; pausa ao desabilitar.")
           PY
-      - name: Validate Wrangler deployment bundle (dry run)
+      - name: Testes do plano de importação e quarentena
+        run: node tests/test_importer.mjs
+      - name: Teste SQL de idempotência em duas execuções SQLite
+        run: python tests/test_importer_sql.py -v
+      - name: Verificar gates de deploy e staging
+        run: |
+          grep -q "workflow_dispatch" .github/workflows/deploy-cloudflare.yml
+          grep -q "confirmar_producao" .github/workflows/deploy-cloudflare.yml
+          grep -q "if: inputs.confirmar_producao == true" .github/workflows/deploy-cloudflare.yml
+          ! grep -q "^  push:" .github/workflows/deploy-cloudflare.yml
+          grep -q "modavo-staging" .github/workflows/importar-staging.yml
+          grep -q "confirmar_staging" .github/workflows/importar-staging.yml
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file, aliases: true); puts "YAML OK: #{file}" }' .github/workflows/deploy-cloudflare.yml .github/workflows/importar-staging.yml
+      - name: Testes HTTP do Worker
+        run: node tests/test_worker.mjs
+      - name: Testes de integração do HTML da vitrine
+        run: node tests/test_storefront.mjs
+      - name: Wrangler deploy dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output

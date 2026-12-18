@@ -1,68 +1,91 @@
 # MODAVO
 
-Vitrine digital MODAVO de curadoria de joias masculinas e operação de afiliados.
+Vitrine digital masculina de curadoria e ofertas afiliadas.
 
-## Fonte oficial e integração
+## Arquitetura
 
-- Este repositório é a fonte oficial do projeto e do inventário.
-- `inventario.csv` é a fonte única dos produtos e links de afiliado.
-- `index.html` lê `catalogo-publico.json`, separado do inventário interno; não expõe comissões nem observações operacionais.
-- A vitrine oferece busca por texto, filtro por categoria e ordenação por preço/nome.
-- O projeto é mantido neste repositório GitHub existente. A vitrine estática consome `catalogo-publico.json`; o inventário operacional permanece separado e não é exposto ao público. A hospedagem final será configurada sem criar outro repositório.
-- A validação automática do GitHub Actions verifica os critérios comerciais e a ligação da vitrine ao catálogo público. A identidade comercial, os textos, os metadados e as interfaces deste projeto devem usar exclusivamente MODAVO.
+- **Hospedagem e edge runtime:** Cloudflare Workers + Static Assets.
+- **Código, revisão e CI/CD:** GitHub.
+- **Persistência:** Cloudflare D1.
+- **Produto central:** cadastro independente de marketplace em `catalog_products`.
+- **Ofertas:** registros independentes em `marketplace_offers`, vinculados ao produto central.
+- **Marketplaces previstos:** Mercado Livre, Shopee e Amazon.
+- **Fase de lançamento:** somente Mercado Livre habilitado. Shopee e Amazon permanecem desativadas até validação própria de regras, links e integração.
 
-## Regras comerciais vigentes
+A relação produto/oferta permite que o mesmo produto tenha ofertas distintas por marketplace sem duplicar o cadastro central. Preço, vendedor, comissão, link de afiliado, disponibilidade, evidências e histórico pertencem à oferta, não ao produto central.
 
-- Meta operacional: 50 produtos na vitrine, com distribuição equilibrada entre as cinco categorias oficiais.
-- Piso de preço para entrada no catálogo: R$ 80.
-- Priorizar vendas/velocidade, estoque disponível e reputação do vendedor.
-- Comissão mínima para publicação no site: **12%**, registrada para o link/anúncio específico por confirmação explícita do usuário ou painel. Comissão abaixo de 12%, não confirmada, vazia ou pendente mantém o produto fora da vitrine.
-- Todas as faixas de comissão confirmadas a partir de 12% são aceitas; não há exigência superior a 12% nem faixa especial automática.
-- Ausência de dados complementares de estoque, reputação, origem, comissão ou comprovação técnica deve ser registrada como pendência monitorável quando não houver risco grave comprovado.
-- Bloquear somente preço abaixo de R$ 80, incompatibilidade clara com o posicionamento, fraude/irregularidade grave comprovada, duplicidade real ou origem/envio internacional incompatível.
-- Produtos liberados para teste comercial só podem ser publicados quando também tiverem comissão confirmada de pelo menos 12%; produtos abaixo de 12%, com comissão pendente, em análise, pausados ou bloqueados não entram na vitrine.
+## Regras de publicação
 
-## Categorias
+1. A publicação exige oferta aprovada, foto HTTPS utilizável, link afiliado confirmado, evidência HTTPS vigente, hash SHA-256 e proveniência auditável.
+2. Na fase 1, somente ofertas Mercado Livre podem ser publicadas.
+3. Critérios mínimos Mercado Livre: preço de R$ 80,00; comissão de 12%; vendedor e origem de envio nacionais; link de afiliado Mercado Livre confirmado; ID externo/MLB único; evidência dentro da validade.
+4. Avaliação, política de devolução e garantia podem ser metadados de qualidade, mas não são critérios bloqueadores nesta versão.
+5. Qualquer dado obrigatório ausente, evidência vencida, divergência ou alteração incompatível bloqueia a publicação.
+6. O link principal da vitrine é a lista pública informada: https://meli.la/2DAvARU. Ele permanece acessível como CTA independente do catálogo individual.
+7. Links individuais reais e validados são complementares e usados nos cards.
+8. Preço e disponibilidade devem ser consultados no anúncio, pois podem mudar.
+9. Não colocar credenciais, comissões internas ou dados de auditoria no feed público.
+10. Não usar scraping autenticado nem credenciais de API no código público.
 
-- Correntes e colares (inclui corrente, cordão e colar)
-- Pulseiras (inclui braceletes)
-- Anéis
-- Kits
-- Pingentes e escapulários
+## Estrutura principal
 
-A categoria é definida pelo tipo real do produto, não pelo nome promocional usado pelo vendedor. Corrente, cordão e colar pertencem à mesma categoria; bracelete pertence a Pulseiras. O registro completo permanece no inventário.
+- `public/index.html`: vitrine responsiva; CTA principal para a lista oficial.
+- `public/catalogo-publico.json`: feed estático inicial, sem ofertas individuais aprovadas.
+- `src/index.js`: Worker API para health, catálogo e eventos.
+- `migrations/0001_initial.sql`: esquema legado, mantido para compatibilidade.
+- `migrations/0002_commercial_validation.sql`: campos e bloqueios legados.
+- `migrations/0003_product_offer_separation.sql`: modelo central produto/oferta, configuração dos marketplaces, histórico e eventos.
+- `migrations/0004_publication_integrity.sql`: exige foto HTTPS utilizável, link afiliado verificado, hash SHA-256 válido e aprovação auditável em toda publicação.
+- `scripts/validar_catalogo.py`: auditoria fail-closed do feed estático.
+- `tests/test_validacao_comercial.py`: testes da política do feed.
+- `wrangler.jsonc`: configuração Worker, Static Assets e binding D1.
+- `.github/workflows/cloudflare-static-assets.yml`: teste das migrations em SQLite e dry-run Wrangler.
+- `.github/workflows/catalogo-auditoria.yml`: auditoria do catálogo.
+- `.github/workflows/deploy-cloudflare.yml`: migrations remotas e deploy ao atualizar `main`.
 
-## Operação e arquivos
+## Base comercial recebida
 
-- `inventario.csv`: links, produto, preço, comissão, vendedor, status e observações.
-- `auditoria.csv`: histórico e evidências da auditoria.
-- `metricas.csv`: indicadores da operação.
-- `vendedores.csv`: cadastro e acompanhamento de vendedores.
-- `catalogo/`: pendências, candidatos e coleções especializadas.
-- `scripts/validar_catalogo.py`: validação dos bloqueios comerciais.
+A base oficial informada contém 75 produtos, IDs R001–R076, com R005 excluído. A lista pública principal informada é https://meli.la/2DAvARU. R044, R065 e R074 permanecem como possíveis duplicidades aguardando decisão. Não publicar cards individuais sem links de afiliado gerados e validados.
 
+## Preparação do D1 remoto sem UUID manual
 
-## Auditorias operacionais
+O `database_id` não fica hardcoded nem precisa ser copiado manualmente. No deploy de produção, o workflow:
 
-- [Reconciliação das planilhas PAP — 12/12/2026](docs/RECONCILIACAO-PLANILHAS-PAP-2026-12-12.md): cruzamento 30/33 × 50, divergência de IDs e bloqueios antes da importação.
+1. autentica na conta Cloudflare indicada pelos secrets;
+2. procura o banco D1 com nome exato `modavo-db`;
+3. se já existir, reutiliza o UUID real sem recriar nem apagar dados;
+4. se não existir, cria o D1 `modavo-db` e captura o UUID retornado pela API;
+5. injeta o UUID no `wrangler.jsonc` somente no ambiente temporário do workflow;
+6. aplica as migrations remotas antes do deploy do Worker.
 
-## Transparência
+O workflow aborta se não conseguir autenticar, se houver mais de um banco com o mesmo nome ou se a API não confirmar o UUID. Não inventa identificador e não sobrescreve um banco existente.
 
-A operação é de afiliados, sem estoque próprio ou revenda. Links de afiliados podem gerar comissão sem custo adicional ao comprador. Preços e disponibilidade podem mudar no Mercado Livre.
+No GitHub, cadastre em **Settings → Secrets and variables → Actions**:
 
-## Integrações e segurança
+- `CLOUDFLARE_API_TOKEN` — token com permissões de leitura/criação D1 e deploy de Workers na conta correta.
+- `CLOUDFLARE_ACCOUNT_ID` — ID da conta Cloudflare que deve hospedar a MODAVO.
 
-Não colocar tokens, chaves privadas, cookies ou credenciais em arquivos públicos. Segredos de APIs devem permanecer nos ambientes seguros da plataforma e nos secrets de execução. A vitrine pública usa apenas dados comerciais que podem ser exibidos ao comprador; informações internas de comissão, auditoria e pendências não são renderizadas nos cards.
+Nunca coloque o token no código, em arquivos do repositório ou nesta conversa. Não é necessário inserir o `database_id` manualmente no repositório.
 
-## Coleção Linha Negra
+## Ordem de implantação
 
-A Linha Negra é uma coleção de joias masculinas da MODAVO, com critérios próprios de material, acabamento, durabilidade e reputação. A exigência de banho de ouro não se aplica a esta coleção; cada peça deve comprovar seu material e acabamento preto.
+1. Revisar e aprovar o PR.
+2. Configurar os dois secrets Cloudflare no GitHub; o workflow resolve ou cria o D1 automaticamente.
+3. Configurar os dois secrets no GitHub.
+4. Mesclar o PR para `main`.
+5. O workflow aplica as migrations remotas antes do deploy do Worker.
+6. Confirmar o workflow concluído e testar a URL real do Worker.
 
+O deploy falha de propósito se faltar token, account ID ou database ID. Não remover essas verificações para “forçar” publicação.
 
-## Trava obrigatória de publicação PAP
+## Aceitação em produção
 
-- `liberado para teste` é status de avaliação, **não** aprovação final de publicação.
-- O catálogo estático só aceita produtos com objeto `pap_approval` contendo: `source: "PAP"`, `meta_key: "_modavo_publicacao_aprovada"`, `meta_value: "1"`, `pap_id`, `verified_at` e `evidence_ref`.
-- Campo ausente, falso, zero, status de teste ou evidência incompleta mantém o produto fora da vitrine.
-- Até existir exportação autenticada e verificável do PAP, `catalogo-publico.json` permanece com `products: []`.
-- Não copiar candidatos do inventário para o feed público manualmente.
+- `/api/health`: `ok: true`, `databaseConfigured: true`, `databaseReady: true` e modelo central produto/oferta.
+- `/api/products`: somente ofertas publicadas, aprovadas, vigentes, ligadas a produto central e marketplace habilitado.
+- Página inicial: CTA da lista principal visível mesmo quando o D1 estiver indisponível; cards individuais dependem da API D1.
+- `/api/events`: eventos persistidos em `storefront_events`.
+- Confirmar clique e atribuição afiliada na plataforma de origem antes de declarar operação comercial validada.
+
+## Comportamento sem D1
+
+Sem binding ou sem esquema D1 válido, endpoints da API respondem com erro HTTP 503 e não publicam cards por fallback. Os arquivos estáticos ainda podem servir a página e o CTA da lista principal. Esse modo não equivale a produção operacional.

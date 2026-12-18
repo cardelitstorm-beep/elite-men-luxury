@@ -1,9 +1,41 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "elite-men-luxury",
-  "compatibility_date": "2026-12-14",
+  "name": "modavo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
-  "previews": {}
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "modavo-db",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "previews": {},
+  "env": {
+    "staging": {
+      "name": "modavo-staging",
+      "workers_dev": true,
+      "vars": {
+        "MODAVO_PREVIEW_MODE": "true"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "modavo-staging",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
 }
