@@ -1,3 +1,5 @@
+          assert db.execute("SELECT status FROM marketplace_offers WHERE id='LEG002'").fetchone()[0]=="paused"
+          assert db.execute("SELECT COUNT(*) FROM offer_validation_history WHERE offer_id='LEG002' AND source_snapshot_hash IS NULL").fetchone()[0]==1
 name: Validate MODAVO Cloudflare Worker
 on:
   push:
@@ -40,6 +42,8 @@ jobs:
           for migration in ("0001_initial.sql","0002_commercial_validation.sql"):
               db.executescript(Path("migrations",migration).read_text())
           db.execute("INSERT INTO products(id,marketplace,external_id,title,category,affiliate_url,status) VALUES('LEG001','mercado_livre','MLB777','Legado 1','Colares e correntes','https://meli.la/leg001','draft')")
+          db.execute("INSERT INTO products(id,marketplace,external_id,title,category,affiliate_url,status,price_brl,commission_percent,rating,seller_name,seller_country,shipping_origin,return_policy_verified,warranty_verified,affiliate_link_verified,evidence_url,evidence_valid_until,validation_status,validated_at,validated_by) VALUES('LEG002','mercado_livre','MLB888','Legado publicado','Colares e correntes','https://meli.la/leg002','published',99,12,4.5,'Loja BR','BR','BR',1,1,1,'https://evidence.example/legacy','2099-12-31','approved','2026-12-18T00:00:00Z','legacy-audit')")
+          db.execute("INSERT INTO product_validation_history(product_id,outcome,criteria_json,evidence_url,notes) VALUES('LEG002','approved','{}','https://evidence.example/legacy','old approval')")
           db.executescript(Path("migrations","0003_product_offer_separation.sql").read_text())
           db.execute("INSERT INTO catalog_products(id,title,category) VALUES('P001','Produto teste','Colares e correntes')")
           columns="id,product_id,marketplace,external_id,affiliate_url,status,validation_status,price_brl,commission_percent,seller_name,seller_country,shipping_origin,affiliate_link_verified,evidence_url,evidence_valid_until,source_snapshot_hash,validation_version,validated_at,validated_by,source_commit,source_branch,source_environment"
