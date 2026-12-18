@@ -38,6 +38,7 @@ def main():
         catalog = json.load(file)
 
     requested_id = os.environ.get("ML_ITEM_ID", "").strip()
+    dry_run = os.environ.get("ML_DRY_RUN", "true").strip().lower() in {"1", "true", "yes", "on"}
     products = catalog.get("products", [])
     if requested_id:
         products = [p for p in products if p.get("item_id") == requested_id]
@@ -95,10 +96,12 @@ def main():
         "checked": len(products), "responded": synced, "errors": len(errors),
         "scope": "single_item" if requested_id else "all_items",
     }
-    if synced:
+    if synced and not dry_run:
         with open(CATALOG, "w", encoding="utf-8") as file:
             json.dump(catalog, file, ensure_ascii=False, indent=2)
             file.write("\n")
+    elif synced and dry_run:
+        print("DRY-RUN: consulta concluída; nenhum arquivo foi gravado.")
     for error in errors:
         print("ERRO:", error, file=sys.stderr)
     print(json.dumps(catalog["api_sync_summary"], ensure_ascii=False))
