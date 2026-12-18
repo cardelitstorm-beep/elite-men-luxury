@@ -124,13 +124,15 @@ WHEN NEW.status='published' AND (
  OR NEW.validation_status <> 'approved'
  OR NEW.external_id IS NULL OR trim(NEW.external_id)='' OR length(NEW.external_id)<4 OR upper(substr(NEW.external_id,1,3))<>'MLB' OR substr(NEW.external_id,4) GLOB '*[^0-9]*'
  OR NEW.price_brl IS NULL OR NEW.price_brl < 80
- OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12
+ OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12 OR NEW.commission_percent > 100
  OR (NEW.rating IS NOT NULL AND (NEW.rating < 0 OR NEW.rating > 5))
  OR NEW.seller_name IS NULL OR trim(NEW.seller_name)=''
  OR NEW.seller_country IS NOT 'BR'
  OR NEW.shipping_origin IS NOT 'BR'
  OR NEW.affiliate_link_verified IS NOT 1
  OR NEW.affiliate_url NOT LIKE 'https://meli.la/%'
+ OR substr(NEW.affiliate_url,17)=''
+ OR substr(NEW.affiliate_url,17) GLOB '*[^A-Za-z0-9]*'
  OR instr(NEW.affiliate_url,' ') > 0
  OR NEW.evidence_url IS NULL OR NEW.evidence_url NOT LIKE 'https://%'
  OR NEW.evidence_valid_until IS NULL
@@ -158,12 +160,14 @@ WHEN NEW.status='published' AND (
  OR NEW.validation_status <> 'approved'
  OR NEW.external_id IS NULL OR trim(NEW.external_id)='' OR length(NEW.external_id)<4 OR upper(substr(NEW.external_id,1,3))<>'MLB' OR substr(NEW.external_id,4) GLOB '*[^0-9]*'
  OR NEW.price_brl IS NULL OR NEW.price_brl < 80
- OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12
+ OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12 OR NEW.commission_percent > 100
  OR (NEW.rating IS NOT NULL AND (NEW.rating < 0 OR NEW.rating > 5))
  OR NEW.seller_name IS NULL OR trim(NEW.seller_name)=''
  OR NEW.seller_country IS NOT 'BR'
  OR NEW.shipping_origin IS NOT 'BR'
  OR NEW.affiliate_url NOT LIKE 'https://meli.la/%'
+ OR substr(NEW.affiliate_url,17)=''
+ OR substr(NEW.affiliate_url,17) GLOB '*[^A-Za-z0-9]*'
  OR instr(NEW.affiliate_url,' ') > 0
  OR NEW.evidence_url IS NULL OR NEW.evidence_url NOT LIKE 'https://%'
  OR NEW.evidence_valid_until IS NULL
