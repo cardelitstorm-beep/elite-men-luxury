@@ -118,15 +118,15 @@ CREATE TRIGGER IF NOT EXISTS marketplace_offers_publication_insert
 BEFORE INSERT ON marketplace_offers
 WHEN NEW.status='published' AND (
  COALESCE((SELECT enabled FROM marketplace_settings WHERE marketplace=NEW.marketplace),0) <> 1
- OR NEW.marketplace <> 'mercado_livre'
+ OR NEW.marketplace IS NOT 'mercado_livre'
  OR NEW.validation_status <> 'approved'
  OR NEW.external_id IS NULL OR trim(NEW.external_id)=''
  OR NEW.price_brl IS NULL OR NEW.price_brl < 80
  OR NEW.commission_percent IS NULL OR NEW.commission_percent < 12
  OR (NEW.rating IS NOT NULL AND (NEW.rating < 0 OR NEW.rating > 5))
  OR NEW.seller_name IS NULL OR trim(NEW.seller_name)=''
- OR NEW.seller_country <> 'BR'
- OR NEW.shipping_origin <> 'BR'
+ OR NEW.seller_country IS NOT 'BR'
+ OR NEW.shipping_origin IS NOT 'BR'
  OR NEW.affiliate_url NOT LIKE 'https://meli.la/%'
  OR instr(NEW.affiliate_url,' ') > 0
  OR NEW.evidence_url IS NULL OR NEW.evidence_url NOT LIKE 'https://%'
@@ -178,3 +178,18 @@ BEGIN
  UPDATE marketplace_offers SET status='paused',updated_at=CURRENT_TIMESTAMP
  WHERE marketplace=NEW.marketplace AND status='published';
 END;
+
+-- Eventos separados para aceitar novos produtos centrais sem depender da tabela legada.
+CREATE TABLE IF NOT EXISTS storefront_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_type TEXT NOT NULL CHECK(event_type IN ('page_view','product_click')),
+  product_id TEXT,
+  offer_id TEXT,
+  source TEXT NOT NULL DEFAULT 'storefront',
+  page_path TEXT NOT NULL DEFAULT '/',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(product_id) REFERENCES catalog_products(id),
+  FOREIGN KEY(offer_id) REFERENCES marketplace_offers(id)
+);
+CREATE INDEX IF NOT EXISTS idx_storefront_events_created ON storefront_events(created_at);
+CREATE INDEX IF NOT EXISTS idx_storefront_events_product ON storefront_events(product_id,event_type);
