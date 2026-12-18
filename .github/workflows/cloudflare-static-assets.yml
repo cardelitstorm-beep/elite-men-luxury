@@ -85,5 +85,7 @@ jobs:
           PY
       - name: Testes HTTP do Worker
         run: node tests/test_worker.mjs
-      - name: Testes de integração do HTML da vitrine\n        run: node tests/test_storefront.mjs\n      - name: Wrangler deploy dry run
+      - name: Testes de integração do HTML da vitrine
+        run: node tests/test_storefront.mjs
+      - name: Wrangler deploy dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
