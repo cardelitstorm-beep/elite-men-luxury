@@ -36,7 +36,21 @@ jobs:
           CSV
       - name: Resolve affiliate short links and record final destinations
         run: python scripts/validar_links_afiliados.py
+      - name: Require exact individual Mercado Livre listing
+        run: |
+          python - <<'PY'
+          import csv
+          import re
+          rows = list(csv.DictReader(open("relatorio-validacao-links.csv", encoding="utf-8-sig")))
+          invalid = [r for r in rows if r["status_validacao"] != "DESTINO_MERCADO_LIVRE_OK" or not re.fullmatch(r"MLB\\d{6,}", r["item_id"])]
+          if invalid:
+              for row in invalid:
+                  print(f'{row["url"]}: {row["status_validacao"]} -> {row["final_url"]}')
+              raise SystemExit(f"{len(invalid)}/{len(rows)} links sem anúncio individual confirmado.")
+          print(f"{len(rows)} links chegaram a anúncios individuais identificados.")
+          PY
       - name: Upload destination audit
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: modavo-pilot-destination-audit
