@@ -80,6 +80,8 @@ def _validate_public_catalog(path: Path) -> None:
         label = f"products[{index}]"
         if not isinstance(product, dict):
             raise ValueError(f"{label} deve ser um objeto.")
+        if any(key in product for key in ("commission", "commission_percent", "commission_rate")):
+            raise ValueError(f"{label}: comissão é dado interno e não pode integrar o catálogo público.")
         if set(product) - {"id", "title", "affiliate_url", "category"}:
             raise ValueError(f"{label}: campos não permitidos no catálogo público.")
         product_id = str(product.get("id") or product.get("item_id") or product.get("mlb_id") or "").strip()
