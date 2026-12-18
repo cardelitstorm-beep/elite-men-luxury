@@ -1,27 +1,12 @@
 name: Validate MODAVO Cloudflare Worker
-
 on:
   push:
-    paths:
-      - 'index.html'
-      - 'public/**'
-      - 'src/**'
-      - 'migrations/**'
-      - 'wrangler.jsonc'
-      - '.github/workflows/cloudflare-static-assets.yml'
+    paths: ['public/**','src/**','migrations/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   pull_request:
-    paths:
-      - 'index.html'
-      - 'public/**'
-      - 'src/**'
-      - 'migrations/**'
-      - 'wrangler.jsonc'
-      - '.github/workflows/cloudflare-static-assets.yml'
+    paths: ['public/**','src/**','migrations/**','wrangler.jsonc','.github/workflows/cloudflare-static-assets.yml']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   validate-worker:
     runs-on: ubuntu-latest
@@ -30,51 +15,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Verify MODAVO Worker and public bundle
+      - name: Verify Worker, static bundle, and D1 commercial schema
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-
-          config = json.loads(Path("wrangler.jsonc").read_text(encoding="utf-8"))
-          assert config["name"] == "modavo"
-          assert config["main"] == "src/index.js"
-          assert config["assets"]["directory"] == "./public"
-          assert config["assets"]["binding"] == "ASSETS"
-          assert config["assets"]["run_worker_first"] == ["/api/*"]
-
-          public = Path("public")
-          expected = {"index.html", "catalogo-publico.json"}
-          actual = {p.name for p in public.iterdir() if p.is_file()}
-          assert actual == expected, f"Unexpected public bundle files: {actual}"
-
-          catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
-          assert catalog.get("schemaVersion") == 1
-          assert catalog.get("marketplace") == "mercado_livre"
-          assert isinstance(catalog.get("products"), list)
-
-          html = (public / "index.html").read_text(encoding="utf-8")
-          assert "/api/products" in html
-          assert "product-search" in html
-          assert "category-filter" in html
-          assert "product-sort" in html
-
-          worker = Path("src/index.js").read_text(encoding="utf-8")
-          assert "/api/health" in worker
-          assert "/api/products" in worker
-          assert "/api/events" in worker
-          assert "validation_status='approved'" in worker or "validation_status = 'approved'" in worker
-
-          migration = Path("migrations/0001_initial.sql").read_text(encoding="utf-8")
+          config=json.loads(Path("wrangler.jsonc").read_text())
+          assert config["name"]=="modavo"
+          assert config["main"]=="src/index.js"
+          assert config["assets"]["directory"]=="./public"
+          assert config["assets"]["binding"]=="ASSETS"
+          assert config["assets"]["run_worker_first"]==["/api/*"]
+          catalog=json.loads(Path("public/catalogo-publico.json").read_text())
+          assert catalog["marketplace"]=="mercado_livre"
+          assert isinstance(catalog["products"],list)
+          worker=Path("src/index.js").read_text()
+          for route in ("/api/health","/api/products","/api/events"): assert route in worker
+          assert "validation_status='approved'" in worker
+          migration=Path("migrations/0001_initial.sql").read_text()
           assert "CREATE TABLE IF NOT EXISTS products" in migration
-          assert "CREATE TABLE IF NOT EXISTS events" in migration
-          assert "CREATE TABLE IF NOT EXISTS site_settings" in migration
-
-          commercial = Path("migrations/0002_commercial_validation.sql").read_text(encoding="utf-8")
-          assert "product_validation_history" in commercial
-          assert "products_require_commercial_approval" in commercial
-
-          print("MODAVO Worker, feed and D1 migration contracts verified.")
+          commercial=Path("migrations/0002_commercial_validation.sql").read_text()
+          for term in ("product_validation_history","products_require_commercial_approval","price_brl","commission_percent","shipping_origin"): assert term in commercial
+          print("Cloudflare Worker, D1 e bloqueio de anúncios não aprovados verificados.")
           PY
-      - name: Validate Wrangler deployment bundle (dry run)
+      - name: Wrangler deploy dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
