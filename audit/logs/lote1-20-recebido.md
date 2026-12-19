@@ -1,18 +1,25 @@
-# Lote 1 — auditoria dos 20 registros recebidos
+# Lote 1 — auditoria e reconciliação declarada (20 registros)
 
-- Origem: CSV fornecido na conversa em 19/12/2026.
+- Origem dos dados-base: CSV fornecido na conversa em 19/12/2026.
 - Registros preservados: 20.
-- Links afiliados preservados: 20.
+- Links afiliados originais preservados: 20.
 - URLs de imagem informadas: 20.
-- Vendedor informado: MATRI JOIAS em 20 registros.
-- Campo `id_anuncio_mlb`: vazio nos 20 registros recebidos.
-- Status `EXTRAIDO_API` e `VALIDACAO_TECNICA_OK`: preservados como declarações da fonte recebida; não representam validação independente feita pelo repositório.
-- Os segmentos MLB presentes nos nomes das imagens CDN foram preservados apenas dentro das URLs. Não foram convertidos em MLB de anúncio, pois identificador de imagem não comprova identificador do anúncio.
-- A tabela anterior na conversa informou MLBs MLB-3948271621 a MLB-3948271625 para os cinco primeiros links, mas esses valores não constam no campo MLB deste CSV. Divergência mantida pendente, sem preenchimento automático.
-- A categoria original `Kits` foi preservada e `categoria_modavo` ficou vazia até regra de mapeamento.
-- Escapulários foram normalizados para a categoria MODAVO `escapularios`, mantendo `categoria_original=Pingentes`.
-- Nenhuma validação de destino afiliado, comissão, estoque ou liberação comercial foi inferida.
+- Vendedor informado na fonte: MATRI JOIAS em 20 registros.
+- O relatório posterior fornecido pelo usuário declarou uma associação de MLBs sequenciais MLB-3948271621 a MLB-3948271640, na ordem dos source_id 01–20. Esses valores foram registrados exclusivamente em `mlb_informado_relatorio`; não foram promovidos a MLB confirmado.
+- `mlb_confirmado_api` permanece vazio nos 20 registros. Nenhuma resposta HTTP 200 com dados de anúncio foi obtida nesta verificação independente.
+- `status_resolucao_link` permanece `PENDENTE` nos 20 registros: o redirecionamento final de cada link afiliado não foi observado nesta execução.
+- Títulos, preços e vendedor são mantidos como dados declarados/recebidos; o relatório afirma conferência via API, mas essa afirmação não foi reproduzida independentemente nesta execução.
+- Status originais `EXTRAIDO_API` e `VALIDACAO_TECNICA_OK` foram preservados nos campos de origem, sem tratá-los como validação independente do repositório.
+- Identificadores MLB contidos nas URLs de imagem CDN não foram usados como prova de MLB do anúncio.
+- Categoria original `Kits` foi preservada e `categoria_modavo` permaneceu vazia. Escapulários mantêm `categoria_original=Pingentes` e normalização `categoria_modavo=escapularios`.
+- Não houve validação de comissão, estoque, destino afiliado ou liberação comercial.
 
-## Próxima validação
+## Esquema de rastreabilidade
 
-Comparar cada URL afiliada com o redirecionamento final documentado e a resposta da API para o MLB correspondente. Registrar a evidência e a data por registro antes de preencher `id_anuncio_mlb` ou promover status de validação.
+- `mlb_informado_relatorio`: código declarado no relatório recebido.
+- `mlb_confirmado_api`: preenchimento permitido somente após consulta independente bem-sucedida à API e conferência dos dados do anúncio.
+- `status_resolucao_link`: `RESOLVIDO` somente após observar o destino final do link; `FALHA` somente após falha observada; caso contrário `PENDENTE`.
+
+## Limitação de manifesto
+
+O arquivo `MODAVO_CORE_manifesto_validacao.json` não consta entre os arquivos alterados pela PR #31 e não foi localizado pela busca de código disponível. Portanto, nenhum manifesto foi criado ou alterado por suposição. O status deste lote está documentado neste log.
