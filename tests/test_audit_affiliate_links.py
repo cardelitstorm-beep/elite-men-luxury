@@ -1,12 +1,4 @@
-import importlib.util
-from pathlib import Path
-
-SPEC = importlib.util.spec_from_file_location(
-    "audit_affiliate_links",
-    Path(__file__).resolve().parents[1] / "scripts" / "audit_affiliate_links.py",
-)
-module = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(module)
+from scripts import audit_affiliate_links as module
 
 
 def test_extracts_mlb_from_mercado_livre_urls():
@@ -28,12 +20,21 @@ def test_expected_id_mismatch_is_not_silently_accepted():
     assert item_id != "MLB3557995939"
 
 
-def test_link_inbox_deduplicates_case_insensitive_urls(tmp_path):
+def test_link_inbox_deduplicates_exact_duplicate_urls(tmp_path):
     path = tmp_path / "links.csv"
     path.write_text(
-        "ref,source_batch,affiliate_url\nA,batch,https://meli.la/AbC123\nB,batch,https://meli.la/abc123\n",
+        "ref,source_batch,affiliate_url\nA,batch,https://meli.la/AbC123\nB,batch,https://meli.la/AbC123\n",
         encoding="utf-8",
     )
     rows = module.load_rows(path)
     assert len(rows) == 1
     assert rows[0]["ref"] == "A"
+
+
+def test_link_codes_with_different_case_are_not_merged(tmp_path):
+    path = tmp_path / "links.csv"
+    path.write_text(
+        "ref,source_batch,affiliate_url\nA,batch,https://meli.la/AbC123\nB,batch,https://meli.la/abc123\n",
+        encoding="utf-8",
+    )
+    assert len(module.load_rows(path)) == 2
