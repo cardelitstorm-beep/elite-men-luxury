@@ -1,0 +1,30 @@
+ref,source_batch,affiliate_url,expected_item_id,user_confirmed_destination,user_confirmed_product,reference_product_url,notes
+A001,confirmado_usuario,https://meli.la/1JNikto,,true,Corrente masculina Grumet em aço inox prata,,Usuário confirmou que abre o anúncio da corrente apresentado na conversa; atribuição/comissão não comprovadas pelo redirecionamento.
+A002,confirmado_usuario,https://meli.la/1pAvnrE,,true,Pulseira masculina Grumet em aço inox prateada,,Usuário confirmou que abre o anúncio da pulseira apresentado na conversa; atribuição/comissão não comprovadas pelo redirecionamento.
+A003,confirmado_usuario,https://meli.la/24BhipV,,true,Cinto masculino; modelo exato não recuperado,,Usuário confirmou que abre o cinto; fora do nicho atual da MODAVO.
+C001,correntes_banhadas_lote_01,https://meli.la/13Y7ZBV,,,,,Destino ainda não identificado.
+C002,correntes_banhadas_lote_01,https://meli.la/1svEMZK,,,,,Destino ainda não identificado.
+C003,correntes_banhadas_lote_01,https://meli.la/2hUjNUW,,,,,Destino ainda não identificado.
+C004,correntes_banhadas_lote_01,https://meli.la/2zUNyh3,,,,,Destino ainda não identificado.
+C005,correntes_banhadas_lote_01,https://meli.la/2SHjJBk,,,,,Destino ainda não identificado.
+C006,correntes_banhadas_lote_01,https://meli.la/15k8AMB,,,,,Destino ainda não identificado.
+C007,correntes_banhadas_lote_01,https://meli.la/1Kpj2Sy,,,,,Destino ainda não identificado.
+C008,correntes_banhadas_lote_01,https://meli.la/2coxAEM,,,,,Destino ainda não identificado.
+C009,correntes_banhadas_lote_01,https://meli.la/2tYoGDL,,,,,Destino ainda não identificado.
+C010,correntes_banhadas_lote_01,https://meli.la/2RQYQXH,,,,,Destino ainda não identificado.
+L001,lista_modavo_lote_02,https://meli.la/2JyRCyp,,,,,Destino ainda não identificado.
+L002,lista_modavo_lote_02,https://meli.la/2cRDcXJ,,,,,Destino ainda não identificado.
+L003,lista_modavo_lote_02,https://meli.la/32eibhX,,,,,Destino ainda não identificado.
+L004,lista_modavo_lote_02,https://meli.la/1ccP1dV,,,,,Destino ainda não identificado.
+L005,lista_modavo_lote_02,https://meli.la/19c6Vrx,,,,,Destino ainda não identificado.
+L006,lista_modavo_lote_02,https://meli.la/2YoavhL,,,,,Destino ainda não identificado.
+L007,lista_modavo_lote_02,https://meli.la/22v6tAD,,,,,Destino ainda não identificado.
+L008,lista_modavo_lote_02,https://meli.la/2LSURsA,,,,,Destino ainda não identificado.
+L009,lista_modavo_lote_02,https://meli.la/1tmmZow,,,,,Destino ainda não identificado.
+L010,lista_modavo_lote_02,https://meli.la/1s8fvX9,,,,,Link reenviado pelo usuário; contabilizado uma única vez.
+L011,lista_modavo_adicionais,https://meli.la/2JFJ4R7,,,,,Destino ainda não identificado.
+L012,lista_modavo_adicionais,https://meli.la/1i3CGPi,,,,,Destino ainda não identificado.
+L013,lista_modavo_adicionais,https://meli.la/23JviKw,,,,,Destino ainda não identificado.
+P001,anel_onix_contexto,https://meli.la/2N4GoAZ,MLB3557995939,false,Anel preto com pedra Ônix,https://produto.mercadolivre.com.br/MLB-3557995939-anel-preto-predra-preta-onix-aco-garantia-todo-preto-_JM#origin=share&sid=share,Associação proposta pelo contexto da conversa; destino ainda não confirmado pelo usuário. ID esperado veio da URL original enviada pelo usuário.
+P002,links_adicionais_sem_identificacao,https://meli.la/2Hjd15s,,,,,Não associar ao anel nem a outro produto sem evidência.
+P003,links_adicionais_sem_identificacao,https://meli.la/2uoBC5i,,,,,Não associar ao anel nem a outro produto sem evidência.
