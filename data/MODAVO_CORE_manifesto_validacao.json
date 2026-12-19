@@ -82,7 +82,9 @@
     "No Lote 3, 10 títulos, preços e links afiliados originais foram recebidos e preservados; MLB, imagem, vendedor, data de consulta e status técnico/comercial de origem não foram informados.",
     "No Lote 3, os source_id 45 e 46 mantêm categoria_original=Kits e categoria_modavo vazia.",
     "Reconciliação documental dos source_id 01–50 concluída: 50 correspondências únicas com URL, título e preço exatos no inventário-main-snapshot.csv e associação de legacy_id no seed. Os id_modavo foram preenchidos nos três CSVs; isso não confirma redirecionamento atual nem validação comercial.",
-    "A contagem registros_preservados=76 permanece como referência histórica global declarada; os 50 registros efetivamente recebidos nos Lotes 1–3 são contabilizados separadamente em registros_lotes_consolidados=50."
+    "A contagem registros_preservados=76 permanece como referência histórica global declarada; os 50 registros efetivamente recebidos nos Lotes 1–3 são contabilizados separadamente em registros_lotes_consolidados=50.",
+    "Atualização operacional em 2026-12-19: fila_unica_leitura.json contém 145 links individuais únicos, todos PENDING_READ. A métrica pendentes_link_evidencia=50 se refere aos 50 links afiliados dos Lotes 1–3 já recebidos e ainda sem evidência independente de destino; portanto não deve ser substituída por 145.",
+    "Lote staging 012/015/019/020 enriquecido com títulos, preços declarados e URLs afiliadas originais da fila única. Todos os quatro permanecem com status_link_destino=PENDENTE e dados comerciais DECLARADOS_NAO_VERIFICADOS; IDs MLB fornecidos no JSON de staging permanecem DECLARADOS_NAO_CONCILIADOS. CTA permanece desativado até confirmação independente do destino."
   ],
   "fonte_lote_3": "data/inventory/lote3-10-recebido.csv",
   "auditoria_lote_3": "audit/logs/lote3-10-recebido.md",
@@ -116,5 +118,17 @@
   "correspondencias_sem_correspondencia": 0,
   "metodo_reconciliacao": "URL afiliada original exata + título exato + preço exato, cruzados com inventario-main-snapshot.csv e modavo-core-seed-main.json.",
   "arquivo_reconciliacao": "audit/logs/reconciliacao-base50-vs-inventario.csv",
-  "status_reconciliacao": "CONCLUIDA_DOCUMENTAL"
+  "status_reconciliacao": "CONCLUIDA_DOCUMENTAL",
+  "resumo_fila_unica_leitura": {
+    "arquivo": "data/inventory/fila_unica_leitura.json",
+    "links_individuais_unicos": 145,
+    "links_pendentes_leitura": 145,
+    "links_com_id_modavo": 50,
+    "links_com_evidencia_destino_independente": 0,
+    "registros_lote_piloto_012_015_019_020": 4,
+    "dados_declarados_enriquecidos_no_staging": 4,
+    "anuncios_mlb_distintos_declarados_no_lote_piloto": 3,
+    "duplicidades_preservadas_no_historico": 1,
+    "nota": "145 representa a fila total aguardando leitura; pendentes_link_evidencia=50 representa os 50 links afiliados dos Lotes 1–3 que têm dados recebidos mas sem evidência independente de destino. Não confundir as métricas."
+  }
 }
