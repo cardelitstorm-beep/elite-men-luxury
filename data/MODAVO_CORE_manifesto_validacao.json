@@ -7,7 +7,7 @@
   "referencias_esperadas": 76,
   "registros_preservados": 76,
   "validados_para_importacao": 0,
-  "pendentes_link_evidencia": 40,
+  "pendentes_link_evidencia": 50,
   "consulta_falhou_pendente": 3,
   "removidos_na_origem": 1,
   "rejeitados": 0,
@@ -76,8 +76,31 @@
     "No Lote 1, 20 links afiliados originais e 20 URLs de imagem foram preservados no CSV; destino dos links e correspondência de anúncio continuam sem confirmação independente.",
     "No Lote 1, os 20 MLBs constam apenas como informados pelo relatório de origem; nenhum foi confirmado via API nesta auditoria.",
     "No Lote 2, 20 títulos, preços e links afiliados foram recebidos e preservados; MLB, imagem, vendedor e data de consulta permanecem sem informação nesta gravação.",
-    "Os 40 links dos Lotes 1 e 2 estão pendentes de evidência de destino; validados para importação: 0.",
     "A distribuição agregada anterior reporta 43 registros com estoque alto e 29 com estoque baixo, sem atribuição individual confirmada nesta base.",
-    "Acesso inconclusivo pela ferramenta não constitui prova de link inválido."
-  ]
+    "Acesso inconclusivo pela ferramenta não constitui prova de link inválido.",
+    "Nos Lotes 1, 2 e 3, 50 links afiliados originais estão preservados e pendentes de evidência de destino; validados para importação: 0.",
+    "No Lote 3, 10 títulos, preços e links afiliados originais foram recebidos e preservados; MLB, imagem, vendedor, data de consulta e status técnico/comercial de origem não foram informados.",
+    "No Lote 3, os source_id 45 e 46 mantêm categoria_original=Kits e categoria_modavo vazia."
+  ],
+  "fonte_lote_3": "data/inventory/lote3-10-recebido.csv",
+  "auditoria_lote_3": "audit/logs/lote3-10-recebido.md",
+  "resumo_lote_3": {
+    "source_id_inicio": "41",
+    "source_id_fim": "50",
+    "registros_esperados": 10,
+    "registros_presentes_na_ultima_leitura": 10,
+    "mlb_informado_relatorio": 0,
+    "mlb_confirmado_api": 0,
+    "status_resolucao_link": {
+      "RESOLVIDO": 0,
+      "FALHA": 0,
+      "PENDENTE": 10
+    },
+    "dados_recebidos": {
+      "titulos": 10,
+      "precos": 10,
+      "links_afiliados_originais": 10
+    },
+    "categoria_kits_sem_normalizacao": 2
+  }
 }
