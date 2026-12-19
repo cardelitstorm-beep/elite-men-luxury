@@ -80,7 +80,9 @@
     "Acesso inconclusivo pela ferramenta não constitui prova de link inválido.",
     "Nos Lotes 1, 2 e 3, 50 links afiliados originais estão preservados e pendentes de evidência de destino; validados para importação: 0.",
     "No Lote 3, 10 títulos, preços e links afiliados originais foram recebidos e preservados; MLB, imagem, vendedor, data de consulta e status técnico/comercial de origem não foram informados.",
-    "No Lote 3, os source_id 45 e 46 mantêm categoria_original=Kits e categoria_modavo vazia."
+    "No Lote 3, os source_id 45 e 46 mantêm categoria_original=Kits e categoria_modavo vazia.",
+    "Reconciliação documental dos source_id 01–50 concluída: 50 correspondências únicas com URL, título e preço exatos no inventário-main-snapshot.csv e associação de legacy_id no seed. Os id_modavo foram preenchidos nos três CSVs; isso não confirma redirecionamento atual nem validação comercial.",
+    "A contagem registros_preservados=76 permanece como referência histórica global declarada; os 50 registros efetivamente recebidos nos Lotes 1–3 são contabilizados separadamente em registros_lotes_consolidados=50."
   ],
   "fonte_lote_3": "data/inventory/lote3-10-recebido.csv",
   "auditoria_lote_3": "audit/logs/lote3-10-recebido.md",
@@ -102,5 +104,17 @@
       "links_afiliados_originais": 10
     },
     "categoria_kits_sem_normalizacao": 2
-  }
+  },
+  "lotes_consolidados": [
+    "Lote1",
+    "Lote2",
+    "Lote3"
+  ],
+  "registros_lotes_consolidados": 50,
+  "registros_lote50_reconciliados": 50,
+  "correspondencias_exatas_inventario_seed": 50,
+  "correspondencias_sem_correspondencia": 0,
+  "metodo_reconciliacao": "URL afiliada original exata + título exato + preço exato, cruzados com inventario-main-snapshot.csv e modavo-core-seed-main.json.",
+  "arquivo_reconciliacao": "audit/logs/reconciliacao-base50-vs-inventario.csv",
+  "status_reconciliacao": "CONCLUIDA_DOCUMENTAL"
 }
