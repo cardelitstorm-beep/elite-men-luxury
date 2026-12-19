@@ -1,0 +1,30 @@
+name: MODAVO data integrity and publication gate
+
+on:
+  pull_request:
+    paths:
+      - "data/inventory/**"
+      - "audit/logs/**"
+      - "public/catalogo-publico.json"
+      - "catalogo-publico.json"
+      - "public/index.html"
+      - "index.html"
+      - "scripts/validate_modavo_data.py"
+      - ".github/workflows/modavo-data-integrity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validator
+        run: python -m py_compile scripts/validate_modavo_data.py
+      - name: Validate source inventory and publication gate
+        run: python scripts/validate_modavo_data.py
