@@ -21,7 +21,7 @@ O arquivo de manifesto completo não foi encontrado na árvore da main. O seed t
 
 ## Fonte Cloudflare
 
-Wrangler aponta `assets.directory` para `./public`; portanto, `public/` é o bundle efetivamente servido. O catálogo raiz e `public/catalogo-publico.json` eram idênticos na main. O HTML raiz e `public/index.html` eram diferentes; esta branch sincroniza a raiz com o HTML público, sem modificar o HTML público.
+Wrangler aponta `assets.directory` para `./public`; portanto, `public/` é o bundle efetivamente servido. O catálogo raiz e `public/catalogo-publico.json` eram idênticos na main. O HTML raiz e `public/index.html` eram diferentes; esta branch sincroniza os dois usando a versão original da raiz da main, que preserva o contrato de aprovação e não contém links afiliados hardcoded. O arquivo em `public/` continua sendo o HTML servido pelo Cloudflare.
 
 ## Status
 
