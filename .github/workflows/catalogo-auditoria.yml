@@ -7,7 +7,9 @@ on:
       - 'public/catalogo-publico.json'
       - 'index.html'
       - 'public/index.html'
+      - 'modavo_core_seed.json'
       - 'scripts/validar_catalogo.py'
+      - 'tests/**'
       - '.github/workflows/catalogo-auditoria.yml'
   pull_request:
     paths:
@@ -15,7 +17,9 @@ on:
       - 'public/catalogo-publico.json'
       - 'index.html'
       - 'public/index.html'
+      - 'modavo_core_seed.json'
       - 'scripts/validar_catalogo.py'
+      - 'tests/**'
       - '.github/workflows/catalogo-auditoria.yml'
   workflow_dispatch:
 
@@ -28,29 +32,32 @@ jobs:
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
-
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-
-      - name: Validar critérios comerciais
+      - name: Testes de contrato comerciais
+        run: python -m unittest discover -s tests -v
+      - name: Validar catálogo público
         run: python scripts/validar_catalogo.py
-
-      - name: Verificar consistência do feed público
+      - name: Verificar integridade dos arquivos e do feed
         run: |
           python - <<'PY'
+          import hashlib
           import json
           from pathlib import Path
 
+          seed = Path("modavo_core_seed.json")
+          assert hashlib.sha1(seed.read_bytes()).hexdigest() == "16aa3c43c7280c7441be4b14604916ae0693212d", "O seed foi alterado"
+          assert Path("index.html").read_bytes() == Path("public/index.html").read_bytes(), "HTML raiz/public divergentes"
           root = Path("catalogo-publico.json")
           public = Path("public/catalogo-publico.json")
-          assert root.is_file() and public.is_file(), "Feed público ausente"
-          assert root.read_bytes() == public.read_bytes(), "Feed público e cópia public/ divergentes"
+          assert root.read_bytes() == public.read_bytes(), "Feeds raiz/public divergentes"
           catalog = json.loads(root.read_text(encoding="utf-8"))
           assert isinstance(catalog.get("products"), list), "Campo products precisa ser uma lista"
+          assert catalog["products"] == [], "O catálogo deve permanecer vazio até a aprovação individual das ofertas"
           for name in ("index.html", "public/index.html"):
               html = Path(name).read_text(encoding="utf-8")
               assert "catalogo-publico.json" in html, f"{name} não referencia o feed público"
-          print(f"Feed MODAVO válido; produtos publicados: {len(catalog['products'])}")
+          print("Integridade aprovada: seed preservado; HTMLs e feeds idênticos; products: [].")
           PY
