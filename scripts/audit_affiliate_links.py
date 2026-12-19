@@ -74,6 +74,9 @@ class AuditResult:
     canonical_url: str
     destination_status: str
     user_confirmed_destination: str
+    user_confirmed_product: str
+    reference_product_url: str
+    evidence_notes: str
     affiliate_attribution_status: str
     error: str
 
@@ -94,6 +97,9 @@ def audit_one(row: dict[str, str], timeout: float = 15.0) -> AuditResult:
         affiliate_url=url,
         expected_item_id=(row.get("expected_item_id") or "").strip().upper(),
         user_confirmed_destination=(row.get("user_confirmed_destination") or "false").strip().lower(),
+        user_confirmed_product=(row.get("user_confirmed_product") or "").strip(),
+        reference_product_url=(row.get("reference_product_url") or "").strip(),
+        evidence_notes=(row.get("notes") or "").strip(),
     )
     if not URL_RE.fullmatch(url):
         return AuditResult(**base, http_status="", final_url="", redirect_count=0,
