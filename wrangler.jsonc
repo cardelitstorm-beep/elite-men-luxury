@@ -3,7 +3,13 @@
   "name": "elite-men-luxury",
   "compatibility_date": "2026-12-14",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
   },
-  "previews": {}
+  "observability": {
+    "enabled": true
+  },
+  "previews": {
+    "preview_urls": true
+  }
 }
