@@ -20,18 +20,16 @@ export default {
     try {
       if (url.pathname === "/api/health" && request.method === "GET") {
         const result = await env.MODAVO_DB.prepare("SELECT 1 AS ok").first();
-        return cors(response({ status: result?.ok === 1 ? "ok" : "error", database: "D1" }));
+        return cors(response({ status: result?.ok === 1 ? "ok" : "error", database: "D1" }, result?.ok === 1 ? 200 : 503));
       }
 
       if (url.pathname === "/api/products" && request.method === "GET") {
-        const status = url.searchParams.get("status") || "approved";
         const category = url.searchParams.get("category");
-        const marketplace = url.searchParams.get("marketplace");
-        if (marketplace && !MARKETPLACES.has(marketplace)) return cors(response({ error: "marketplace inválido" }, 400));
-        let query = "SELECT id, listing_id, title, category, price_brl, rating, review_count, sales_text, seller, stock, listing_url, affiliate_url, image_url, status, marketplace, commission_rate, commission_confirmed, notes, updated_at FROM products WHERE status = ?";
-        const values = [status];
+        const marketplace = url.searchParams.get("marketplace") || "mercado_livre";
+        if (marketplace !== "mercado_livre") return cors(response({ error: "A vitrine pública está limitada ao Mercado Livre" }, 400));
+        let query = "SELECT id, listing_id, title, category, price_brl, rating, review_count, sales_text, seller, stock, listing_url, affiliate_url, image_url, status, marketplace, commission_rate, commission_confirmed, notes, updated_at FROM products WHERE status = 'approved' AND marketplace = ?";
+        const values = [marketplace];
         if (category) { query += " AND category = ?"; values.push(category); }
-        if (marketplace) { query += " AND marketplace = ?"; values.push(marketplace); }
         query += " ORDER BY updated_at DESC LIMIT 200";
         const { results } = await env.MODAVO_DB.prepare(query).bind(...values).all();
         return cors(response({ products: results }));
@@ -40,8 +38,8 @@ export default {
       if (url.pathname === "/api/events/click" && request.method === "POST") {
         const body = await request.json();
         if (typeof body.product_id !== "string" || !body.product_id.trim()) return cors(response({ error: "product_id obrigatório" }, 400));
-        const product = await env.MODAVO_DB.prepare("SELECT id, affiliate_url FROM products WHERE id = ? AND status = 'approved'").bind(body.product_id).first();
-        if (!product) return cors(response({ error: "Produto não encontrado ou não aprovado" }, 404));
+        const product = await env.MODAVO_DB.prepare("SELECT id, affiliate_url FROM products WHERE id = ? AND status = 'approved' AND marketplace = 'mercado_livre'").bind(body.product_id).first();
+        if (!product || !product.affiliate_url) return cors(response({ error: "Produto não encontrado, não aprovado ou sem link afiliado" }, 404));
         await env.MODAVO_DB.prepare("INSERT INTO click_events (product_id, referrer) VALUES (?, ?)").bind(product.id, request.headers.get("referer") || null).run();
         return cors(response({ recorded: true, destination: product.affiliate_url }));
       }
@@ -53,10 +51,13 @@ export default {
         if (required.some(k => typeof p[k] !== "string" || !p[k].trim())) return cors(response({ error: "id, title e category são obrigatórios" }, 400));
         const marketplace = p.marketplace || p.source || "mercado_livre";
         if (!MARKETPLACES.has(marketplace)) return cors(response({ error: "marketplace deve ser mercado_livre, shopee ou amazon" }, 400));
+        const status = p.status || "pending";
+        if (!["pending", "approved", "paused", "rejected"].includes(status)) return cors(response({ error: "status inválido" }, 400));
+        if (marketplace === "mercado_livre" && p.affiliate_url && !/^https:\/\/meli\.la\/[a-z0-9]+$/i.test(p.affiliate_url)) return cors(response({ error: "affiliate_url inválida para Mercado Livre" }, 400));
         const sql = `INSERT INTO products (id, listing_id, title, category, price_brl, rating, review_count, sales_text, seller, stock, listing_url, affiliate_url, image_url, status, source, marketplace, commission_rate, commission_confirmed, notes, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
           ON CONFLICT(id) DO UPDATE SET listing_id=excluded.listing_id, title=excluded.title, category=excluded.category, price_brl=excluded.price_brl, rating=excluded.rating, review_count=excluded.review_count, sales_text=excluded.sales_text, seller=excluded.seller, stock=excluded.stock, listing_url=excluded.listing_url, affiliate_url=excluded.affiliate_url, image_url=excluded.image_url, status=excluded.status, source=excluded.source, marketplace=excluded.marketplace, commission_rate=excluded.commission_rate, commission_confirmed=excluded.commission_confirmed, notes=excluded.notes, updated_at=CURRENT_TIMESTAMP`;
-        await env.MODAVO_DB.prepare(sql).bind(p.id,p.listing_id||null,p.title,p.category,p.price_brl??null,p.rating??null,p.review_count??null,p.sales_text??null,p.seller??null,p.stock??null,p.listing_url??null,p.affiliate_url??null,p.image_url??null,p.status||"pending",p.source||marketplace,marketplace,p.commission_rate??null,p.commission_confirmed?1:0,p.notes??null).run();
+        await env.MODAVO_DB.prepare(sql).bind(p.id,p.listing_id||null,p.title,p.category,p.price_brl??null,p.rating??null,p.review_count??null,p.sales_text??null,p.seller??null,p.stock??null,p.listing_url??null,p.affiliate_url??null,p.image_url??null,status,p.source||marketplace,marketplace,p.commission_rate??null,p.commission_confirmed?1:0,p.notes??null).run();
         return cors(response({ saved: true, id: p.id, marketplace }, 201));
       }
 
