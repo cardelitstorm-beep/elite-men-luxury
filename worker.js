@@ -11,6 +11,7 @@ const isAdmin = (request, env) => {
   const token = env.ADMIN_TOKEN;
   return Boolean(token && request.headers.get("authorization") === `Bearer ${token}`);
 };
+const MARKETPLACES = new Set(["mercado_livre", "shopee", "amazon"]);
 
 export default {
   async fetch(request, env) {
@@ -25,9 +26,12 @@ export default {
       if (url.pathname === "/api/products" && request.method === "GET") {
         const status = url.searchParams.get("status") || "approved";
         const category = url.searchParams.get("category");
-        let query = "SELECT id, listing_id, title, category, price_brl, rating, review_count, sales_text, seller, stock, listing_url, affiliate_url, image_url, status, commission_rate, commission_confirmed, notes, updated_at FROM products WHERE status = ?";
+        const marketplace = url.searchParams.get("marketplace");
+        if (marketplace && !MARKETPLACES.has(marketplace)) return cors(response({ error: "marketplace inválido" }, 400));
+        let query = "SELECT id, listing_id, title, category, price_brl, rating, review_count, sales_text, seller, stock, listing_url, affiliate_url, image_url, status, marketplace, commission_rate, commission_confirmed, notes, updated_at FROM products WHERE status = ?";
         const values = [status];
         if (category) { query += " AND category = ?"; values.push(category); }
+        if (marketplace) { query += " AND marketplace = ?"; values.push(marketplace); }
         query += " ORDER BY updated_at DESC LIMIT 200";
         const { results } = await env.MODAVO_DB.prepare(query).bind(...values).all();
         return cors(response({ products: results }));
@@ -47,25 +51,30 @@ export default {
         const p = await request.json();
         const required = ["id","title","category"];
         if (required.some(k => typeof p[k] !== "string" || !p[k].trim())) return cors(response({ error: "id, title e category são obrigatórios" }, 400));
-        const sql = `INSERT INTO products (id, listing_id, title, category, price_brl, rating, review_count, sales_text, seller, stock, listing_url, affiliate_url, image_url, status, source, commission_rate, commission_confirmed, notes, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-          ON CONFLICT(id) DO UPDATE SET listing_id=excluded.listing_id, title=excluded.title, category=excluded.category, price_brl=excluded.price_brl, rating=excluded.rating, review_count=excluded.review_count, sales_text=excluded.sales_text, seller=excluded.seller, stock=excluded.stock, listing_url=excluded.listing_url, affiliate_url=excluded.affiliate_url, image_url=excluded.image_url, status=excluded.status, source=excluded.source, commission_rate=excluded.commission_rate, commission_confirmed=excluded.commission_confirmed, notes=excluded.notes, updated_at=CURRENT_TIMESTAMP`;
-        await env.MODAVO_DB.prepare(sql).bind(p.id,p.listing_id||null,p.title,p.category,p.price_brl??null,p.rating??null,p.review_count??null,p.sales_text??null,p.seller??null,p.stock??null,p.listing_url??null,p.affiliate_url??null,p.image_url??null,p.status||"pending",p.source||"mercado_livre",p.commission_rate??null,p.commission_confirmed?1:0,p.notes??null).run();
-        return cors(response({ saved: true, id: p.id }, 201));
+        const marketplace = p.marketplace || p.source || "mercado_livre";
+        if (!MARKETPLACES.has(marketplace)) return cors(response({ error: "marketplace deve ser mercado_livre, shopee ou amazon" }, 400));
+        const sql = `INSERT INTO products (id, listing_id, title, category, price_brl, rating, review_count, sales_text, seller, stock, listing_url, affiliate_url, image_url, status, source, marketplace, commission_rate, commission_confirmed, notes, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+          ON CONFLICT(id) DO UPDATE SET listing_id=excluded.listing_id, title=excluded.title, category=excluded.category, price_brl=excluded.price_brl, rating=excluded.rating, review_count=excluded.review_count, sales_text=excluded.sales_text, seller=excluded.seller, stock=excluded.stock, listing_url=excluded.listing_url, affiliate_url=excluded.affiliate_url, image_url=excluded.image_url, status=excluded.status, source=excluded.source, marketplace=excluded.marketplace, commission_rate=excluded.commission_rate, commission_confirmed=excluded.commission_confirmed, notes=excluded.notes, updated_at=CURRENT_TIMESTAMP`;
+        await env.MODAVO_DB.prepare(sql).bind(p.id,p.listing_id||null,p.title,p.category,p.price_brl??null,p.rating??null,p.review_count??null,p.sales_text??null,p.seller??null,p.stock??null,p.listing_url??null,p.affiliate_url??null,p.image_url??null,p.status||"pending",p.source||marketplace,marketplace,p.commission_rate??null,p.commission_confirmed?1:0,p.notes??null).run();
+        return cors(response({ saved: true, id: p.id, marketplace }, 201));
       }
 
       if (url.pathname === "/api/admin/conversions" && request.method === "POST") {
         if (!isAdmin(request, env)) return cors(response({ error: "Unauthorized" }, 401));
         const v = await request.json();
-        await env.MODAVO_DB.prepare("INSERT INTO conversion_events (product_id, order_reference, commission_brl, source, confirmed) VALUES (?, ?, ?, ?, ?)").bind(v.product_id||null,v.order_reference||null,v.commission_brl??null,v.source||"manual",v.confirmed?1:0).run();
-        return cors(response({ recorded: true }, 201));
+        const marketplace = v.marketplace || "mercado_livre";
+        if (!MARKETPLACES.has(marketplace)) return cors(response({ error: "marketplace deve ser mercado_livre, shopee ou amazon" }, 400));
+        await env.MODAVO_DB.prepare("INSERT INTO conversion_events (product_id, order_reference, commission_brl, source, marketplace, confirmed) VALUES (?, ?, ?, ?, ?, ?)").bind(v.product_id||null,v.order_reference||null,v.commission_brl??null,v.source||"manual",marketplace,v.confirmed?1:0).run();
+        return cors(response({ recorded: true, marketplace }, 201));
       }
 
       if (url.pathname === "/api/admin/metrics" && request.method === "GET") {
         if (!isAdmin(request, env)) return cors(response({ error: "Unauthorized" }, 401));
         const { results } = await env.MODAVO_DB.prepare("SELECT * FROM product_metrics ORDER BY clicks DESC LIMIT 200").all();
         const totals = await env.MODAVO_DB.prepare("SELECT (SELECT COUNT(*) FROM click_events) AS clicks, (SELECT COUNT(*) FROM conversion_events) AS conversions, (SELECT COALESCE(SUM(commission_brl),0) FROM conversion_events WHERE confirmed=1) AS confirmed_commission_brl").first();
-        return cors(response({ totals, products: results }));
+        const { results: marketplaceTotals } = await env.MODAVO_DB.prepare("SELECT marketplace, COUNT(*) AS conversions, COALESCE(SUM(CASE WHEN confirmed=1 THEN commission_brl ELSE 0 END),0) AS confirmed_commission_brl FROM conversion_events GROUP BY marketplace ORDER BY marketplace").all();
+        return cors(response({ totals, marketplace_totals: marketplaceTotals, products: results }));
       }
 
       if (url.pathname.startsWith("/api/")) return cors(response({ error: "Not found" }, 404));
