@@ -1,6 +1,6 @@
 /**
- * MODAVO CORE — filtros de elegibilidade e CTA do piloto.
- * Dados comerciais nulos continuam nulos; nenhuma URL é reconstruída.
+ * MODAVO CORE — elegibilidade de staging e CTA defensivo.
+ * Um link curto por si só não confirma o destino do anúncio.
  */
 export function filtrarItensElegiveisStaging(payload) {
   if (!payload || !Array.isArray(payload.itens)) return [];
@@ -18,9 +18,10 @@ export function filtrarItensElegiveisStaging(payload) {
 
 export function montarEstadoCTA(item) {
   const url = item?.link_afiliado_original;
-  const valido = typeof url === "string" && /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(url);
+  const formatoValido = typeof url === "string" && /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(url);
+  const destinoConfirmado = item?.status_link_destino === "RESOLVIDO";
 
-  return valido
+  return formatoValido && destinoConfirmado
     ? { ativo: true, href: url, label: "Ver no Mercado Livre" }
     : { ativo: false, href: null, label: "Link em validação" };
 }
