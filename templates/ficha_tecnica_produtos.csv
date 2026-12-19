@@ -1,1 +1,97 @@
-id_link,url_original,produto,vendedor,reputacao_vendedor,experiencia_compra_item,preco_brl,comissao_percentual_confirmada,disponibilidade,estoque_exposto,material_base,acabamento_declarado,medidas,peso,fecho,cor,detalhes,pedras,conteudo_incluso,garantia_declarada,cuidados,fotos_conferidas,fontes_caracteristicas,data_hora_verificacao,status,observacoes
+import fs from "node:fs";
+
+const ALLOWED_STATUS = new Set([
+  "identificado",
+  "em_analise",
+  "apto_para_catalogo",
+  "bloqueado",
+  "suspenso",
+  "publicado_ativo"
+]);
+
+function parseCsvLine(line) {
+  const out = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    const next = line[i + 1];
+    if (ch === '"' && inQuotes && next === '"') {
+      cur += '"';
+      i++;
+    } else if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === "," && !inQuotes) {
+      out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+export function csvToAuditRecords(csvText) {
+  const lines = csvText.split(/\r?\n/).filter((l) => l.trim() !== "");
+  if (lines.length < 2) return [];
+  const headers = parseCsvLine(lines[0]).map((h) => h.replace(/^\uFEFF/, ""));
+  return lines.slice(1).map((line) => {
+    const vals = parseCsvLine(line);
+    const row = Object.fromEntries(headers.map((h, i) => [h, vals[i] ?? ""]));
+    const price = Number(String(row.preco_brl || "").replace(",", "."));
+    const commission = Number(String(row.comissao_percentual_confirmada || "").replace(",", "."));
+    const photosOk = String(row.fotos_conferidas).toLowerCase() === "true";
+    const statusRaw = row.status || "identificado";
+    const status = ALLOWED_STATUS.has(statusRaw) ? statusRaw : "em_analise";
+
+    const eligibleForCatalog =
+      Number.isFinite(price) &&
+      price >= 80 &&
+      Number.isFinite(commission) &&
+      commission >= 12 &&
+      photosOk &&
+      Boolean(row.url_original) &&
+      Boolean(row.vendedor) &&
+      row.vendedor !== "não informado";
+
+    return {
+      idLink: row.Id_link || null,
+      urlOriginal: row.url_original || null,
+      product: row.produto || "não informado",
+      seller: row.vendedor || "não informado",
+      priceBRL: Number.isFinite(price) ? price : null,
+      commissionConfirmedPercent: Number.isFinite(commission) ? commission : null,
+      commissionConfirmed: Number.isFinite(commission) && commission >= 12,
+      photosVerified: photosOk,
+      verificationDate: row.data_hora_verificacao || null,
+      status,
+      eligibleForCatalog,
+      publishedActive: false,
+      techSheet: {
+        reputation: row.reputacao_vendedor || "não informado",
+        purchaseExperience: row.experiencia_compra_item || "não informado",
+        availability: row.disponibilidade || "não informado",
+        exposedStock: row.estoque_exposto || "não informado",
+        baseMaterial: row.material_base || "não informado",
+        declaredFinish: row.acabamento_declarado || "não informado",
+        measurements: row.medidas || "não informado",
+        weight: row.peso || "não informado",
+        clasp: row.fecho || "não informado",
+        color: row.cor || "não informado",
+        details: row.detalhes || "não informado",
+        stones: row.pedras || "não informado",
+        packageContents: row.conteudo_incluso || "não informado",
+        declaredWarranty: row.garantia_declarada || "não informado",
+        care: row.cuidados || "não informado",
+        sources: row.fontes_caracteristicas || "não informado",
+        notes: row.observacoes || ""
+      }
+    };
+  });
+}
+
+if (process.argv[2]) {
+  const content = fs.readFileSync(process.argv[2], "utf8");
+  console.log(JSON.stringify(csvToAuditRecords(content), null, 2));
+}
