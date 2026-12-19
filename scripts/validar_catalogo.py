@@ -30,7 +30,7 @@ def _valid_affiliate_url(value):
     parsed = urlsplit(value.strip())
     return (parsed.scheme == "https" and parsed.netloc.lower() == "meli.la"
             and bool(re.fullmatch(r"/[A-Za-z0-9]+/?", parsed.path))
-            and not parsed.username and not parsed.password)
+            and not parsed.username and not parsed.password and not parsed.query and not parsed.fragment)
 
 
 def _complete_price_exception(product):
@@ -48,7 +48,7 @@ def _complete_price_exception(product):
     return parsed.isoformat() == exception["date"]
 
 
-def validate_product(product, index=1):
+def validate_product(product, index=1, minimum_commission=MINIMUM_COMMISSION):
     """Retorna uma lista de erros; não altera o registro recebido."""
     errors = []
     if not isinstance(product, dict):
@@ -58,6 +58,7 @@ def validate_product(product, index=1):
     title = str(product.get("title") or product.get("titulo") or "").strip()
     marketplace = str(product.get("marketplace") or "").strip()
     affiliate_url = product.get("affiliate_url") or product.get("link_afiliado")
+    image_url = product.get("image_url") or product.get("imageUrl")
     category = str(product.get("category") or product.get("categoria") or "").strip()
     price = _number(product.get("price_brl", product.get("preco_brl")))
     commission = _number(product.get("commission_percent", product.get("commissionPercent")))
@@ -72,6 +73,8 @@ def validate_product(product, index=1):
         errors.append(f"Produto {index}: link deve ser uma URL https://meli.la/ válida.")
     if product.get("affiliate_link_validated") is not True:
         errors.append(f"Produto {index}: destino do link afiliado não está validado.")
+    if not isinstance(image_url, str) or not image_url.startswith("https://"):
+        errors.append(f"Produto {index}: imagem HTTPS ausente ou inválida.")
     if category not in ALLOWED_CATEGORIES:
         errors.append(f"Produto {index}: categoria inválida ({category or 'vazia'}).")
     if price is None or price <= 0:
@@ -81,8 +84,8 @@ def validate_product(product, index=1):
 
     if product.get("commission_confirmed") is not True:
         errors.append(f"Produto {index}: commission_confirmed precisa ser true.")
-    if commission is None or commission < MINIMUM_COMMISSION:
-        errors.append(f"Produto {index}: comissão ausente, inválida ou abaixo de {MINIMUM_COMMISSION:g}%.")
+    if commission is None or commission < minimum_commission:
+        errors.append(f"Produto {index}: comissão ausente, inválida ou abaixo de {minimum_commission:g}%.")
     if product.get("product_approved") is not True:
         errors.append(f"Produto {index}: product_approved precisa ser true.")
     if product.get("publication_eligible") is not True:
@@ -102,7 +105,7 @@ def validate_catalog(catalog):
 
     errors, seen_ids = [], set()
     for index, product in enumerate(products, start=1):
-        errors.extend(validate_product(product, index))
+        errors.extend(validate_product(product, index, minimum))
         if isinstance(product, dict):
             item_id = str(product.get("item_id") or product.get("id") or "").strip()
             if item_id and item_id in seen_ids:
