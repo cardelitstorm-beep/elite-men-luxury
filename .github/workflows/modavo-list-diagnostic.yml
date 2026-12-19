@@ -1,0 +1,165 @@
+name: MODAVO - Diagnostico de lista Mercado Livre
+
+on:
+  workflow_dispatch:
+    inputs:
+      list_url:
+        description: "URL da lista Mercado Livre para diagnostico (sem credenciais)"
+        required: true
+        type: string
+        default: "https://mercadolivre.com/sec/19yetv9"
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Diagnosticar acesso anonimo e metadados publicos
+        env:
+          LIST_URL: ${{ inputs.list_url }}
+        run: |
+          python - <<'PY'
+          import os, json, csv, re
+          from urllib.parse import urlparse
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+          from html.parser import HTMLParser
+
+          url = os.environ.get("LIST_URL", "").strip()
+          report = {
+              "requested_url": url,
+              "access_mode": "anonymous_no_cookies_no_tokens",
+              "redirect_chain": [],
+              "final_url": None,
+              "http_status": None,
+              "content_type": None,
+              "page_title": None,
+              "og_title": None,
+              "og_description": None,
+              "og_image": None,
+              "product_candidates": [],
+              "notes": [],
+              "error": None
+          }
+
+          class PageParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title_mode = False
+                  self.title_parts = []
+                  self.meta = {}
+                  self.jsonld = []
+                  self.script_type = None
+                  self.script_parts = []
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag.lower() == "title":
+                      self.title_mode = True
+                  if tag.lower() == "meta":
+                      key = a.get("property") or a.get("name")
+                      if key and a.get("content"):
+                          self.meta[key.lower()] = a["content"]
+                  if tag.lower() == "script":
+                      self.script_type = a.get("type", "")
+                      self.script_parts = []
+                  if tag.lower() == "a" and a.get("href"):
+                      self.links.append(a["href"])
+              def handle_data(self, data):
+                  if self.title_mode:
+                      self.title_parts.append(data)
+                  if self.script_type:
+                      self.script_parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "title":
+                      self.title_mode = False
+                  if tag.lower() == "script":
+                      if "ld+json" in (self.script_type or "").lower():
+                          self.jsonld.append("".join(self.script_parts))
+                      self.script_type = None
+                      self.script_parts = []
+
+          try:
+              if urlparse(url).scheme not in ("http", "https"):
+                  raise ValueError("URL precisa usar HTTP ou HTTPS.")
+              req = Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; MODAVO-Diagnostic/1.0)", "Accept":"text/html,application/xhtml+xml"})
+              with urlopen(req, timeout=25) as response:
+                  report["final_url"] = response.geturl()
+                  report["http_status"] = response.status
+                  report["content_type"] = response.headers.get("Content-Type")
+                  report["redirect_chain"] = [url, response.geturl()] if response.geturl() != url else [url]
+                  body = response.read(5_000_000)
+                  html = body.decode("utf-8", errors="replace")
+              parser = PageParser()
+              parser.feed(html)
+              report["page_title"] = " ".join("".join(parser.title_parts).split()) or None
+              report["og_title"] = parser.meta.get("og:title")
+              report["og_description"] = parser.meta.get("og:description")
+              report["og_image"] = parser.meta.get("og:image")
+              low = html.lower()
+              if any(term in low for term in ["login", "entrar na sua conta", "autentic", "privada", "access denied", "captcha"]):
+                  report["notes"].append("A pagina pode exigir login, conter aviso de privacidade ou bloqueio; sinal textual nao confirma por si so.")
+              if "mercadolivre.com" in (report["final_url"] or "") and report["http_status"] == 200:
+                  report["notes"].append("Resposta HTTP 200 recebida sem autenticacao. Isso nao prova que o conteudo completo da lista esteja acessivel.")
+              for raw in parser.jsonld:
+                  try:
+                      data = json.loads(raw)
+                      stack = data if isinstance(data, list) else [data]
+                      while stack:
+                          node = stack.pop()
+                          if isinstance(node, dict):
+                              typ = node.get("@type")
+                              types = typ if isinstance(typ, list) else [typ]
+                              if any(str(t).lower() == "product" for t in types):
+                                  report["product_candidates"].append({
+                                      "title": node.get("name"),
+                                      "url": node.get("url"),
+                                      "image": node.get("image"),
+                                      "offers": node.get("offers"),
+                                      "source": "JSON-LD public page"
+                                  })
+                              graph = node.get("@graph")
+                              if isinstance(graph, list): stack.extend(graph)
+                              stack.extend(v for v in node.values() if isinstance(v, (dict, list)) and v is not graph)
+                          elif isinstance(node, list): stack.extend(node)
+                  except Exception:
+                      report["notes"].append("Um bloco JSON-LD nao pode ser interpretado.")
+              if not report["product_candidates"]:
+                  report["notes"].append("Nenhum objeto Product JSON-LD foi encontrado no HTML recebido.")
+          except HTTPError as e:
+              report["http_status"] = e.code
+              report["final_url"] = e.geturl()
+              report["error"] = "HTTPError: " + str(e)
+              report["notes"].append("Resposta HTTP de erro; nao houve tentativa de contornar controles de acesso.")
+          except (URLError, TimeoutError, ValueError) as e:
+              report["error"] = type(e).__name__ + ": " + str(e)
+          except Exception as e:
+              report["error"] = type(e).__name__ + ": " + str(e)
+
+          with open("diagnostico.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, ensure_ascii=False, indent=2)
+          fields = ["item_lista","titulo","id_mlb","url_anuncio","url_afiliado","url_imagem_principal","preco_atual","avaliacao","num_avaliacoes","vendedor","estoque","vendas","status_validacao"]
+          with open("produtos.csv", "w", encoding="utf-8-sig", newline="") as f:
+              w = csv.DictWriter(f, fieldnames=fields, delimiter=";")
+              w.writeheader()
+              for i, p in enumerate(report["product_candidates"], 1):
+                  w.writerow({
+                      "item_lista": i, "titulo": p.get("title") or "NAO_INFORMADO",
+                      "url_anuncio": p.get("url") or "NAO_INFORMADO",
+                      "url_imagem_principal": p.get("image") or "NAO_INFORMADO",
+                      "status_validacao": "CANDIDATO_PUBLICO_JSONLD"
+                  })
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+      - name: Publicar artefatos do diagnostico
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-list-diagnostic
+          path: |
+            diagnostico.json
+            produtos.csv
+          if-no-files-found: error
+          retention-days: 3
