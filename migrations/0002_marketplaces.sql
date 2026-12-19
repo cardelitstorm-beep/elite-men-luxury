@@ -20,10 +20,9 @@ CREATE INDEX IF NOT EXISTS idx_conversion_events_marketplace_date
 DROP VIEW IF EXISTS product_metrics;
 CREATE VIEW product_metrics AS
 SELECT p.id, p.title, p.category, p.status, p.marketplace,
-       COUNT(DISTINCT c.id) AS clicks,
-       COUNT(DISTINCT v.id) AS conversions,
-       COALESCE(SUM(CASE WHEN v.confirmed = 1 THEN v.commission_brl ELSE 0 END), 0) AS confirmed_commission_brl
-FROM products p
-LEFT JOIN click_events c ON c.product_id = p.id
-LEFT JOIN conversion_events v ON v.product_id = p.id
-GROUP BY p.id;
+       (SELECT COUNT(*) FROM click_events c WHERE c.product_id = p.id) AS clicks,
+       (SELECT COUNT(*) FROM conversion_events v WHERE v.product_id = p.id) AS conversions,
+       (SELECT COALESCE(SUM(v.commission_brl), 0)
+          FROM conversion_events v
+         WHERE v.product_id = p.id AND v.confirmed = 1) AS confirmed_commission_brl
+FROM products p;
