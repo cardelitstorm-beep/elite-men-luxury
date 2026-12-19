@@ -84,6 +84,49 @@
     @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:18px}.hero-art{min-height:260px;order:2}.hero-copy{order:1;text-align:center}.hero p{margin-left:auto;margin-right:auto}.emblem{width:230px}.orbit{width:270px;height:270px}.categories{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.benefits{grid-template-columns:1fr}.navlinks{gap:14px}}
     @media(max-width:520px){.wrap{width:min(100% - 30px,1160px)}.nav{min-height:70px}.brandname{font-size:17px}.brandtag{font-size:8px}.navlinks a:not(.navcta){display:none}.hero{padding:55px 0 48px}.hero-art{min-height:225px}.emblem{width:195px}.orbit{width:230px;height:230px}.trustgrid{grid-template-columns:1fr;gap:14px;padding:20px 0}.trustgrid>div{display:flex;justify-content:space-between;gap:10px;text-align:left}.trust span{text-align:right}.categories{grid-template-columns:repeat(2,1fr)}section{padding:55px 0}.catalog-tools{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.product{min-height:0}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+    /* MODAVO DARK GOLD — premium storefront palette */
+    :root{color-scheme:light;--blue:#B89446;--navy:#111111;--ink:#1C1C1C;--sky:#D8C18A;--paper:#F5F2EA;--white:#fff;--muted:#6B665C;--line:#E6E0D4;--soft:#EEE9DE;--shadow:0 18px 50px rgba(0,0,0,.12)}
+    .topline{background:linear-gradient(90deg,#090909,#B89446,#E0C77D)}
+    header{background:rgba(12,12,12,.98);box-shadow:0 5px 22px rgba(0,0,0,.2)}
+    .brandmark{border-color:rgba(216,193,138,.75);color:#E0C77D}
+    .brandtag{color:#D8C18A}
+    .navlinks a:hover,.navlinks a:focus-visible{color:#E0C77D}
+    .hero{background:radial-gradient(ellipse at 15% 10%,rgba(184,148,70,.20),transparent 38%),linear-gradient(120deg,#F7F4ED 0%,#EDE6D7 52%,#F5F2EA 100%)}
+    .hero:after{border-color:rgba(184,148,70,.13);box-shadow:0 0 0 42px rgba(184,148,70,.025),0 0 0 86px rgba(184,148,70,.02)}
+    .emblem{background:linear-gradient(145deg,#fff,#EDE5D3);border-color:rgba(184,148,70,.28)}
+    .emblem-inner{border-color:rgba(184,148,70,.32);background:linear-gradient(145deg,#FAF8F3,#E8DDC6)}
+    .emblem-m{color:#B89446;text-shadow:8px 10px 0 rgba(0,0,0,.08)}
+    .orbit{border-color:rgba(184,148,70,.2)}
+    .orbit:before,.orbit:after{background:#B89446;box-shadow:0 0 0 7px rgba(184,148,70,.10)}
+    .orbit:after{background:#111}
+    .eyebrow,.product-kicker{color:#9B772B}
+    h1,h2{color:#111}
+    .button{background:#B42323;box-shadow:0 10px 22px rgba(180,35,35,.18)}
+    .button:hover,.button:focus-visible{background:#8F1919}
+    .trust{background:#111}
+    .trust span{color:#D8C18A}
+    .category{border-color:#E6E0D4;box-shadow:0 7px 22px rgba(0,0,0,.035)}
+    .category b{color:#111}
+    .catalog-tools input,.catalog-tools select{border-color:#E6E0D4;background:#FFFEFC;color:#1C1C1C}
+    .catalog-tools input:focus,.catalog-tools select:focus{outline-color:#D8C18A}
+    .product{border-color:#E6E0D4;box-shadow:0 9px 26px rgba(0,0,0,.065);background:#fff}
+    .product-top{background:linear-gradient(135deg,#F7F3EA,#EDE4D2);color:#B89446}
+    .product-symbol{border-color:rgba(184,148,70,.34)}
+    .product h3{color:#111}
+    .product-link{background:#B42323;color:#fff}
+    .product-link:hover,.product-link:focus-visible{background:#8F1919}
+    .trust-section{background:#EEE9DE}
+    .benefit{border-color:#E0D8C8}
+    .benefit strong{color:#111}
+    .closing{background:linear-gradient(115deg,#0B0B0B,#292216)}
+    .closing .eyebrow{color:#D8C18A}
+    .closing h2{color:#fff}
+    footer{background:#090909;color:#D8C18A}
+    footer .footerbrand{color:#E0C77D}
+    :focus-visible{outline-color:#B89446}
+    .pilot-banner{margin:0 0 18px;padding:13px 16px;border:1px solid #C8A65A;border-radius:12px;background:#FFF8E7;color:#5D4513;font-size:12px;font-weight:750;text-align:center}
+    .pilot-status{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:6px;background:#FFF1F1;color:#8F1919;font-size:10px;font-weight:800;letter-spacing:.4px}
+    .product-link[aria-disabled="true"]{background:#D8D4CC;color:#625D54;cursor:not-allowed;box-shadow:none;pointer-events:none}
   </style>
 </head>
 <body>
@@ -211,7 +254,8 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
     (() => {
-      const INVENTORY_URL = 'catalogo-publico.json';
+      const pilotMode = new URLSearchParams(window.location.search).get('pilot') === '1';
+      const INVENTORY_URL = pilotMode ? 'catalogo-staging-piloto.json' : 'catalogo-publico.json';
       const grid = document.getElementById('product-grid');
       const status = document.getElementById('catalog-status');
       const empty = document.getElementById('catalog-empty');
@@ -219,6 +263,12 @@
       const category = document.getElementById('category-filter');
       const sort = document.getElementById('product-sort');
       let products = [];
+      if (pilotMode) {
+        const banner = document.createElement('div');
+        banner.className = 'pilot-banner';
+        banner.textContent = 'AMBIENTE DE PILOTO — dados comerciais declarados, ainda não verificados; links afiliados em validação. Esta prévia não é uma liberação de venda.';
+        status.parentNode.insertBefore(banner, status);
+      }
 
       function parseCSV(text) {
         const rows = [];
@@ -269,16 +319,26 @@
           const comparison = a.title.localeCompare(b.title, 'pt-BR');
           return sort.value === 'name-desc' ? -comparison : comparison;
         });
-        grid.innerHTML = visible.map(product => `
+        grid.innerHTML = visible.map(product => {
+          const priceLabel = pilotMode && product.price !== null
+            ? 'Preço declarado: ' + new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(product.price) + ' · não verificado'
+            : 'Consulte preço e disponibilidade no anúncio';
+          const cta = product.ctaActive
+            ? `<a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>`
+            : `<span class="product-link" role="button" aria-disabled="true" tabindex="-1">LINK EM VALIDAÇÃO</span>`;
+          const flag = pilotMode ? '<span class="pilot-status">STAGING · SEM LIBERAÇÃO COMERCIAL</span>' : '';
+          return `
           <article class="product">
             <div class="product-top" aria-hidden="true"><span class="product-symbol">M</span></div>
             <div class="product-body">
               <span class="product-kicker">${safe(product.category)}</span>
               <h3>${safe(product.title)}</h3>
-              <div class="price">Consulte preço e disponibilidade no anúncio</div>
-              <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>
+              <div class="price">${safe(priceLabel)}</div>
+              ${flag}
+              ${cta}
             </div>
-          </article>`).join('');
+          </article>`;
+        }).join('');
         status.textContent = visible.length ? `${visible.length} escolha(s) na seleção MODAVO.` : 'Nenhum produto disponível com este filtro.';
         empty.hidden = visible.length !== 0;
       }
@@ -288,41 +348,62 @@
           const response = await fetch(INVENTORY_URL, {cache:'no-store'});
           if (!response.ok) throw new Error('HTTP ' + response.status);
           const catalog = await response.json();
-          const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
           const seen = new Set();
           const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
-          products = rows.filter(row => {
-            const price = money(row.price);
-            const papApproval = row.pap_approval || {};
-            const papApproved = papApproval.source === 'PAP'
-              && papApproval.meta_key === '_modavo_publicacao_aprovada'
-              && String(papApproval.meta_value || '') === '1'
-              && /^\d+$/.test(String(papApproval.pap_id || '').trim())
-              && Boolean(String(papApproval.verified_at || '').trim())
-              && Boolean(String(papApproval.evidence_ref || '').trim());
-            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
-            const sourceTitle = String(row.title || '').trim();
-            const validProduct = Boolean(sourceTitle);
-            const itemId = String(row.item_id || '').trim().toUpperCase();
-            const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
-            const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!papApproved || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
-            seen.add(duplicateKey);
-            return true;
-          }).map(row => {
-            const sourceTitle = String(row.title || '').trim();
-            const seoTitle = String(row.seo_title || '').trim();
-            const inferred = categoryOf(seoTitle || sourceTitle);
-            const savedCategory = String(row.category || '').trim();
-            const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
-            return {
-              title: seoTitle || sourceTitle,
-              sourceTitle,
-              url: row.affiliate_url || row.url,
-              price: money(row.price),
-              category: finalCategory
-            };
-          });
+          if (pilotMode) {
+            const rows = Array.isArray(catalog.itens) ? catalog.itens : [];
+            products = rows.filter(row => {
+              const itemMlb = String(row.id_mlb || '').trim();
+              if (row.exibir_no_piloto !== true || row.status_unicidade !== 'UNICO' || !itemMlb || seen.has(itemMlb)) return false;
+              seen.add(itemMlb);
+              return Boolean(String(row.titulo || '').trim());
+            }).map(row => {
+              const title = String(row.titulo || '').trim();
+              return {
+                title,
+                sourceTitle: title,
+                url: row.link_afiliado_original || null,
+                price: money(row.preco),
+                category: categoryOf(title),
+                ctaActive: /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.link_afiliado_original || '') && row.status_link_destino === 'RESOLVIDO'
+              };
+            });
+          } else {
+            const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
+            products = rows.filter(row => {
+              const price = money(row.price);
+              const papApproval = row.pap_approval || {};
+              const papApproved = papApproval.source === 'PAP'
+                && papApproval.meta_key === '_modavo_publicacao_aprovada'
+                && String(papApproval.meta_value || '') === '1'
+                && /^\d+$/.test(String(papApproval.pap_id || '').trim())
+                && Boolean(String(papApproval.verified_at || '').trim())
+                && Boolean(String(papApproval.evidence_ref || '').trim());
+              const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
+              const sourceTitle = String(row.title || '').trim();
+              const validProduct = Boolean(sourceTitle);
+              const itemId = String(row.item_id || '').trim().toUpperCase();
+              const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
+              const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
+              if (!papApproved || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+              seen.add(duplicateKey);
+              return true;
+            }).map(row => {
+              const sourceTitle = String(row.title || '').trim();
+              const seoTitle = String(row.seo_title || '').trim();
+              const inferred = categoryOf(seoTitle || sourceTitle);
+              const savedCategory = String(row.category || '').trim();
+              const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
+              return {
+                title: seoTitle || sourceTitle,
+                sourceTitle,
+                url: row.affiliate_url || row.url,
+                price: money(row.price),
+                category: finalCategory,
+                ctaActive: true
+              };
+            });
+          }
           render();
         } catch (error) {
           status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
