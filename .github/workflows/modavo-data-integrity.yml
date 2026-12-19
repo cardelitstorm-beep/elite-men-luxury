@@ -10,6 +10,8 @@ on:
       - "public/index.html"
       - "index.html"
       - "scripts/validate_modavo_data.py"
+      - "scripts/staging-pilot.js"
+      - "scripts/staging-pilot.test.js"
       - ".github/workflows/modavo-data-integrity.yml"
   workflow_dispatch:
 
@@ -24,7 +26,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Compile validator
         run: python -m py_compile scripts/validate_modavo_data.py
       - name: Validate source inventory and publication gate
         run: python scripts/validate_modavo_data.py
+      - name: Test staging pilot filters and CTA
+        run: node --experimental-default-type=module --test scripts/staging-pilot.test.js
