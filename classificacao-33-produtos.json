@@ -1,4 +1,12 @@
 {
+  "updatedAt": "2026-12-14",
+  "minimumCommission": 12,
+  "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
+  "products": [],
+  "publicationPolicy": "A vitrine só exibe registros com aprovação PAP verificada; ausência de evidência mantém o produto fora do catálogo."
+}
+
+{
   "updatedAt": "2026-12-19",
   "ambiente": "staging",
   "origem": "PAP-33-produtos",
@@ -354,7 +362,7 @@
       "categoria_origem": "Correntes e colares",
       "link_afiliado_original": null,
       "exibir_no_piloto": false,
-      "status_unicidade": "UNICO"
+      "status_unicidade": "UNICO_A_CONFIRMAR_VARIACAO"
     },
     {
       "id_modavo": "MOD-PAP-063",
