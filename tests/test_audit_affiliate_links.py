@@ -38,3 +38,18 @@ def test_link_codes_with_different_case_are_not_merged(tmp_path):
         encoding="utf-8",
     )
     assert len(module.load_rows(path)) == 2
+
+
+def test_manual_user_evidence_is_preserved_in_audit_result():
+    row = {
+        "ref": "A004",
+        "source_batch": "confirmado_usuario",
+        "affiliate_url": "https://meli.la/28JRSkp",
+        "user_confirmed_destination": "true",
+        "user_confirmed_product": "Corrente Masculina Grumet 15 mm",
+        "notes": "Captura de tela: ganhos exibidos de 12%; comissão recebida não comprovada.",
+    }
+    result = module.audit_one(row)
+    assert result.user_confirmed_destination == "true"
+    assert result.user_confirmed_product == "Corrente Masculina Grumet 15 mm"
+    assert "12%" in result.evidence_notes
