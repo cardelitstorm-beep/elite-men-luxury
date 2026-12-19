@@ -4,8 +4,8 @@
     "repository": "cardelitstorm-beep/elite-men-luxury",
     "branch": "main",
     "generated_at": "2026-12-19",
-    "method": "PAP-specific metadata removed; product, offer, affiliate URL, marketplace and source archive records preserved",
-    "source_note": "Historical PAP identifiers and status fields were removed at the user's request. Original product and offer records remain."
+    "method": "Legacy affiliate-network metadata removed; product, offer, affiliate URL, marketplace and source archive records preserved",
+    "source_note": "Historical network identifiers and status fields were removed at the user's request. Original product and offer records remain."
   },
   "marketplaces": [
     {
