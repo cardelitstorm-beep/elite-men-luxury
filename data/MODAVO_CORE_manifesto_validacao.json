@@ -1,0 +1,50 @@
+{
+  "manifesto": "MODAVO_CORE",
+  "versao_schema": "1.0.0",
+  "branch_referencia": "chore/modavo-core-organization",
+  "atualizado_em": "2026-12-19",
+  "lote_1_status": "DADOS_DECLARADOS_MLB_NAO_VALIDADO",
+  "fonte_principal": "data/inventory/lote1-20-recebido.csv",
+  "auditoria": "audit/logs/lote1-20-recebido.md",
+  "resumo_lote_1": {
+    "source_id_inicio": "01",
+    "source_id_fim": "20",
+    "registros_esperados": 20,
+    "registros_presentes_na_ultima_leitura": 20,
+    "mlb_informado_relatorio": 20,
+    "mlb_confirmado_api": 0,
+    "status_resolucao_link": {
+      "RESOLVIDO": 0,
+      "FALHA": 0,
+      "PENDENTE": 20
+    },
+    "dados_declarados": {
+      "titulos": 20,
+      "precos": 20,
+      "vendedores": 20
+    }
+  },
+  "regras_validacao": {
+    "mlb_informado_relatorio": "Referência declarada por relatório de origem; não equivale a MLB validado.",
+    "mlb_confirmado_api": "Preencher somente após consulta independente bem-sucedida à API e conferência dos dados do anúncio.",
+    "status_resolucao_link": {
+      "RESOLVIDO": "Redirecionamento efetivamente seguido até anúncio identificável e correspondência registrada.",
+      "FALHA": "Falha real observada no acesso ou destino inválido; não usar para limitação da ferramenta.",
+      "PENDENTE": "Teste não realizado ou inconclusivo, inclusive por limitação de acesso da ferramenta."
+    },
+    "publicacao_comercial": "Não liberar produto com base apenas em dados declarados; destino afiliado e requisitos comerciais precisam de validação própria."
+  },
+  "restricoes": [
+    "Não inferir MLB a partir de sequência numérica ou URL de imagem.",
+    "Não tratar status técnico informado pela fonte como validação independente.",
+    "Preservar os links afiliados originais e os dados de origem.",
+    "Não promover dados declarados a confirmados sem evidência reproduzível."
+  ],
+  "estado_publicacao": "NAO_LIBERADO",
+  "observacoes": [
+    "A última leitura do CSV na branch encontrou 20 registros.",
+    "Os 20 MLBs constam apenas como informados pelo relatório de origem.",
+    "Nenhum dos 20 redirecionamentos foi comprovado nesta auditoria.",
+    "Acesso inconclusivo pela ferramenta não constitui prova de link inválido."
+  ]
+}
