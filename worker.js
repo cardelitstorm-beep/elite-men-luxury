@@ -89,7 +89,13 @@ export default {
       if (url.pathname.startsWith("/api/")) return cors(request, env, response({ error: "Not found" }, 404));
       return env.ASSETS.fetch(request);
     } catch (error) {
-      return cors(request, env, response({ error: "Internal error", detail: error instanceof Error ? error.message : "unknown" }, 500));
+      const rawRequestId = request.headers.get("cf-ray") || crypto.randomUUID();
+      const requestId = rawRequestId.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 64) || crypto.randomUUID();
+      return cors(request, env, response({
+        error: "Internal error",
+        detail: error instanceof Error ? error.message : "unknown",
+        request_id: requestId
+      }, 500));
     }
   }
 };
