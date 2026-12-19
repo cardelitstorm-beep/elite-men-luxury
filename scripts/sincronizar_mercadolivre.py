@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Sincroniza metadados públicos de anúncios MODAVO usando a API oficial.
-Requer MERCADOLIBRE_ACCESS_TOKEN; preserva sempre o link afiliado meli.la.
-Por segurança, exige ML_ITEM_ID para teste unitário ou ALLOW_BATCH_SYNC=1 para lote.
+"""Sincroniza metadados de anúncios MODAVO pela API oficial do Mercado Livre.
+
+Requer MERCADOLIBRE_ACCESS_TOKEN. Preserva sempre o link afiliado meli.la.
+A consulta à API não valida o destino afiliado, não confirma comissão e não
+aprova nem publica produtos automaticamente.
+Por segurança, exige ML_ITEM_ID para teste ou ALLOW_BATCH_SYNC=1 para lote.
 """
 import json
 import os
@@ -21,23 +24,11 @@ def get_item(item_id, token):
         headers={
             "Accept": "application/json",
             "Authorization": f"Bearer {token}",
-            "User-Agent": "MODAVO-catalog-sync/1.2",
+            "User-Agent": "MODAVO-catalog-sync/1.3",
         },
     )
     with urlopen(req, timeout=25) as response:
         return json.loads(response.read().decode("utf-8"))
-
-
-def has_valid_pap_approval(product):
-    pap = product.get("pap_approval") or {}
-    return (
-        pap.get("source") == "PAP"
-        and pap.get("meta_key") == "_modavo_publicacao_aprovada"
-        and str(pap.get("meta_value", "")).strip() == "1"
-        and str(pap.get("pap_id", "")).strip().isdigit()
-        and bool(str(pap.get("verified_at", "")).strip())
-        and bool(str(pap.get("evidence_ref", "")).strip())
-    )
 
 
 def main():
@@ -97,15 +88,12 @@ def main():
                 "ok" if item.get("status") == "active" and condition == "new"
                 else "review_required"
             )
-            # Nunca aprova automaticamente sem PAP e evidência de comissão.
-            product["approved_for_display"] = (
-                product["api_sync_status"] == "ok" and has_valid_pap_approval(product)
-            )
+            # Preserva o link recebido; a API de anúncios não confirma destino afiliado.
             product["affiliate_url"] = affiliate_url
             product["url"] = affiliate_url
             product["price"] = None
             synced += 1
-            print(f"OK: {item_id} | {product['api_sync_status']} | pap_ok={product['approved_for_display']}")
+            print(f"OK: {item_id} | {product['api_sync_status']} | publicação não alterada")
         except HTTPError as exc:
             req_id = exc.headers.get("x-request-id") if exc.headers else None
             detail = exc.read().decode("utf-8", errors="replace")[:300]

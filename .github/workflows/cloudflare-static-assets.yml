@@ -1,19 +1,17 @@
-name: Validate Cloudflare static assets
+name: Validate MODAVO Cloudflare Worker
 
 on:
   push:
     paths:
-      - 'index.html'
-      - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
+      - 'worker.js'
+      - 'migrations/**'
       - 'public/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
   pull_request:
     paths:
-      - 'index.html'
-      - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
+      - 'worker.js'
+      - 'migrations/**'
       - 'public/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
@@ -23,60 +21,36 @@ permissions:
   contents: read
 
 jobs:
-  validate-static-assets:
+  validate-worker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.x'
-
-      - name: Verify Cloudflare config and public bundle
+          node-version: '22'
+      - name: Validate Wrangler configuration and project contract
         run: |
-          python - <<'PY'
-          import json
-          import re
-          from pathlib import Path
-
-          raw_config = Path("wrangler.jsonc").read_text(encoding="utf-8")
-          # Remove comentários // e /* */ simples para validar JSONC com segurança
-          no_block = re.sub(r"/\*.*?\*/", "", raw_config, flags=re.S)
-          no_line = re.sub(r"(^|\s)//.*?$", "", no_block, flags=re.M)
-          config = json.loads(no_line)
-
-          assert config["name"] == "elite-men-luxury"
-          assert config["assets"]["directory"] == "./public"
-          assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
-          assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
-
-          public = Path("public")
-          assert public.is_dir(), "Missing public/ directory"
-
-          expected = {"index.html", "catalogo-publico.json", "catalogo-staging.json"}
-          actual = {p.name for p in public.iterdir() if p.is_file()}
-          missing = {"index.html", "catalogo-publico.json"} - actual
-          assert not missing, f"Public bundle missing required files: {missing}"
-          extra = actual - expected
-          assert not extra, f"Public bundle has unexpected files: {extra}"
-
-          for name in actual:
-              root_file = Path(name)
-              assert root_file.exists(), f"Missing root file {name} for sync check"
-              assert (public / name).read_bytes() == root_file.read_bytes(), f"public/{name} is stale"
-
-          catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
-          assert isinstance(catalog.get("products"), list), "Catalog products must be a list"
-
-          if (public / "catalogo-staging.json").exists():
-              staging = json.loads((public / "catalogo-staging.json").read_text(encoding="utf-8"))
-              assert isinstance(staging.get("itens"), list), "Staging itens must be a list"
-
-          html = (public / "index.html").read_text(encoding="utf-8")
-          assert "catalogo-staging.json" in html or "catalogo-publico.json" in html
-
-          print("Cloudflare static bundle validated for staging/homologation.")
-          PY
-
-      - name: Validate Wrangler deployment bundle (dry run)
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+          if (config.name !== 'elite-men-luxury') throw new Error('Worker name inválido');
+          if (config.main !== './worker.js') throw new Error('Entrypoint Worker ausente');
+          if (config.assets?.directory !== './public' || config.assets?.binding !== 'ASSETS') throw new Error('Binding de assets inválido');
+          if (!config.d1_databases?.some(db => db.binding === 'MODAVO_DB' && db.database_name === 'modavo-db')) throw new Error('Binding D1 MODAVO_DB ausente');
+          for (const file of ['worker.js','public/index.html','migrations/0001_init.sql','migrations/0002_marketplaces.sql']) {
+            if (!fs.existsSync(file)) throw new Error('Arquivo obrigatório ausente: ' + file);
+          }
+          const html = fs.readFileSync('public/index.html','utf8');
+          if (!html.includes("/api/products?marketplace=mercado_livre")) throw new Error('Vitrine não consulta a API D1');
+          if (!html.includes("/api/events/click")) throw new Error('Vitrine não registra cliques na API');
+          const worker = fs.readFileSync('worker.js','utf8');
+          for (const route of ['/api/health','/api/products','/api/events/click','/api/admin/metrics']) {
+            if (!worker.includes(route)) throw new Error('Rota obrigatória ausente: ' + route);
+          }
+          if (/pap_approval|_modavo_publicacao_aprovada/i.test(html)) throw new Error('Regra legada bloqueando catálogo encontrada');
+          console.log('Contrato MODAVO Worker + D1 + catálogo validado.');
+          JS
+      - name: Validate JavaScript syntax
+        run: node --check worker.js
+      - name: Validate Worker bundle (dry run)
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output

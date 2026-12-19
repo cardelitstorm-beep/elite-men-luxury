@@ -253,7 +253,7 @@
       menuToggle?.setAttribute('aria-expanded', 'false');
     }));
     (() => {
-      const INVENTORY_URL = 'catalogo-publico.json';
+      const API_URL = '/api/products?marketplace=mercado_livre';
       const grid = document.getElementById('product-grid');
       const status = document.getElementById('catalog-status');
       const empty = document.getElementById('catalog-empty');
@@ -262,43 +262,32 @@
       const sort = document.getElementById('product-sort');
       let products = [];
 
-      function parseCSV(text) {
-        const rows = [];
-        let row = [], cell = '', quoted = false;
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i], next = text[i + 1];
-          if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
-          else if (ch === '"') quoted = !quoted;
-          else if (ch === ',' && !quoted) { row.push(cell); cell = ''; }
-          else if ((ch === '\n' || ch === '\r') && !quoted) {
-            if (ch === '\r' && next === '\n') i++;
-            row.push(cell); cell = '';
-            if (row.some(value => value.trim() !== '')) rows.push(row);
-            row = [];
-          } else cell += ch;
-        }
-        if (cell.length || row.length) { row.push(cell); rows.push(row); }
-        const headers = (rows.shift() || []).map(value => value.trim().replace(/^\uFEFF/, ''));
-        return rows.map(values => Object.fromEntries(headers.map((key, i) => [key, (values[i] || '').trim()])));
-      }
-
-      function categoryOf(title) {
-        const value = title.toLocaleLowerCase('pt-BR');
-        if (/kit|conjunto/.test(value)) return 'Kits e conjuntos';
-        if (/pulseira|bracelete/.test(value)) return 'Pulseiras';
-        if (/anel/.test(value)) return 'Anéis';
-        if (/pingente|escapulário/.test(value)) return 'Pingentes';
-        if (/corrente|colar|cordão|cordao/.test(value)) return 'Colares e correntes';
+      function categoryOf(value, title) {
+        const raw = String(value || '').trim();
+        const normalized = raw.toLocaleLowerCase('pt-BR');
+        if (/pulseira|bracelete/.test(normalized)) return 'Pulseiras';
+        if (/anel/.test(normalized)) return 'Anéis';
+        if (/pingente|escapulário/.test(normalized)) return 'Pingentes';
+        if (/corrente|colar|cordão|cordao/.test(normalized)) return 'Colares e correntes';
+        if (/kit|conjunto/.test(normalized)) return 'Kits e conjuntos';
+        const name = String(title || '').toLocaleLowerCase('pt-BR');
+        if (/pulseira|bracelete/.test(name)) return 'Pulseiras';
+        if (/anel/.test(name)) return 'Anéis';
+        if (/pingente|escapulário/.test(name)) return 'Pingentes';
+        if (/corrente|colar|cordão|cordao/.test(name)) return 'Colares e correntes';
+        if (/kit|conjunto/.test(name)) return 'Kits e conjuntos';
         return 'Acessórios';
-      }
-
-      function money(value) {
-        const number = Number(String(value || '').replace(',', '.'));
-        return Number.isFinite(number) ? number : null;
       }
 
       function safe(value) {
         return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      }
+
+      function validAffiliateUrl(value) {
+        try {
+          const url = new URL(String(value || ''));
+          return url.protocol === 'https:' && (url.hostname === 'meli.la' || url.hostname.endsWith('.mercadolivre.com.br') || url.hostname === 'mercadolivre.com.br');
+        } catch { return false; }
       }
 
       function render() {
@@ -318,59 +307,71 @@
               <span class="product-kicker">${safe(product.category)}</span>
               <h3>${safe(product.title)}</h3>
               <div class="price">Consulte preço e disponibilidade no anúncio</div>
-              <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>
+              <a class="product-link" data-product-id="${safe(product.id)}" href="${safe(product.url)}" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>
             </div>
           </article>`).join('');
         status.textContent = visible.length ? `${visible.length} escolha(s) na seleção MODAVO.` : 'Nenhum produto disponível com este filtro.';
         empty.hidden = visible.length !== 0;
       }
 
-      async function loadCatalog() {
+      grid.addEventListener('click', async event => {
+        const link = event.target.closest('a[data-product-id]');
+        if (!link) return;
+        event.preventDefault();
+        const destination = link.href;
+        link.setAttribute('aria-busy', 'true');
         try {
-          const response = await fetch(INVENTORY_URL, {cache:'no-store'});
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          const catalog = await response.json();
-          const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
+          const response = await fetch('/api/events/click', {
+            method: 'POST',
+            headers: {'content-type': 'application/json'},
+            body: JSON.stringify({product_id: link.dataset.productId}),
+            keepalive: true
+          });
+          if (response.ok) {
+            const result = await response.json();
+            if (validAffiliateUrl(result.destination)) {
+              window.location.assign(result.destination);
+              return;
+            }
+          }
+        } catch (error) {
+          console.warn('Não foi possível registrar o clique; abrindo o link original.', error);
+        }
+        window.location.assign(destination);
+      });
+
+      async function loadCatalog() {
+        status.textContent = 'Carregando produtos aprovados…';
+        try {
+          const response = await fetch(API_URL, {cache:'no-store', headers:{'accept':'application/json'}});
+          if (!response.ok) throw new Error('API HTTP ' + response.status);
+          const payload = await response.json();
+          const rows = Array.isArray(payload.products) ? payload.products : [];
           const seen = new Set();
-          const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
           products = rows.filter(row => {
-            const price = money(row.price);
-            const papApproval = row.pap_approval || {};
-            const papApproved = papApproval.source === 'PAP'
-              && papApproval.meta_key === '_modavo_publicacao_aprovada'
-              && String(papApproval.meta_value || '') === '1'
-              && /^\d+$/.test(String(papApproval.pap_id || '').trim())
-              && Boolean(String(papApproval.verified_at || '').trim())
-              && Boolean(String(papApproval.evidence_ref || '').trim());
-            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
-            const sourceTitle = String(row.title || '').trim();
-            const validProduct = Boolean(sourceTitle);
-            const itemId = String(row.item_id || '').trim().toUpperCase();
-            const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
-            const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!papApproved || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+            const id = String(row.id || '').trim();
+            const title = String(row.title || '').trim();
+            const url = row.affiliate_url;
+            const marketplace = String(row.marketplace || 'mercado_livre');
+            const duplicateKey = id || String(url || '').toLowerCase();
+            if (!id || !title || marketplace !== 'mercado_livre' || !validAffiliateUrl(url) || seen.has(duplicateKey)) return false;
             seen.add(duplicateKey);
             return true;
-          }).map(row => {
-            const sourceTitle = String(row.title || '').trim();
-            const seoTitle = String(row.seo_title || '').trim();
-            const inferred = categoryOf(seoTitle || sourceTitle);
-            const savedCategory = String(row.category || '').trim();
-            const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
-            return {
-              title: seoTitle || sourceTitle,
-              sourceTitle,
-              url: row.affiliate_url || row.url,
-              price: money(row.price),
-              category: finalCategory
-            };
-          });
+          }).map(row => ({
+            id: String(row.id),
+            title: String(row.title).trim(),
+            url: String(row.affiliate_url),
+            category: categoryOf(row.category, row.title)
+          }));
           render();
+          status.textContent = products.length
+            ? `${products.length} produto(s) aprovado(s) carregado(s) do catálogo MODAVO.`
+            : 'Nenhum produto Mercado Livre aprovado no banco ainda. A lista pública continua disponível abaixo.';
         } catch (error) {
-          status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
+          status.textContent = 'Não foi possível consultar o catálogo agora. A lista pública do Mercado Livre continua disponível abaixo.';
           grid.innerHTML = '';
           empty.hidden = false;
-          console.error('Falha ao carregar seleção MODAVO:', error);
+          console.error('Falha ao carregar catálogo MODAVO via D1:', error);
         }
       }
 
