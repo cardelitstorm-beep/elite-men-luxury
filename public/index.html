@@ -429,8 +429,7 @@ h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-1.7px;line-height:1.08}
             const imageUrl = String(row.image_url || row.imageUrl || '').trim();
             const validImage = /^https:\/\//i.test(imageUrl);
             const duplicateKey = itemId || String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!validLink || !validProduct || !itemId || row.affiliateLinkValidated !== true ||
-                !Number.isFinite(commission) || commission < minimumCommission ||
+            if (!validLink || !validProduct || !itemId ||
                 !validImage || seen.has(duplicateKey)) return false;
             seen.add(duplicateKey);
             return true;
@@ -446,7 +445,7 @@ h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-1.7px;line-height:1.08}
               sourceTitle,
               url: row.affiliate_url || row.url,
               image: String(row.image_url || row.imageUrl).trim(),
-              commissionPercent: Number(row.commissionPercent),
+              commissionPercent: row.commissionPercent == null || row.commissionPercent === '' ? null : Number(row.commissionPercent),
               category: finalCategory
             };
           }).filter(product => allowedCategories.has(product.category));
