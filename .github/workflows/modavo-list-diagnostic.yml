@@ -23,7 +23,7 @@ jobs:
         run: |
           python - <<'PY'
           import os, json, csv, re
-          from urllib.parse import urlparse
+          from urllib.parse import urlparse, urljoin
           from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
           from urllib.error import HTTPError, URLError
           from html.parser import HTMLParser
@@ -33,6 +33,8 @@ jobs:
               "requested_url": url,
               "access_mode": "anonymous_no_cookies_no_tokens",
               "redirect_chain": [],
+              "redirect_hops": [],
+              "external_redirects": [],
               "final_url": None,
               "http_status": None,
               "content_type": None,
@@ -40,10 +42,20 @@ jobs:
               "og_title": None,
               "og_description": None,
               "og_image": None,
+              "links_count": 0,
               "product_candidates": [],
               "notes": [],
+              "errors": [],
               "error": None
           }
+
+          MLB_URL_PATTERN = re.compile(r'(?:/MLB-?|item_id=MLB-?)(\d{6,})', re.IGNORECASE)
+
+          def extract_conservative_mlb(url_value):
+              if not url_value:
+                  return None
+              match = MLB_URL_PATTERN.search(str(url_value))
+              return f'MLB{match.group(1)}' if match else None
 
           class PageParser(HTMLParser):
               def __init__(self):
@@ -82,19 +94,58 @@ jobs:
                       self.script_type = None
                       self.script_parts = []
 
-          class RedirectTracker(HTTPRedirectHandler):
+          ALLOWED_REDIRECT_HOSTS = {
+              'meli.la', 'www.meli.la', 'mercadolivre.com', 'www.mercadolivre.com',
+              'mercadolivre.com.br', 'www.mercadolivre.com.br',
+              'produto.mercadolivre.com.br', 'lista.mercadolivre.com.br',
+          }
+
+          def is_allowed_ml_redirect(hostname):
+              if not hostname:
+                  return False
+              host = hostname.lower()
+              return host in ALLOWED_REDIRECT_HOSTS or host.endswith('.mercadolivre.com.br') or host.endswith('.mercadolivre.com')
+
+          class StrictRedirectTracker(HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
-                  report["redirect_chain"].append(newurl)
+                  source_url = req.full_url
+                  target_url = urljoin(source_url, newurl)
+                  parsed = urlparse(target_url)
+                  host = parsed.hostname
+                  allowed = parsed.scheme in ('http', 'https') and is_allowed_ml_redirect(host)
+                  hop = {'hop': len(report['redirect_hops']) + 1, 'from_url': source_url, 'to_url': target_url, 'status': code, 'host': host, 'allowed': allowed}
+                  report['redirect_hops'].append(hop)
+                  report['redirect_chain'].append(target_url)
+                  if not allowed:
+                      report['external_redirects'].append(hop)
+                      msg_err = f'BlockedRedirect: {target_url}'
+                      report['errors'].append(msg_err)
+                      report['notes'].append('Redirecionamento fora do dominio oficial registrado sem tentativa de contorno.')
+                      raise HTTPError(target_url, code, 'Redirect bloqueado fora do dominio oficial', headers, fp)
                   return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          def extract_price(offers):
+              if isinstance(offers, dict):
+                  for key in ('price', 'lowPrice', 'highPrice'):
+                      if offers.get(key) is not None:
+                          return offers.get(key)
+                  if 'offers' in offers:
+                      return extract_price(offers.get('offers'))
+              elif isinstance(offers, list):
+                  for item in offers:
+                      value = extract_price(item)
+                      if value is not None:
+                          return value
+              return None
 
           try:
               parsed_url = urlparse(url)
-              allowed_hosts = {"mercadolivre.com", "www.mercadolivre.com", "mercadolivre.com.br", "www.mercadolivre.com.br", "meli.la"}
+              allowed_hosts = {'mercadolivre.com', 'www.mercadolivre.com', 'mercadolivre.com.br', 'www.mercadolivre.com.br', 'meli.la', 'www.meli.la'}
               if parsed_url.scheme not in ("http", "https") or parsed_url.hostname not in allowed_hosts:
                   raise ValueError("Use somente uma URL HTTP/HTTPS de dominio oficial do Mercado Livre.")
               report["redirect_chain"] = [url]
               req = Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; MODAVO-Diagnostic/1.0)", "Accept":"text/html,application/xhtml+xml"})
-              opener = build_opener(RedirectTracker())
+              opener = build_opener(StrictRedirectTracker())
               with opener.open(req, timeout=25) as response:
                   report["final_url"] = response.geturl()
                   report["http_status"] = response.status
@@ -105,6 +156,7 @@ jobs:
                   html = body.decode("utf-8", errors="replace")
               parser = PageParser()
               parser.feed(html)
+              report["links_count"] = len(parser.links)
               report["page_title"] = " ".join("".join(parser.title_parts).split()) or None
               report["og_title"] = parser.meta.get("og:title")
               report["og_description"] = parser.meta.get("og:description")
@@ -126,6 +178,7 @@ jobs:
                               if any(str(t).lower() == "product" for t in types):
                                   report["product_candidates"].append({
                                       "title": node.get("name"),
+                                      "id_mlb": extract_conservative_mlb(node.get("url")),
                                       "url": node.get("url"),
                                       "image": node.get("image"),
                                       "offers": node.get("offers"),
@@ -135,19 +188,26 @@ jobs:
                               if isinstance(graph, list): stack.extend(graph)
                               stack.extend(v for v in node.values() if isinstance(v, (dict, list)) and v is not graph)
                           elif isinstance(node, list): stack.extend(node)
-                  except Exception:
+                  except Exception as exc:
+                      report["errors"].append(f"JSONLDParseError: {type(exc).__name__}: {exc}")
                       report["notes"].append("Um bloco JSON-LD nao pode ser interpretado.")
               if not report["product_candidates"]:
                   report["notes"].append("Nenhum objeto Product JSON-LD foi encontrado no HTML recebido.")
           except HTTPError as e:
               report["http_status"] = e.code
               report["final_url"] = e.geturl()
-              report["error"] = "HTTPError: " + str(e)
+              msg = "HTTPError: " + str(e)
+              report["error"] = msg
+              report["errors"].append(msg)
               report["notes"].append("Resposta HTTP de erro; nao houve tentativa de contornar controles de acesso.")
           except (URLError, TimeoutError, ValueError) as e:
-              report["error"] = type(e).__name__ + ": " + str(e)
+              msg = type(e).__name__ + ": " + str(e)
+              report["error"] = msg
+              report["errors"].append(msg)
           except Exception as e:
-              report["error"] = type(e).__name__ + ": " + str(e)
+              msg = type(e).__name__ + ": " + str(e)
+              report["error"] = msg
+              report["errors"].append(msg)
 
           with open("diagnostico.json", "w", encoding="utf-8") as f:
               json.dump(report, f, ensure_ascii=False, indent=2)
@@ -155,22 +215,32 @@ jobs:
           with open("produtos.csv", "w", encoding="utf-8-sig", newline="") as f:
               w = csv.DictWriter(f, fieldnames=fields, delimiter=";", restval="NAO_INFORMADO")
               w.writeheader()
-              for i, p in enumerate(report["product_candidates"], 1):
-                  offers = p.get("offers")
-                  preco = None
-                  if isinstance(offers, dict):
-                      preco = offers.get("price")
-                  elif isinstance(offers, list) and offers and isinstance(offers[0], dict):
-                      preco = offers[0].get("price")
+              if report['product_candidates']:
+                  for i, p in enumerate(report['product_candidates'], 1):
+                      preco = extract_price(p.get('offers'))
+                      img = p.get('image')
+                      if isinstance(img, list):
+                          img = img[0] if img else None
+                      mlb_id = p.get('id_mlb') or extract_conservative_mlb(p.get('url'))
+                      w.writerow({
+                          'item_lista': i,
+                          'titulo': p.get('title') or 'NAO_INFORMADO',
+                          'id_mlb': mlb_id or 'NAO_INFORMADO',
+                          'url_anuncio': p.get('url') or 'NAO_INFORMADO',
+                          'url_afiliado': url if i == 1 else 'NAO_INFORMADO',
+                          'url_imagem_principal': img or 'NAO_INFORMADO',
+                          'preco_atual': preco if preco is not None else 'NAO_INFORMADO',
+                          'status_validacao': 'CANDIDATO_PUBLICO_JSONLD'
+                      })
+              else:
                   w.writerow({
-                      "item_lista": i,
-                      "titulo": p.get("title") or "NAO_INFORMADO",
-                      "id_mlb": "NAO_INFORMADO",
-                      "url_anuncio": p.get("url") or "NAO_INFORMADO",
-                      "url_afiliado": url if i == 1 else "NAO_INFORMADO",
-                      "url_imagem_principal": p.get("image") or "NAO_INFORMADO",
-                      "preco_atual": preco if preco is not None else "NAO_INFORMADO",
-                      "status_validacao": "CANDIDATO_PUBLICO_JSONLD"
+                      'item_lista': 1,
+                      'titulo': report.get('og_title') or report.get('page_title') or 'NAO_INFORMADO',
+                      'id_mlb': extract_conservative_mlb(report.get('final_url')) or 'NAO_INFORMADO',
+                      'url_anuncio': report.get('final_url') or 'NAO_INFORMADO',
+                      'url_afiliado': url or 'NAO_INFORMADO',
+                      'url_imagem_principal': report.get('og_image') or 'NAO_INFORMADO',
+                      'status_validacao': 'DIAGNOSTICO_SEM_PRODUTOS_JSONLD'
                   })
           print(json.dumps(report, ensure_ascii=False, indent=2))
           PY
