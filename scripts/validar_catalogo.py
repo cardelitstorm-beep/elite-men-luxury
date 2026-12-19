@@ -1,96 +1,130 @@
 #!/usr/bin/env python3
-"""Valida o feed público MODAVO sem depender de sistemas externos."""
+"""Valida os critérios comerciais e de publicação do catálogo público MODAVO."""
 import json
 import math
+import re
 import sys
+from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 CATALOG_PATH = Path("catalogo-publico.json")
+MINIMUM_COMMISSION = 12.0
+MINIMUM_PRICE_BRL = 80.0
+MARKETPLACE = "Mercado Livre"
 ALLOWED_CATEGORIES = {
-    "Correntes e colares",
-    "Pulseiras e braceletes",
-    "Anéis",
-    "Pingentes e escapulários",
-    "Kits e conjuntos",
-    "correntes",
-    "pulseiras",
-    "aneis",
-    "pingentes",
-    "kits",
+    "Correntes e colares", "Correntes e Cordões", "Pulseiras", "Pulseiras e braceletes",
+    "Braceletes", "Anéis", "Pingentes e escapulários", "Pingentes e Escapulários",
 }
 
 
-def first(product, *keys):
-    for key in keys:
-        if key in product and product[key] is not None:
-            return product[key]
-    return None
+def _number(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if math.isfinite(value) else None
+
+
+def _valid_affiliate_url(value):
+    if not isinstance(value, str):
+        return False
+    parsed = urlsplit(value.strip())
+    return (parsed.scheme == "https" and parsed.netloc.lower() == "meli.la"
+            and bool(re.fullmatch(r"/[A-Za-z0-9]+/?", parsed.path))
+            and not parsed.username and not parsed.password)
+
+
+def _complete_price_exception(product):
+    exception = product.get("price_exception")
+    if not isinstance(exception, dict):
+        return False
+    values = (exception.get("reason"), exception.get("evidence"),
+              exception.get("responsible"), exception.get("date"))
+    if not all(isinstance(value, str) and value.strip() for value in values):
+        return False
+    try:
+        parsed = date.fromisoformat(exception["date"])
+    except ValueError:
+        return False
+    return parsed.isoformat() == exception["date"]
+
+
+def validate_product(product, index=1):
+    """Retorna uma lista de erros; não altera o registro recebido."""
+    errors = []
+    if not isinstance(product, dict):
+        return [f"Produto {index}: registro precisa ser um objeto."]
+
+    item_id = str(product.get("item_id") or product.get("id") or "").strip()
+    title = str(product.get("title") or product.get("titulo") or "").strip()
+    marketplace = str(product.get("marketplace") or "").strip()
+    affiliate_url = product.get("affiliate_url") or product.get("link_afiliado")
+    category = str(product.get("category") or product.get("categoria") or "").strip()
+    price = _number(product.get("price_brl", product.get("preco_brl")))
+    commission = _number(product.get("commission_percent", product.get("commissionPercent")))
+
+    if not item_id:
+        errors.append(f"Produto {index}: ID do anúncio ausente.")
+    if not title:
+        errors.append(f"Produto {index}: título ausente.")
+    if marketplace != MARKETPLACE:
+        errors.append(f"Produto {index}: marketplace deve ser exclusivamente {MARKETPLACE}.")
+    if not _valid_affiliate_url(affiliate_url):
+        errors.append(f"Produto {index}: link deve ser uma URL https://meli.la/ válida.")
+    if product.get("affiliate_link_validated") is not True:
+        errors.append(f"Produto {index}: destino do link afiliado não está validado.")
+    if category not in ALLOWED_CATEGORIES:
+        errors.append(f"Produto {index}: categoria inválida ({category or 'vazia'}).")
+    if price is None or price <= 0:
+        errors.append(f"Produto {index}: preço BRL ausente ou inválido.")
+    elif price < MINIMUM_PRICE_BRL and not _complete_price_exception(product):
+        errors.append(f"Produto {index}: preço abaixo de R$ {MINIMUM_PRICE_BRL:.2f} sem exceção auditável completa.")
+
+    if product.get("commission_confirmed") is not True:
+        errors.append(f"Produto {index}: commission_confirmed precisa ser true.")
+    if commission is None or commission < MINIMUM_COMMISSION:
+        errors.append(f"Produto {index}: comissão ausente, inválida ou abaixo de {MINIMUM_COMMISSION:g}%.")
+    if product.get("product_approved") is not True:
+        errors.append(f"Produto {index}: product_approved precisa ser true.")
+    if product.get("publication_eligible") is not True:
+        errors.append(f"Produto {index}: publication_eligible precisa ser true.")
+    return errors
+
+
+def validate_catalog(catalog):
+    if not isinstance(catalog, dict):
+        return ["Catálogo inválido: a raiz precisa ser um objeto JSON."]
+    products = catalog.get("products")
+    if not isinstance(products, list):
+        return ["Catálogo inválido: 'products' precisa ser uma lista."]
+    minimum = _number(catalog.get("minimumCommission", MINIMUM_COMMISSION))
+    if minimum is None or minimum < MINIMUM_COMMISSION:
+        return [f"minimumCommission não pode ser inferior a {MINIMUM_COMMISSION:g}%."]
+
+    errors, seen_ids = [], set()
+    for index, product in enumerate(products, start=1):
+        errors.extend(validate_product(product, index))
+        if isinstance(product, dict):
+            item_id = str(product.get("item_id") or product.get("id") or "").strip()
+            if item_id and item_id in seen_ids:
+                errors.append(f"Produto {index}: ID duplicado ({item_id}).")
+            if item_id:
+                seen_ids.add(item_id)
+    return errors
 
 
 def main():
     if not CATALOG_PATH.is_file():
         raise SystemExit(f"Catálogo não encontrado: {CATALOG_PATH}")
-
     try:
         catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise SystemExit(f"Não foi possível ler o catálogo JSON: {exc}")
-
-    if not isinstance(catalog, dict):
-        raise SystemExit("Catálogo inválido: a raiz precisa ser um objeto JSON.")
-
-    products = catalog.get("products")
-    if not isinstance(products, list):
-        raise SystemExit("Catálogo inválido: 'products' precisa ser uma lista.")
-
-    minimum = catalog.get("minimumCommission", 12)
-    if isinstance(minimum, bool) or not isinstance(minimum, (int, float)) or not math.isfinite(minimum):
-        raise SystemExit("minimumCommission precisa ser um número finito.")
-    if minimum < 12:
-        raise SystemExit("O piso de comissão do catálogo não pode ser inferior a 12%.")
-
-    errors = []
-    seen_ids = set()
-    for index, product in enumerate(products, start=1):
-        if not isinstance(product, dict):
-            errors.append(f"Produto {index}: registro precisa ser um objeto.")
-            continue
-
-        item_id = str(first(product, "item_id", "itemId", "id") or "").strip()
-        title = str(first(product, "title", "titulo", "name") or "").strip()
-        affiliate_url = str(first(product, "affiliate_url", "affiliateUrl", "link_afiliado", "url") or "").strip()
-        image_url = str(first(product, "image_url", "imageUrl", "imagem") or "").strip()
-        category = str(first(product, "category", "categoria") or "").strip()
-        commission = first(product, "commission_percent", "commissionPercent", "comissao_percentual")
-        commission_confirmed = first(product, "commission_confirmed", "commissionConfirmed", "comissao_confirmada")
-        affiliate_validated = first(product, "affiliate_link_validated", "affiliateLinkValidated", "link_afiliado_validado")
-
-        if not item_id:
-            errors.append(f"Produto {index}: ID do anúncio ausente.")
-        elif item_id in seen_ids:
-            errors.append(f"Produto {index}: ID duplicado ({item_id}).")
-        seen_ids.add(item_id)
-
-        if not title:
-            errors.append(f"Produto {index}: título ausente.")
-        if not affiliate_url.startswith("https://meli.la/"):
-            errors.append(f"Produto {index}: link afiliado meli.la ausente ou inválido.")
-        if affiliate_validated is not True:
-            errors.append(f"Produto {index}: destino afiliado não está confirmado.")
-        if commission_confirmed is not True:
-            errors.append(f"Produto {index}: comissão não está confirmada.")
-        if isinstance(commission, bool) or not isinstance(commission, (int, float)) or not math.isfinite(commission) or commission < minimum:
-            errors.append(f"Produto {index}: comissão ausente, inválida ou abaixo de {minimum:g}%.")
-        if not image_url.startswith("https://"):
-            errors.append(f"Produto {index}: imagem HTTPS ausente.")
-        if category not in ALLOWED_CATEGORIES:
-            errors.append(f"Produto {index}: categoria inválida ({category or 'vazia'}).")
-
+    errors = validate_catalog(catalog)
     if errors:
         print("\n".join(f"ERRO: {error}" for error in errors), file=sys.stderr)
+        products = catalog.get("products", []) if isinstance(catalog, dict) else []
         raise SystemExit(f"Catálogo reprovado: {len(errors)} pendência(s) em {len(products)} produto(s).")
-
-    print(f"Catálogo MODAVO válido. Produtos liberados: {len(products)}")
+    print(f"Catálogo MODAVO válido. Produtos liberados: {len(catalog['products'])}")
 
 
 if __name__ == "__main__":
