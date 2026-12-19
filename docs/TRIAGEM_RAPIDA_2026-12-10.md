@@ -1,38 +1,114 @@
-# Triagem comercial rápida — 10/12/2026
-
-## Resultado desta rodada
-
-**Nenhum produto liberado ainda.** A pesquisa pública encontrou sinais úteis, mas não comprovou simultaneamente o anúncio afiliado exato, o vendedor efetivo, a comissão atual no painel e a ausência de reclamações recorrentes.
-
-## Candidatos e prioridade
-
-| Link | Produto | Sinal disponível | Decisão da triagem |
-|---|---|---|---|
-| 019 | Pulseira Grumet Lacraia 9mm — MATRI JOIAS | Inventário: R$180,31, 20% histórico, nota 4,7 e +1.000 vendidos. Site próprio da MATRI tem produto de mesmo nome/modelo, declara banho 18k em 7 etapas, verniz protetor, fecho trava dupla, garantia de 1 ano, troca até 30 dias e 5 avaliações 5,0/5. | **Prioridade alta para validação final.** A página do site próprio é evidência complementar, não prova que seja o mesmo anúncio afiliado. |
-| 021 | Pulseira Grumet Laminada 7mm — Pancada Joias | Inventário: R$181,77, nota 4,9 e +25 vendidos; comissão não registrada. Pesquisa pública encontrou conteúdo promocional da própria Pancada para modelo 10mm, não confirmação técnica ou reputacional do 7mm. | **Pendente.** Precisa confirmar comissão, material/banho e reclamações do anúncio exato. |
-| 022 | Pulseira Grumet Laminada 10mm — Pancada Joias | Inventário: R$201,69 e 12% histórico informado; pesquisa pública encontrou material promocional da marca declarando banho 18k e 10 camadas para modelo 10mm. | **Pendente com prioridade média-alta.** Material promocional não substitui ficha do anúncio, avaliações e confirmação da comissão. |
-| 028 | Kit colar + pulseira + pingente 4mm | Inventário: R$169,19, nota 4,8, +50 vendidos e 22% histórico informado. Busca encontrou kits semelhantes, sem correspondência segura do anúncio afiliado. | **Pendente.** Não associar resultados semelhantes ao link sem confirmar ID do anúncio e vendedor. |
-| 029 | Kit cordão + pulseira tijolinho 3mm | Inventário: R$173,18, nota 4,7, +100 vendidos e 22% histórico informado. Busca encontrou anúncios semelhantes com dados divergentes de preço e volume. | **Pendente.** Precisa conciliar o anúncio exato, vendedor, reclamações e comissão. |
-| 068 | Pulseira Henry18K Grumet Duplo 6mm | Inventário: R$545,20 e 33% informados historicamente; pesquisa encontrou páginas Henry18K e anúncio semelhante de 6mm, mas não comprovou identidade do vendedor/anúncio afiliado nem avaliações relevantes. | **Pendente prioritário por potencial de comissão**, sem aprovação automática. |
-
-## Bloqueios objetivos
-
-- A página do Mercado Livre apresentou verificação de segurança nas tentativas de leitura direta.
-- Os resultados públicos não permitiram validar reclamações detalhadas do anúncio exato.
-- Percentuais de comissão permanecem históricos até nova confirmação no painel.
-- Não usar fotos ou especificações de anúncios parecidos como se fossem do link afiliado original.
-
-## Próximas ações
-
-1. Reconciliar os IDs exatos dos links 019, 021, 022, 028, 029 e 068 com os anúncios de destino.
-2. Validar vendedor efetivo e reputação do anúncio, com foco em reclamações sobre banho, escurecimento, fecho, material divergente e entrega.
-3. Reconfirmar comissão no painel quando houver oportunidade, sem exigir novos prints agora.
-4. Verificar prazo estimado de entrega por CEP antes de promover para o Natal.
-5. Só então marcar como **liberação comercial rápida**. A auditoria complementar pode continuar depois, desde que não haja risco conhecido.
-
-## Métricas desta rodada
-
-- Produtos pesquisados em profundidade: 6
-- Produtos liberados: 0
-- Produtos com evidência complementar útil: 1 (019; site próprio da marca, não anúncio afiliado confirmado)
-- Produtos ainda bloqueados por validação essencial: 6
+{
+  "commercialTriage": {
+    "recordDate": "2026-12-10",
+    "releasedCount": 0,
+    "researchedCount": 6,
+    "blockedCount": 6,
+    "complementaryEvidenceCount": 1,
+    "panelCommissionConfirmed": false,
+    "blockers": [
+      "verificacao_de_seguranca_mercado_livre",
+      "reclamacoes_detalhadas_nao_validadas",
+      "comissoes_apenas_historicas",
+      "proibido_usar_fotos_ou_specs_de_similares"
+    ],
+    "items": [
+      {
+        "linkId": "019",
+        "affiliateUrl": "https://meli.la/2ZpWs1U",
+        "title": "Pulseira Grumet Lacraia 9mm — MATRI JOIAS",
+        "category": "pulseiras",
+        "sellerClaimed": "MATRI JOIAS",
+        "historicalPriceBRL": 180.31,
+        "historicalCommissionPercent": 20,
+        "historicalRating": 4.7,
+        "historicalSalesBadge": "1000+",
+        "priority": "alta_validacao_final",
+        "releaseStatus": "bloqueado_validacao_essencial",
+        "commissionConfirmed": false,
+        "dataClassification": "parcialmente_confirmado",
+        "notes": "Site próprio da MATRI tem evidência complementar (banho 18k 7 etapas, verniz, trava dupla, garantia 1 ano, troca 30 dias, 5 avaliações 5,0/5), mas não prova identidade com o anúncio afiliado."
+      },
+      {
+        "linkId": "021",
+        "affiliateUrl": "https://meli.la/1vnmEcx",
+        "title": "Pulseira Grumet Laminada 7mm — Pancada Joias",
+        "category": "pulseiras",
+        "sellerClaimed": "Pancada Joias",
+        "historicalPriceBRL": 181.77,
+        "historicalCommissionPercent": null,
+        "historicalRating": 4.9,
+        "historicalSalesBadge": "25+",
+        "priority": "pendente",
+        "releaseStatus": "bloqueado_validacao_essencial",
+        "commissionConfirmed": false,
+        "dataClassification": "pendente",
+        "notes": "Conteúdo promocional encontrado apenas para modelo 10mm; confirmar comissão, material/banho e reclamações do 7mm."
+      },
+      {
+        "linkId": "022",
+        "affiliateUrl": "https://meli.la/332Z1Kg",
+        "title": "Pulseira Grumet Laminada 10mm — Pancada Joias",
+        "category": "pulseiras",
+        "sellerClaimed": "Pancada Joias",
+        "historicalPriceBRL": 201.69,
+        "historicalCommissionPercent": 12,
+        "historicalRating": null,
+        "historicalSalesBadge": null,
+        "priority": "media_alta",
+        "releaseStatus": "bloqueado_validacao_essencial",
+        "commissionConfirmed": false,
+        "dataClassification": "parcialmente_confirmado",
+        "notes": "Material promocional da marca (18k, 10 camadas) não substitui ficha do anúncio, avaliações e comissão confirmada."
+      },
+      {
+        "linkId": "028",
+        "affiliateUrl": "https://meli.la/2TrCCn1",
+        "title": "Kit colar + pulseira + pingente 4mm",
+        "category": "kits_e_conjuntos",
+        "sellerClaimed": null,
+        "historicalPriceBRL": 169.19,
+        "historicalCommissionPercent": 22,
+        "historicalRating": 4.8,
+        "historicalSalesBadge": "50+",
+        "priority": "pendente",
+        "releaseStatus": "bloqueado_validacao_essencial",
+        "commissionConfirmed": false,
+        "dataClassification": "pendente",
+        "notes": "Sem correspondência segura do anúncio afiliado; requer extensão de schema para kits_e_conjuntos."
+      },
+      {
+        "linkId": "029",
+        "affiliateUrl": "https://meli.la/2bpvuD3",
+        "title": "Kit cordão + pulseira tijolinho 3mm",
+        "category": "kits_e_conjuntos",
+        "sellerClaimed": null,
+        "historicalPriceBRL": 173.18,
+        "historicalCommissionPercent": 22,
+        "historicalRating": 4.7,
+        "historicalSalesBadge": "100+",
+        "priority": "pendente",
+        "releaseStatus": "bloqueado_validacao_essencial",
+        "commissionConfirmed": false,
+        "dataClassification": "divergente",
+        "notes": "Resultados semelhantes apresentam preço e volume divergentes; requer extensão de schema para kits_e_conjuntos."
+      },
+      {
+        "linkId": "068",
+        "affiliateUrl": "https://meli.la/22txC8d",
+        "title": "Pulseira Henry18K Grumet Duplo 6mm",
+        "category": "pulseiras",
+        "sellerClaimed": null,
+        "historicalPriceBRL": 545.2,
+        "historicalCommissionPercent": 33,
+        "historicalRating": null,
+        "historicalSalesBadge": null,
+        "priority": "prioritario_comissao",
+        "releaseStatus": "bloqueado_validacao_essencial",
+        "commissionConfirmed": false,
+        "dataClassification": "pendente",
+        "notes": "Identidade do vendedor/anúncio afiliado e avaliações relevantes não comprovadas."
+      }
+    ]
+  }
+}
