@@ -145,13 +145,23 @@ jobs:
               json.dump(report, f, ensure_ascii=False, indent=2)
           fields = ["item_lista","titulo","id_mlb","url_anuncio","url_afiliado","url_imagem_principal","preco_atual","avaliacao","num_avaliacoes","vendedor","estoque","vendas","status_validacao"]
           with open("produtos.csv", "w", encoding="utf-8-sig", newline="") as f:
-              w = csv.DictWriter(f, fieldnames=fields, delimiter=";")
+              w = csv.DictWriter(f, fieldnames=fields, delimiter=";", restval="NAO_INFORMADO")
               w.writeheader()
               for i, p in enumerate(report["product_candidates"], 1):
+                  offers = p.get("offers")
+                  preco = None
+                  if isinstance(offers, dict):
+                      preco = offers.get("price")
+                  elif isinstance(offers, list) and offers and isinstance(offers[0], dict):
+                      preco = offers[0].get("price")
                   w.writerow({
-                      "item_lista": i, "titulo": p.get("title") or "NAO_INFORMADO",
+                      "item_lista": i,
+                      "titulo": p.get("title") or "NAO_INFORMADO",
+                      "id_mlb": "NAO_INFORMADO",
                       "url_anuncio": p.get("url") or "NAO_INFORMADO",
+                      "url_afiliado": url if i == 1 else "NAO_INFORMADO",
                       "url_imagem_principal": p.get("image") or "NAO_INFORMADO",
+                      "preco_atual": preco if preco is not None else "NAO_INFORMADO",
                       "status_validacao": "CANDIDATO_PUBLICO_JSONLD"
                   })
           print(json.dumps(report, ensure_ascii=False, indent=2))
