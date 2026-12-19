@@ -133,6 +133,41 @@ body{background:var(--modavo-black);color:var(--modavo-cream)}
 @media(max-width:768px){.ambassador-stage{min-height:300px;margin:0 auto 18px}.ambassador-portrait{width:min(88%,300px)}.ambassador-caption{bottom:0}.hero-grid{gap:8px}.brandname{letter-spacing:.14em}}
 @media(prefers-reduced-motion:reduce){.ambassador-portrait{filter:none}}
 </style>
+
+<style id="modavo-vitrine-fine-tuning">
+/* Ajustes finos de vitrine: prioriza produtos, leitura e responsividade. */
+.hero{padding:38px 0 34px}
+.hero-grid{grid-template-columns:1.15fr .85fr;gap:30px}
+.hero-copy{max-width:620px}
+h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-1.7px;line-height:1.08}
+.hero p{font-size:15px;max-width:470px}
+.ambassador-stage{min-height:285px}
+.ambassador-portrait{width:min(100%,270px)}
+.ambassador-halo{width:min(78%,250px)}
+.ambassador-caption{font-size:9px;letter-spacing:.2em}
+.categories{gap:10px}
+.category{min-height:94px;border-radius:12px;padding:14px 10px}
+.catalog{padding-top:52px}
+.catalog .sectionhead{margin-bottom:26px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.product{min-height:0;border:1px solid #e7dfca;border-radius:13px;background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.product-top{height:205px;background:#fff!important;display:flex;align-items:center;justify-content:center;padding:8px}
+.product-top img{width:100%;height:100%;object-fit:contain;padding:4px!important}
+.product-body{padding:14px;background:#fff}
+.product-kicker{color:#8a6a18;font-size:9px;letter-spacing:.9px}
+.product h3{margin:7px 0;color:#181510;font-size:14px;line-height:1.35}
+.price{color:#665b45;font-size:12px;margin:3px 0 12px}
+.product-link{background:#c62828!important;color:#fff!important;border:0!important;border-radius:7px;padding:11px 8px;font-size:10px;letter-spacing:.35px}
+.product-link:hover,.product-link:focus-visible{background:#991b1b!important;color:#fff!important}
+.catalog-tools{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.catalog-tools input,.catalog-tools select{border-radius:9px}
+.catalog-status{margin-bottom:16px}
+.catalog-empty{background:#11100c;color:#e6d8b2}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-top{height:180px}.hero-grid{gap:20px}}
+@media(max-width:700px){.hero{padding:30px 0 26px}.hero-grid{grid-template-columns:1fr;gap:12px}.hero-copy{order:1;text-align:center;margin:auto}.hero p{margin-left:auto;margin-right:auto}.hero-art{order:2;min-height:205px;margin:0 auto}.ambassador-stage{min-height:205px}.ambassador-portrait{width:min(82%,205px)}.ambassador-halo{width:170px}.ambassador-caption{bottom:0}h1{font-size:clamp(30px,8vw,40px);letter-spacing:-1px}.button{padding:12px 16px;font-size:10px}.catalog-tools{grid-template-columns:1fr 1fr}.catalog-tools input{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-top{height:155px}.product-body{padding:11px}.product h3{font-size:13px}.product-link{font-size:9px;padding:10px 6px}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.grid{gap:8px}.product-top{height:130px}.product-body{padding:9px}.product h3{font-size:12px}.product-link{font-size:8px}}
+</style>
+
 </head>
 <body>
   <div class="topline" aria-hidden="true"></div>
@@ -224,7 +259,7 @@ body{background:var(--modavo-black);color:var(--modavo-cream)}
           <a class="category" href="#colecao"><b>Pulseiras</b><span>Estilo no pulso</span></a>
           <a class="category" href="#colecao"><b>Braceletes</b><span>Personalidade marcante</span></a>
           <a class="category" href="#colecao"><b>Anéis</b><span>Um toque só seu</span></a>
-          <a class="category" href="#colecao"><b>Pingentes</b><span>Significado e expressão</span></a>
+          <a class="category" href="#colecao"><b>Pingentes e escapulários</b><span>Significado e expressão</span></a>
         </div>
       </div>
     </section>
