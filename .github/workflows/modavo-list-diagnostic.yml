@@ -24,7 +24,7 @@ jobs:
           python - <<'PY'
           import os, json, csv, re
           from urllib.parse import urlparse
-          from urllib.request import Request, urlopen
+          from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
           from urllib.error import HTTPError, URLError
           from html.parser import HTMLParser
 
@@ -82,17 +82,25 @@ jobs:
                       self.script_type = None
                       self.script_parts = []
 
+          class RedirectTracker(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  report["redirect_chain"].append(newurl)
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
           try:
               parsed_url = urlparse(url)
               allowed_hosts = {"mercadolivre.com", "www.mercadolivre.com", "mercadolivre.com.br", "www.mercadolivre.com.br", "meli.la"}
               if parsed_url.scheme not in ("http", "https") or parsed_url.hostname not in allowed_hosts:
                   raise ValueError("Use somente uma URL HTTP/HTTPS de dominio oficial do Mercado Livre.")
+              report["redirect_chain"] = [url]
               req = Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; MODAVO-Diagnostic/1.0)", "Accept":"text/html,application/xhtml+xml"})
-              with urlopen(req, timeout=25) as response:
+              opener = build_opener(RedirectTracker())
+              with opener.open(req, timeout=25) as response:
                   report["final_url"] = response.geturl()
                   report["http_status"] = response.status
                   report["content_type"] = response.headers.get("Content-Type")
-                  report["redirect_chain"] = [url, response.geturl()] if response.geturl() != url else [url]
+                  if report["redirect_chain"][-1] != response.geturl():
+                      report["redirect_chain"].append(response.geturl())
                   body = response.read(5_000_000)
                   html = body.decode("utf-8", errors="replace")
               parser = PageParser()
