@@ -48,7 +48,9 @@ jobs:
           from pathlib import Path
 
           seed = Path("modavo_core_seed.json")
-          assert hashlib.sha1(seed.read_bytes()).hexdigest() == "16aa3c43c7280c7441be4b14604916ae0693212d", "O seed foi alterado"
+          seed_bytes = seed.read_bytes()
+          seed_blob_sha = hashlib.sha1(b"blob " + str(len(seed_bytes)).encode() + b"\\0" + seed_bytes).hexdigest()
+          assert seed_blob_sha == "16aa3c43c7280c7441be4b14604916ae0693212d", "O seed foi alterado"
           assert Path("index.html").read_bytes() == Path("public/index.html").read_bytes(), "HTML raiz/public divergentes"
           root = Path("catalogo-publico.json")
           public = Path("public/catalogo-publico.json")
