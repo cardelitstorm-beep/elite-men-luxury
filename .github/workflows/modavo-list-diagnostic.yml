@@ -83,8 +83,10 @@ jobs:
                       self.script_parts = []
 
           try:
-              if urlparse(url).scheme not in ("http", "https"):
-                  raise ValueError("URL precisa usar HTTP ou HTTPS.")
+              parsed_url = urlparse(url)
+              allowed_hosts = {"mercadolivre.com", "www.mercadolivre.com", "mercadolivre.com.br", "www.mercadolivre.com.br", "meli.la"}
+              if parsed_url.scheme not in ("http", "https") or parsed_url.hostname not in allowed_hosts:
+                  raise ValueError("Use somente uma URL HTTP/HTTPS de dominio oficial do Mercado Livre.")
               req = Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; MODAVO-Diagnostic/1.0)", "Accept":"text/html,application/xhtml+xml"})
               with urlopen(req, timeout=25) as response:
                   report["final_url"] = response.geturl()
