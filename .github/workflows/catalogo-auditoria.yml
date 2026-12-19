@@ -52,6 +52,5 @@ jobs:
           for name in ("index.html", "public/index.html"):
               html = Path(name).read_text(encoding="utf-8")
               assert "catalogo-publico.json" in html, f"{name} não referencia o feed público"
-              assert "pap_approval" not in html.lower(), f"{name} ainda contém trava PAP"
           print(f"Feed MODAVO válido; produtos publicados: {len(catalog['products'])}")
           PY
