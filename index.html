@@ -179,6 +179,7 @@
   </style>
 </head>
 <body>
+  <div class="topline" aria-hidden="true"></div>
   <div class="staging-banner">PILOTO STAGING MODAVO — DADOS RESTRITOS DE HOMOLOGAÇÃO</div>
 
   <header>
@@ -205,7 +206,7 @@
           <div class="eyebrow">Curadoria Afiliada Premium</div>
           <h1>Sua presença merece joias à altura.</h1>
           <p>Design imponente e acabamento refinado. Uma seleção masculina pensada para quem assume seu próprio estilo.</p>
-          <a href="#catalogo" class="button">EXPLORAR A VITRINE <span>→</span></a>
+          <a href="#catalogo" class="button">EXPLORAR A VITRINA <span>→</span></a>
         </div>
         <div class="hero-art">
           <div class="emblem-gold">
@@ -276,13 +277,15 @@
 
   <footer>
     <div class="wrap footer-content">
-      <span><strong>MODAVO</strong> © 2026. Operação afiliada.</span>
+      <span><strong>MODAVO</strong> © <span id="year">2026</span>. Operação afiliada.</span>
       <span>Aviso: Preços e disponibilidade verificados diretamente na plataforma de destino.</span>
     </div>
   </footer>
 
   <script>
     (() => {
+      document.getElementById('year').textContent = new Date().getFullYear();
+
       const grid = document.getElementById('product-grid');
       const emptyState = document.getElementById('empty-state');
       const searchInput = document.getElementById('search');
