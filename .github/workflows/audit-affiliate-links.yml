@@ -1,0 +1,39 @@
+name: Auditar redirecionamentos de links afiliados MODAVO
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "data/affiliate-links-inbox.csv"
+      - "scripts/audit_affiliate_links.py"
+      - "tests/test_audit_affiliate_links.py"
+      - ".github/workflows/audit-affiliate-links.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and test auditor
+        run: |
+          python -m compileall -q scripts tests
+          python -m pip install pytest
+          python -m pytest -q
+      - name: Resolve Mercado Livre short links
+        run: python scripts/audit_affiliate_links.py --timeout 20 --delay 1
+      - name: Upload audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-affiliate-link-audit
+          path: |
+            reports/affiliate-link-audit.csv
+            reports/affiliate-link-audit.json
+          if-no-files-found: error
+          retention-days: 30
