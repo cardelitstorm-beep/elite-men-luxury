@@ -53,7 +53,7 @@ export default {
         if (!MARKETPLACES.has(marketplace)) return cors(response({ error: "marketplace deve ser mercado_livre, shopee ou amazon" }, 400));
         const status = p.status || "pending";
         if (!["pending", "approved", "paused", "rejected"].includes(status)) return cors(response({ error: "status inválido" }, 400));
-        if (marketplace === "mercado_livre" && p.affiliate_url && !/^https:\/\/meli\.la\/[a-z0-9]+$/i.test(p.affiliate_url)) return cors(response({ error: "affiliate_url inválida para Mercado Livre" }, 400));
+        if (marketplace === "mercado_livre" && p.affiliate_url && !/^https:\/\/(meli\.la\/[a-z0-9]+|([a-z0-9-]+\.)?mercadolivre\.com\.br\/)/i.test(p.affiliate_url)) return cors(response({ error: "affiliate_url inválida para Mercado Livre" }, 400));
         const sql = `INSERT INTO products (id, listing_id, title, category, price_brl, rating, review_count, sales_text, seller, stock, listing_url, affiliate_url, image_url, status, source, marketplace, commission_rate, commission_confirmed, notes, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
           ON CONFLICT(id) DO UPDATE SET listing_id=excluded.listing_id, title=excluded.title, category=excluded.category, price_brl=excluded.price_brl, rating=excluded.rating, review_count=excluded.review_count, sales_text=excluded.sales_text, seller=excluded.seller, stock=excluded.stock, listing_url=excluded.listing_url, affiliate_url=excluded.affiliate_url, image_url=excluded.image_url, status=excluded.status, source=excluded.source, marketplace=excluded.marketplace, commission_rate=excluded.commission_rate, commission_confirmed=excluded.commission_confirmed, notes=excluded.notes, updated_at=CURRENT_TIMESTAMP`;
