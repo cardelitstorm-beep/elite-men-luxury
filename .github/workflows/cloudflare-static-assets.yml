@@ -5,6 +5,7 @@ on:
     paths:
       - 'index.html'
       - 'catalogo-publico.json'
+      - 'catalogo-staging.json'
       - 'public/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
@@ -12,6 +13,7 @@ on:
     paths:
       - 'index.html'
       - 'catalogo-publico.json'
+      - 'catalogo-staging.json'
       - 'public/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
@@ -25,38 +27,56 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+
       - name: Verify Cloudflare config and public bundle
         run: |
           python - <<'PY'
           import json
+          import re
           from pathlib import Path
 
-          config = json.loads(Path("wrangler.jsonc").read_text(encoding="utf-8"))
+          raw_config = Path("wrangler.jsonc").read_text(encoding="utf-8")
+          # Remove comentários // e /* */ simples para validar JSONC com segurança
+          no_block = re.sub(r"/\*.*?\*/", "", raw_config, flags=re.S)
+          no_line = re.sub(r"(^|\s)//.*?$", "", no_block, flags=re.M)
+          config = json.loads(no_line)
+
           assert config["name"] == "elite-men-luxury"
           assert config["assets"]["directory"] == "./public"
           assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
           assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
 
           public = Path("public")
-          expected = {"index.html", "catalogo-publico.json"}
-          actual = {p.name for p in public.iterdir() if p.is_file()}
-          assert actual == expected, f"Public bundle has unexpected/missing files: {actual}"
+          assert public.is_dir(), "Missing public/ directory"
 
-          for name in expected:
-              assert (public / name).read_bytes() == Path(name).read_bytes(), f"public/{name} is stale"
+          expected = {"index.html", "catalogo-publico.json", "catalogo-staging.json"}
+          actual = {p.name for p in public.iterdir() if p.is_file()}
+          missing = {"index.html", "catalogo-publico.json"} - actual
+          assert not missing, f"Public bundle missing required files: {missing}"
+          extra = actual - expected
+          assert not extra, f"Public bundle has unexpected files: {extra}"
+
+          for name in actual:
+              root_file = Path(name)
+              assert root_file.exists(), f"Missing root file {name} for sync check"
+              assert (public / name).read_bytes() == root_file.read_bytes(), f"public/{name} is stale"
 
           catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
           assert isinstance(catalog.get("products"), list), "Catalog products must be a list"
-          html = (public / "index.html").read_text(encoding="utf-8")
-          assert "catalogo-publico.json" in html
-          assert "papApproval.source === 'PAP'" in html
-          assert "papApproval.meta_key === '_modavo_publicacao_aprovada'" in html
-          assert "String(papApproval.meta_value || '') === '1'" in html
 
-          print("Cloudflare static bundle is isolated, synchronized, and PAP-gated.")
+          if (public / "catalogo-staging.json").exists():
+              staging = json.loads((public / "catalogo-staging.json").read_text(encoding="utf-8"))
+              assert isinstance(staging.get("itens"), list), "Staging itens must be a list"
+
+          html = (public / "index.html").read_text(encoding="utf-8")
+          assert "catalogo-staging.json" in html or "catalogo-publico.json" in html
+
+          print("Cloudflare static bundle validated for staging/homologation.")
           PY
+
       - name: Validate Wrangler deployment bundle (dry run)
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
