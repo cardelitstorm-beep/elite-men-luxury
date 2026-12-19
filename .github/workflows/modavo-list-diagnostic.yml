@@ -193,7 +193,7 @@ jobs:
                                       "title": node.get("name"),
                                       "id_mlb": extract_conservative_mlb(node.get("url")),
                                       "url": node.get("url"),
-                                      "image": node.get("image"),
+                                      "image": extract_image_url(node.get("image")),
                                       "offers": node.get("offers"),
                                       "source": "JSON-LD public page"
                                   })
