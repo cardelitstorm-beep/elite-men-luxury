@@ -9,6 +9,8 @@ const ALLOWED_STATUS = new Set([
   "publicado_ativo"
 ]);
 
+const BLOCKED_STATUS = new Set(["bloqueado", "suspenso"]);
+
 function parseCsvLine(line) {
   const out = [];
   let cur = "";
@@ -36,6 +38,9 @@ export function csvToAuditRecords(csvText) {
   const lines = csvText.split(/\r?\n/).filter((l) => l.trim() !== "");
   if (lines.length < 2) return [];
   const headers = parseCsvLine(lines[0]).map((h) => h.replace(/^\uFEFF/, ""));
+  const seenIds = new Set();
+  const seenUrls = new Set();
+
   return lines.slice(1).map((line) => {
     const vals = parseCsvLine(line);
     const row = Object.fromEntries(headers.map((h, i) => [h, vals[i] ?? ""]));
@@ -45,27 +50,41 @@ export function csvToAuditRecords(csvText) {
     const statusRaw = row.status || "identificado";
     const status = ALLOWED_STATUS.has(statusRaw) ? statusRaw : "em_analise";
 
+    const idLink = row.Id_link || null;
+    const urlOriginal = row.url_original || null;
+    const seller = row.vendedor || "não informado";
+
+    const isDuplicate =
+      (idLink && seenIds.has(idLink)) ||
+      (urlOriginal && seenUrls.has(urlOriginal));
+
+    if (idLink) seenIds.add(idLink);
+    if (urlOriginal) seenUrls.add(urlOriginal);
+
     const eligibleForCatalog =
+      !isDuplicate &&
+      !BLOCKED_STATUS.has(status) &&
       Number.isFinite(price) &&
       price >= 80 &&
       Number.isFinite(commission) &&
       commission >= 12 &&
       photosOk &&
-      Boolean(row.url_original) &&
-      Boolean(row.vendedor) &&
-      row.vendedor !== "não informado";
+      Boolean(urlOriginal) &&
+      Boolean(seller) &&
+      seller !== "não informado";
 
     return {
-      idLink: row.Id_link || null,
-      urlOriginal: row.url_original || null,
+      idLink,
+      urlOriginal,
       product: row.produto || "não informado",
-      seller: row.vendedor || "não informado",
+      seller,
       priceBRL: Number.isFinite(price) ? price : null,
       commissionConfirmedPercent: Number.isFinite(commission) ? commission : null,
       commissionConfirmed: Number.isFinite(commission) && commission >= 12,
       photosVerified: photosOk,
       verificationDate: row.data_hora_verificacao || null,
       status,
+      isDuplicate,
       eligibleForCatalog,
       publishedActive: false,
       techSheet: {
