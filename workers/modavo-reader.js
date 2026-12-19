@@ -140,10 +140,36 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/reader/status" && request.method === "GET") {
+      const summary = {
+        total: queue.individual_links.length,
+        processed: 0,
+        pending: queue.individual_links.length,
+        sucesso: 0,
+        falha: 0,
+        bloqueio: 0
+      };
+      if (env.RESULTS_KV) {
+        let cursor;
+        do {
+          const page = await env.RESULTS_KV.list({ prefix: "read:", limit: 1000, cursor });
+          for (const key of page.keys) {
+            const saved = await env.RESULTS_KV.get(key.name, { type: "json" });
+            if (!saved || !saved.status_resolucao) continue;
+            summary.processed++;
+            if (saved.status_resolucao === "SUCESSO") summary.sucesso++;
+            else if (saved.status_resolucao === "FALHA") summary.falha++;
+            else if (saved.status_resolucao === "BLOQUEIO") summary.bloqueio++;
+          }
+          cursor = page.list_complete ? undefined : page.cursor;
+        } while (cursor);
+        summary.pending = Math.max(0, summary.total - summary.processed);
+      }
       return json({
         project: "MODAVO_CORE",
-        queue_total: queue.individual_links.length,
-        queue_pending: queue.individual_links.length,
+        queue_total: summary.total,
+        queue_pending: summary.pending,
+        queue_processed: summary.processed,
+        counts: { sucesso: summary.sucesso, falha: summary.falha, bloqueio: summary.bloqueio },
         max_batch: MAX_BATCH,
         storage_configured: Boolean(env.RESULTS_KV),
         execution_enabled: Boolean(env.READER_TOKEN)
