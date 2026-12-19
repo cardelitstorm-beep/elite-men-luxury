@@ -1,12 +1,13 @@
 """Testes de contrato para as travas comerciais da MODAVO."""
 import unittest
 
-from scripts.validar_catalogo import validate_product
+from scripts.validar_catalogo import validate_product, validate_catalog
 
 
 def valid_product(**overrides):
     product = {
-        "item_id": "MLB1234567890",
+        "item_id": overrides.get("item_id", "MLB1234567890"),
+        "listing_id": overrides.get("listing_id", "MLB1234567890"),
         "title": "Corrente masculina em aço",
         "marketplace": "Mercado Livre",
         "price_brl": 120.00,
@@ -73,6 +74,18 @@ class CatalogContractTests(unittest.TestCase):
     def test_https_product_image_is_required(self):
         errors = validate_product(valid_product(image_url="http://images.example.test/item.jpg"))
         self.assertTrue(any("imagem HTTPS" in error for error in errors))
+
+    def test_normalized_affiliate_url_duplicate_is_rejected(self):
+        first = valid_product(item_id="MLB1111111111", listing_id="MLB1111111111", affiliate_url="https://meli.la/AbC123")
+        second = valid_product(item_id="MLB2222222222", listing_id="MLB2222222222", affiliate_url=" https://MELI.LA/AbC123/ ")
+        errors = validate_catalog({"minimumCommission": 12, "products": [first, second]})
+        self.assertTrue(any("URL afiliada duplicada normalizada" in error for error in errors))
+
+    def test_inverse_listing_affiliate_conflict_is_rejected(self):
+        first = valid_product(item_id="MLB1111111111", listing_id="MLB9999999999", affiliate_url="https://meli.la/AbC123")
+        second = valid_product(item_id="MLB2222222222", listing_id="MLB9999999999", affiliate_url="https://meli.la/Def456")
+        errors = validate_catalog({"minimumCommission": 12, "products": [first, second]})
+        self.assertTrue(any("conflito inverso" in error for error in errors))
 
 
 if __name__ == "__main__":
