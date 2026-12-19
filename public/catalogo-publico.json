@@ -1,7 +1,15 @@
 {
-  "updatedAt": "2026-12-14",
-  "minimumCommission": 12,
-  "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
-  "products": [],
-  "publicationPolicy": "A vitrine só exibe registros com aprovação PAP verificada; ausência de evidência mantém o produto fora do catálogo."
+  "publicationState": {
+    "updatedAt": "2026-12-14",
+    "minimumCommission": 12,
+    "commissionConfirmed": false,
+    "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
+    "publicationPolicy": "A vitrine só exibe registros com aprovação PAP verificada; ausência de evidência mantém o produto fora do catálogo.",
+    "products": [],
+    "schemaCompatibility": {
+      "isFullStoreContract": false,
+      "overridesCatalogDisplayToEmpty": true,
+      "policyConflictWithPapPriceFloor": "pricePolicy proíbe preço armazenado na vitrine; conciliar com critério PAP >= R$ 80 no validador."
+    }
+  }
 }
