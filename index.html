@@ -92,6 +92,9 @@
   <footer><div class="wrap"><strong>MODAVO</strong><div>Alguns links desta vitrine são links de afiliados. Podemos receber comissão por compras qualificadas, sem custo adicional para você.</div><div>© <span id="year">2026</span> MODAVO.</div></div></footer>
   <script>
     const FEED_URL='catalogo-publico.json', MARKETPLACE='Mercado Livre';
+    const canonicalUrl=new URL(window.location.pathname,window.location.origin).href;
+    document.querySelector('link[rel="canonical"]').href=canonicalUrl;
+    document.querySelector('meta[property="og:url"]').content=canonicalUrl;
     const grid=document.getElementById('product-grid'), loading=document.getElementById('catalog-loading'), empty=document.getElementById('catalog-empty'), error=document.getElementById('catalog-error'), search=document.getElementById('product-search');
     const filters=[...document.querySelectorAll('[data-category]')]; let products=[], selectedCategory='all', currentState='loading';
     document.getElementById('year').textContent=String(new Date().getFullYear());
