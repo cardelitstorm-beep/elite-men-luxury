@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "ambiente": "STAGING_PILOTO",
+  "branch_alvo": "chore/modavo-core-organization",
+  "metricas_controle": {
+    "registros_totais": 4,
+    "anuncios_mlb_distintos": 3,
+    "duplicidades_preservadas": 1
+  },
+  "itens": [
+    {
+      "source_id": "012",
+      "id_modavo": "R012",
+      "id_mlb": "MLB-3948271626",
+      "titulo": null,
+      "preco": null,
+      "link_afiliado_original": null,
+      "status_unicidade": "UNICO",
+      "duplicado_de": null,
+      "exibir_no_piloto": true,
+      "status_comercial": "STAGING"
+    },
+    {
+      "source_id": "015",
+      "id_modavo": "R015",
+      "id_mlb": "MLB-3948271636",
+      "titulo": null,
+      "preco": null,
+      "link_afiliado_original": null,
+      "status_unicidade": "UNICO",
+      "duplicado_de": null,
+      "exibir_no_piloto": true,
+      "status_comercial": "STAGING"
+    },
+    {
+      "source_id": "019",
+      "id_modavo": "R019",
+      "id_mlb": "MLB-3948271627",
+      "titulo": null,
+      "preco": null,
+      "link_afiliado_original": null,
+      "status_unicidade": "UNICO",
+      "duplicado_de": null,
+      "exibir_no_piloto": true,
+      "status_comercial": "STAGING"
+    },
+    {
+      "source_id": "020",
+      "id_modavo": "R020",
+      "id_mlb": "MLB-3948271627",
+      "titulo": null,
+      "preco": null,
+      "link_afiliado_original": null,
+      "status_unicidade": "DUPLICIDADE_CONFIRMADA",
+      "duplicado_de": "R019",
+      "exibir_no_piloto": false,
+      "status_comercial": "STAGING"
+    }
+  ]
+}
