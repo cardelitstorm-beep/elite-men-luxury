@@ -93,6 +93,19 @@ def validate_product(product, index=1, minimum_commission=MINIMUM_COMMISSION):
     return errors
 
 
+def _normalized_affiliate_url(value):
+    """Canonicaliza para comparação sem alterar o URL original."""
+    if not isinstance(value, str):
+        return None
+    parsed = urlsplit(value.strip())
+    if parsed.scheme.lower() != "https" or parsed.netloc.lower() != "meli.la":
+        return None
+    path = parsed.path.rstrip("/")
+    if not re.fullmatch(r"/[A-Za-z0-9]+", path):
+        return None
+    return f"https://meli.la{path}"
+
+
 def validate_catalog(catalog):
     if not isinstance(catalog, dict):
         return ["Catálogo inválido: a raiz precisa ser um objeto JSON."]
@@ -104,14 +117,32 @@ def validate_catalog(catalog):
         return [f"minimumCommission não pode ser inferior a {MINIMUM_COMMISSION:g}%."]
 
     errors, seen_ids = [], set()
+    seen_affiliate_urls = {}
+    listing_affiliate_map = {}
     for index, product in enumerate(products, start=1):
         errors.extend(validate_product(product, index, minimum))
-        if isinstance(product, dict):
-            item_id = str(product.get("item_id") or product.get("id") or "").strip()
-            if item_id and item_id in seen_ids:
-                errors.append(f"Produto {index}: ID duplicado ({item_id}).")
-            if item_id:
-                seen_ids.add(item_id)
+        if not isinstance(product, dict):
+            continue
+        item_id = str(product.get("item_id") or product.get("id") or "").strip()
+        listing_id = str(product.get("listing_id") or item_id).strip()
+        affiliate_url = product.get("affiliate_url") or product.get("link_afiliado")
+        normalized_url = _normalized_affiliate_url(affiliate_url)
+        if item_id and item_id in seen_ids:
+            errors.append(f"Produto {index}: ID duplicado ({item_id}).")
+        if item_id:
+            seen_ids.add(item_id)
+        if normalized_url:
+            prior_item = seen_affiliate_urls.get(normalized_url)
+            if prior_item and prior_item != item_id:
+                errors.append(f"Produto {index}: URL afiliada duplicada normalizada ({normalized_url}) já vinculada ao ID {prior_item}.")
+            elif item_id:
+                seen_affiliate_urls[normalized_url] = item_id
+        if listing_id and normalized_url:
+            prior_url = listing_affiliate_map.get(listing_id)
+            if prior_url and prior_url != normalized_url:
+                errors.append(f"Produto {index}: conflito inverso — anúncio {listing_id} vinculado a URLs afiliadas diferentes.")
+            else:
+                listing_affiliate_map[listing_id] = normalized_url
     return errors
 
 
