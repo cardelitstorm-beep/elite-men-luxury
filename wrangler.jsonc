@@ -9,10 +9,7 @@
   "observability": {
     "enabled": true
   },
-  "previews": {}
-}
-"previews": {}
-,
+  "previews": {},
   "d1_databases": [
     {
       "binding": "DB",
@@ -20,3 +17,4 @@
       "database_id": "a7985daf-018d-491c-80f4-2cbac18ed628"
     }
   ]
+}
