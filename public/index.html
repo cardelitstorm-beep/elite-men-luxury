@@ -1,485 +1,111 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080807">
-  <meta name="description" content="MODAVO — joias masculinas, curadoria de estilo e escolhas com personalidade.">
-  <title>MODAVO | Curadoria Premium de Joias Masculinas</title>
+  <meta name="description" content="MODAVO — vitrine de joias masculinas. Consulte as ofertas diretamente no Mercado Livre.">
+  <link rel="canonical" href="/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MODAVO">
+  <meta property="og:title" content="MODAVO | Joias masculinas">
+  <meta property="og:description" content="Vitrine MODAVO de joias masculinas. Consulte as ofertas diretamente no Mercado Livre.">
+  <meta property="og:url" content="/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="MODAVO | Joias masculinas">
+  <meta name="twitter:description" content="Vitrine MODAVO de joias masculinas. Consulte as ofertas diretamente no Mercado Livre.">
+  <title>MODAVO | Joias masculinas</title>
   <style>
-    :root{color-scheme:light;--blue:#C69B31;--navy:#090806;--ink:#17150F;--sky:#E7C86C;--paper:#F5F0E4;--white:#fff;--muted:#6B6252;--line:#E6D8B2;--soft:#FBF8EF;--shadow:0 18px 50px rgba(0,0,0,.12)}
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
-    a{color:inherit}
-    .wrap{width:min(1160px,calc(100% - 44px));margin:auto}
-    .topline{height:5px;background:linear-gradient(90deg,var(--navy),var(--blue),var(--sky))}
-    header{position:sticky;top:0;z-index:5;background:rgba(16,42,86,.97);color:var(--white);box-shadow:0 5px 22px rgba(16,42,86,.12)}
-    .nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-    .brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}
-    .brandmark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(169,200,255,.65);border-radius:12px;color:white;font-weight:900;font-size:21px;letter-spacing:-2px}
-    .brandname{font-size:20px;font-weight:850;letter-spacing:3px;line-height:1}
-    .brandtag{display:block;margin-top:5px;color:#C7D8F6;font-size:9px;letter-spacing:1.8px;text-transform:uppercase}
-    .navlinks{display:flex;align-items:center;gap:28px}
-    .navlinks a{color:#E8F0FF;text-decoration:none;font-size:13px;font-weight:650}
-    .navlinks a:hover,.navlinks a:focus-visible{color:var(--sky)}
-    .navcta{padding:10px 16px;border:1px solid rgba(255,255,255,.5);border-radius:999px}
-    .hero{overflow:hidden;position:relative;padding:76px 0 70px;background:radial-gradient(ellipse at 15% 10%,rgba(169,200,255,.30),transparent 38%),linear-gradient(120deg,#F8FAFF 0%,#EEF4FF 52%,#FAF8F3 100%)}
-    .hero:after{content:"";position:absolute;width:440px;height:440px;border:1px solid rgba(36,87,214,.10);border-radius:50%;right:-160px;top:-210px;box-shadow:0 0 0 42px rgba(36,87,214,.025),0 0 0 86px rgba(36,87,214,.02);pointer-events:none}
-    .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:64px}
-    .hero-art{min-height:360px;display:grid;place-items:center;position:relative}
-    .emblem{width:min(330px,78vw);aspect-ratio:1;border-radius:34% 66% 56% 44% / 43% 39% 61% 57%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#E4EDFF);border:1px solid rgba(36,87,214,.16);box-shadow:var(--shadow);transform:rotate(-5deg)}
-    .emblem-inner{width:72%;height:72%;border:1px solid rgba(36,87,214,.22);border-radius:30% 70% 48% 52% / 45% 36% 64% 55%;display:grid;place-items:center;transform:rotate(5deg);background:linear-gradient(145deg,#F9FBFF,#EAF1FF)}
-    .emblem-m{font-size:clamp(100px,18vw,170px);font-weight:900;line-height:1;letter-spacing:-18px;padding-right:18px;color:var(--blue);text-shadow:8px 10px 0 rgba(16,42,86,.08)}
-    .orbit{position:absolute;width:370px;height:370px;border:1px solid rgba(36,87,214,.15);border-radius:50%;transform:rotate(24deg)}
-    .orbit:before,.orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 7px rgba(36,87,214,.10)}
-    .orbit:before{top:34px;left:66px}.orbit:after{right:28px;bottom:92px;background:var(--navy)}
-    .eyebrow{color:var(--blue);font-size:11px;font-weight:850;letter-spacing:2.7px;text-transform:uppercase}
-    h1{max-width:680px;margin:14px 0 18px;color:var(--navy);font-size:clamp(40px,6.1vw,68px);line-height:1.04;letter-spacing:-2.4px}
-    .hero p{max-width:510px;margin:0 0 28px;color:#53647E;font-size:17px}
-    .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;border-radius:999px;background:var(--blue);color:white;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.8px;box-shadow:0 10px 22px rgba(36,87,214,.20);transition:transform .2s,background .2s}
-    .button:hover,.button:focus-visible{background:var(--navy);transform:translateY(-2px)}
-    .trust{background:var(--navy);color:white}
-    .trustgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:22px 0;text-align:center}
-    .trust strong{display:block;color:#fff;font-size:12px;letter-spacing:1px}
-    .trust span{color:#C5D5F2;font-size:12px}
-    section{padding:72px 0}
-    .sectionhead{text-align:center;margin:0 auto 34px;max-width:700px}
-    h2{margin:9px 0;color:var(--navy);font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-1px}
-    .sectionhead p{margin:10px auto 0;color:var(--muted);font-size:15px}
-    .categories{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-    .category{min-height:112px;padding:20px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:7px;box-shadow:0 7px 22px rgba(16,42,86,.035)}
-    .category b{color:var(--navy);font-size:14px}
-    .category span{color:var(--muted);font-size:11px}
-    .catalog{background:#fff}
-    .catalog-tools{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:0 0 12px}
-    .catalog-tools input,.catalog-tools select{width:100%;min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:#FBFCFF;color:var(--ink);font:inherit;font-size:14px}
-    .catalog-tools input:focus,.catalog-tools select:focus{outline:2px solid var(--sky);outline-offset:2px}
-    .catalog-status{margin:0 0 22px;color:var(--muted);font-size:12px;text-align:center}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-    .product{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 9px 26px rgba(16,42,86,.055);display:flex;flex-direction:column;min-height:290px}
-    .product-top{height:112px;display:grid;place-items:center;background:linear-gradient(135deg,#F1F6FF,#E5EEFF);color:var(--blue)}
-    .product-symbol{width:56px;height:56px;border:1px solid rgba(36,87,214,.24);border-radius:18px;display:grid;place-items:center;font-size:26px;font-weight:800}
-    .product-body{padding:20px;display:flex;flex-direction:column;flex:1}
-    .product-kicker{color:var(--blue);font-size:10px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
-    .product h3{margin:9px 0 8px;color:var(--navy);font-size:17px;line-height:1.35}
-    .price{margin:2px 0 16px;color:var(--muted);font-size:13px;font-weight:650;line-height:1.5}
-    .product-link{margin-top:auto;display:flex;justify-content:center;padding:12px;border-radius:999px;background:var(--blue);color:white;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.5px}
-    .product-link:hover,.product-link:focus-visible{background:var(--navy)}
-    .catalog-empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #CBD7EA;border-radius:16px;background:#FBFCFF}
-    .trust-section{background:var(--soft)}
-    .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-    .benefit{padding:24px;border:1px solid #E0E8F5;border-radius:16px;background:#fff}
-    .benefit strong{display:block;margin-bottom:8px;color:var(--navy);font-size:15px}
-    .benefit p{margin:0;color:var(--muted);font-size:13px}
-    .closing{padding:64px 0;background:linear-gradient(115deg,var(--navy),#183D79);color:white;text-align:center}
-    .closing .eyebrow{color:#BBD1FF}
-    .closing h2{color:white}
-    .closing p{max-width:620px;margin:12px auto 0;color:#D6E2F7}
-    footer{padding:30px 0;background:#0B2044;color:#C8D7F1;text-align:center;font-size:11px}
-    footer .footerbrand{display:block;margin-bottom:7px;color:#fff;font-weight:900;letter-spacing:3px;font-size:15px}
-    footer a{color:#DCE8FF}
-    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-    @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:18px}.hero-art{min-height:260px;order:2}.hero-copy{order:1;text-align:center}.hero p{margin-left:auto;margin-right:auto}.emblem{width:230px}.orbit{width:270px;height:270px}.categories{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.benefits{grid-template-columns:1fr}.navlinks{gap:14px}}
-    @media(max-width:520px){.wrap{width:min(100% - 30px,1160px)}.nav{min-height:70px}.brandname{font-size:17px}.brandtag{font-size:8px}.navlinks a:not(.navcta){display:none}.hero{padding:55px 0 48px}.hero-art{min-height:225px}.emblem{width:195px}.orbit{width:230px;height:230px}.trustgrid{grid-template-columns:1fr;gap:14px;padding:20px 0}.trustgrid>div{display:flex;justify-content:space-between;gap:10px;text-align:left}.trust span{text-align:right}.categories{grid-template-columns:repeat(2,1fr)}section{padding:55px 0}.catalog-tools{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.product{min-height:0}}
+    :root{color-scheme:dark;--black:#080807;--panel:#11100d;--gold:#d6b34a;--gold-light:#f0d887;--cream:#f5f0e4;--muted:#c8c0ae;--line:#57451b;--red:#c62828}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
+    body{margin:0;background:var(--black);color:var(--cream);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold-light);outline-offset:3px}
+    .wrap{width:min(1200px,calc(100% - 32px));margin-inline:auto}
+    .topline{height:4px;background:linear-gradient(90deg,#080807,#57451b,var(--gold),#f0d887)}
+    header{position:sticky;top:0;z-index:5;background:rgba(8,8,7,.97);border-bottom:1px solid var(--line)}
+    .nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{text-decoration:none;color:var(--gold);font-size:22px;font-weight:900;letter-spacing:.2em}
+    .nav a:last-child{padding:9px 14px;border:1px solid var(--gold);border-radius:7px;color:var(--cream);font-size:12px;font-weight:800;text-decoration:none}
+    .hero{padding:42px 0;background:radial-gradient(ellipse at 78% 45%,rgba(214,179,74,.13),transparent 42%),linear-gradient(120deg,#080807,#17130a 62%,#080807)}
+    .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:30px}
+    .eyebrow{color:var(--gold-light);font-size:11px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}
+    h1{max-width:680px;margin:12px 0;color:#f5e8c2;font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.04em}
+    .hero p{max-width:570px;color:var(--muted)}
+    .hero-cta{display:inline-flex;margin-top:12px;padding:13px 18px;border-radius:7px;background:var(--red);color:white;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:.04em}
+    .ambassador-stage{min-height:270px;display:grid;place-items:center;position:relative}
+    .ambassador-halo{position:absolute;width:min(78%,260px);aspect-ratio:1;border:1px solid rgba(214,179,74,.45);border-radius:50%;box-shadow:0 0 45px rgba(214,179,74,.1),inset 0 0 35px rgba(214,179,74,.06)}
+    .ambassador-portrait{position:relative;z-index:1;width:min(100%,270px);height:auto;object-fit:contain}
+    .ambassador-caption{position:absolute;bottom:0;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.2em}
+    .catalog{padding:52px 0 68px;background:#0b0a08}
+    .section-head{text-align:center;max-width:680px;margin:0 auto 26px}
+    h2{margin:8px 0;color:#f5e8c2;font-size:clamp(26px,4vw,38px);line-height:1.15}
+    .section-head p{color:var(--muted);font-size:14px}
+    .filters{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+    .filter{min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--cream);font:700 12px/1.2 inherit;cursor:pointer}
+    .filter[aria-pressed="true"]{border-color:var(--gold);background:#33270d;color:var(--gold-light)}
+    .search-row{max-width:620px;margin:0 auto 18px}
+    .search-row input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#15130e;color:var(--cream);font:inherit}
+    .product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .product{min-width:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid #6b5521;border-radius:12px;background:#fff;color:#17130a}
+    .product-image{height:160px;padding:8px;background:#fff;display:grid;place-items:center}
+    .product-image img{width:100%;height:100%;object-fit:contain}
+    .product-body{display:flex;flex:1;flex-direction:column;padding:12px}
+    .product-category{color:#80611a;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+    .product h3{margin:7px 0 14px;font-size:14px;line-height:1.35}
+    .product-link{margin-top:auto;padding:11px 8px;border-radius:6px;background:var(--red);color:white;text-align:center;text-decoration:none;font-size:10px;font-weight:900;letter-spacing:.04em}
+    .state{max-width:720px;margin:18px auto;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--cream);text-align:center}
+    .state[hidden]{display:none}.state p{margin:0 0 8px;color:var(--muted)}
+    .state a,.retry{display:inline-block;margin-top:10px;padding:11px 15px;border:0;border-radius:7px;background:var(--red);color:white;text-decoration:none;font:800 12px/1.2 inherit;cursor:pointer}
+    footer{padding:26px 0;border-top:1px solid var(--line);background:#030302;color:var(--muted);font-size:11px;text-align:center}
+    footer strong{display:block;margin-bottom:6px;color:var(--gold);font-size:15px;letter-spacing:.2em}
+    @media(min-width:640px){.wrap{width:min(1200px,calc(100% - 48px))}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.product-image{height:185px}.product-body{padding:14px}.product h3{font-size:15px}}
+    @media(min-width:1024px){.product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.product-image{height:205px}.hero{padding:52px 0}}
+    @media(max-width:639px){.hero{padding:30px 0}.hero-grid{grid-template-columns:1fr;gap:12px}.hero-copy{text-align:center}.hero p{margin-inline:auto}.ambassador-stage{min-height:190px}.ambassador-portrait{width:min(82%,205px)}.ambassador-halo{width:170px}.ambassador-caption{bottom:0}.catalog{padding:40px 0 52px}.product-image{height:clamp(112px,36vw,160px)}.product-body{padding:9px}.product h3{font-size:12px}.product-link{font-size:9px;padding:10px 5px}.filters{gap:6px}.filter{padding:8px 10px;font-size:11px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-  
-/* MODAVO black & gold — visual correction */
-.topline{background:linear-gradient(90deg,#090806,#17150F,#C69B31,#E7C86C)}
-header{background:rgba(9,8,6,.97);color:#fff}
-.navcta,.navlinks .navcta{background:#C62828;color:#fff;border-color:#C62828}
-a:hover,.navlinks a:hover{color:#C69B31}
-.hero{background:linear-gradient(135deg,#090806 0%,#17150F 58%,#3A2A08 100%);color:#F5F0E4}
-.hero h1,.hero h2,.hero p{color:inherit}
-.ambassador-halo{border-color:rgba(198,155,49,.42);background:radial-gradient(circle,rgba(198,155,49,.20),rgba(9,8,6,0) 72%)}
-.section-title,.category-title,.product-title{color:#17150F}
-.category-card,.product-card,.collection-card{border-color:#E6D8B2}
-.category-card:hover,.product-card:hover,.collection-card:hover{border-color:#C69B31}
-button:not(.menu-toggle),.button,.btn,.cta{background:#C62828;color:#fff}
-button:not(.menu-toggle):hover,.button:hover,.btn:hover,.cta:hover{background:#991B1B;color:#fff}
-footer{background:#090806;color:#F5F0E4}
-
-</style>
-
-  <style id="modavo-black-gold">
-    :root{color-scheme:dark;--blue:#D6B34A;--navy:#080807;--ink:#F5F0E4;--sky:#F0D887;--paper:#080807;--white:#FFFDF7;--muted:#BDB5A2;--line:#4A3B19;--soft:#11100D;--shadow:0 18px 50px rgba(214,179,74,.12)}
-    body{background:#080807;color:#F5F0E4}
-    header{background:rgba(5,5,4,.97);border-bottom:1px solid rgba(214,179,74,.35)}
-    .brandmark{border-color:#D6B34A;color:#E7C86C}.brandtag{color:#D6B34A}
-    .navlinks a{color:#F5F0E4}.navcta{border-color:#D6B34A;color:#E7C86C!important}
-    .hero{background:radial-gradient(ellipse at 78% 45%,rgba(214,179,74,.16),transparent 40%),linear-gradient(120deg,#050504,#17130A 62%,#080807)}
-    .hero:after{border-color:rgba(214,179,74,.16);box-shadow:0 0 0 42px rgba(214,179,74,.025),0 0 0 86px rgba(214,179,74,.018)}
-    .emblem,.emblem-inner{background:linear-gradient(145deg,#19160D,#080807);border-color:rgba(214,179,74,.55)}
-    .emblem-m{color:#D6B34A;text-shadow:5px 8px 0 rgba(214,179,74,.12)}
-    .orbit{border-color:rgba(214,179,74,.32)}.orbit:before,.orbit:after{background:#D6B34A;box-shadow:0 0 0 7px rgba(214,179,74,.12)}
-    .eyebrow{color:#E2C46C}h1,h2{color:#F5E8C2}.hero p,.sectionhead p{color:#C8C0AE}
-    .button,.product-link,.list-cta{background:linear-gradient(135deg,#F0D887,#C69B31);color:#171207;box-shadow:0 10px 24px rgba(214,179,74,.18)}
-    .button:hover,.button:focus-visible,.product-link:hover,.product-link:focus-visible,.list-cta:hover{background:#FFF0B8;color:#080807}
-    .trust{background:#11100D;border-block:1px solid rgba(214,179,74,.25)}.trust strong{color:#E8CF83}.trust span{color:#C8C0AE}
-    .category{background:#11100D;border-color:#57451B;box-shadow:0 7px 22px rgba(0,0,0,.25)}.category b{color:#F0D887}.category span{color:#BDB5A2}
-    .catalog{background:#0B0A08}.catalog-tools input,.catalog-tools select{background:#15130E;border-color:#57451B;color:#F5F0E4}
-    .catalog-status{color:#C8C0AE}.product{border-color:#6B5521;box-shadow:0 9px 26px rgba(0,0,0,.3)}
-    .product-top{background:linear-gradient(135deg,#F8F0D9,#DCC37B);color:#3A2A08}.product-symbol{border-color:#8B6D25}
-    .product-kicker{color:#9A741D}.product h3{color:#17130A}.price{color:#62583F}
-    .catalog-empty{background:#11100D;border-color:#80662B;color:#E6D8B2}
-    .trust-section{background:#11100D}.benefit{background:#17150F;border-color:#57451B}.benefit strong{color:#F0D887}.benefit p{color:#C8C0AE}
-    .closing{background:linear-gradient(115deg,#050504,#201807);border-block:1px solid rgba(214,179,74,.25)}.closing h2{color:#F5E8C2}.closing p{color:#D6CBAF}
-    footer{background:#030302;color:#BDB5A2;border-top:1px solid #57451B}footer .footerbrand{color:#E8CF83}
-    :focus-visible{outline-color:#F0D887}
-    .list-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:900;letter-spacing:.4px}
-    .menu-toggle{display:none;background:transparent;border:1px solid #80662B;color:#F0D887;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:800}
-    @media(max-width:800px){.menu-toggle{display:inline-flex}.nav{position:relative}.navlinks{display:none;position:absolute;top:calc(100% - 1px);left:0;right:0;padding:16px;background:#090806;border:1px solid #57451B;border-radius:0 0 14px 14px;flex-direction:column;align-items:stretch;gap:14px}.navlinks.is-open{display:flex}.navlinks a{padding:8px 6px}.navlinks a:not(.navcta){display:block}}
-    @media(max-width:520px){.navcta{font-size:10px;padding:9px 11px}}
   </style>
-<style id="modavo-ambassador-premium">
-:root{--modavo-black:#080807;--modavo-gold:#d6b34a;--modavo-cream:#f5f0e4}
-body{background:var(--modavo-black);color:var(--modavo-cream)}
-.brandmark{display:none!important}
-.brandname{color:var(--modavo-gold)!important;letter-spacing:.2em}
-.brandtag{color:#c9b77e!important}
-.ambassador-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:390px;overflow:visible}
-.ambassador-halo{position:absolute;width:min(78%,330px);aspect-ratio:1;border:1px solid rgba(214,179,74,.45);border-radius:50%;box-shadow:0 0 55px rgba(214,179,74,.12),inset 0 0 40px rgba(214,179,74,.08)}
-.ambassador-portrait{position:relative;z-index:1;width:min(100%,360px);height:auto;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
-.ambassador-caption{position:absolute;bottom:3px;z-index:2;color:var(--modavo-gold);font-size:10px;font-weight:800;letter-spacing:.28em}
-.emblem-m,.product-symbol{display:none!important}
-.hero{background:radial-gradient(ellipse at 75% 45%,rgba(128,94,30,.13),transparent 42%),#080807}
-.button,.navcta,.product-link,.list-cta{border-color:var(--modavo-gold)!important}
-.catalog-empty{border:1px solid rgba(214,179,74,.3);border-radius:14px;padding:24px;background:#11100c}
-@media(max-width:768px){.ambassador-stage{min-height:300px;margin:0 auto 18px}.ambassador-portrait{width:min(88%,300px)}.ambassador-caption{bottom:0}.hero-grid{gap:8px}.brandname{letter-spacing:.14em}}
-@media(prefers-reduced-motion:reduce){.ambassador-portrait{filter:none}}
-</style>
-
-<style id="modavo-vitrine-fine-tuning">
-/* Ajustes finos de vitrine: prioriza produtos, leitura e responsividade. */
-.hero{padding:38px 0 34px}
-.hero-grid{grid-template-columns:1.15fr .85fr;gap:30px}
-.hero-copy{max-width:620px}
-h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-1.7px;line-height:1.08}
-.hero p{font-size:15px;max-width:470px}
-.ambassador-stage{min-height:285px}
-.ambassador-portrait{width:min(100%,270px)}
-.ambassador-halo{width:min(78%,250px)}
-.ambassador-caption{font-size:9px;letter-spacing:.2em}
-.categories{gap:10px}
-.category{min-height:94px;border-radius:12px;padding:14px 10px}
-.catalog{padding-top:52px}
-.catalog .sectionhead{margin-bottom:26px}
-.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.product{min-height:0;border:1px solid #e7dfca;border-radius:13px;background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.12)}
-.product-top{height:205px;background:#fff!important;display:flex;align-items:center;justify-content:center;padding:8px}
-.product-top img{width:100%;height:100%;object-fit:contain;padding:4px!important}
-.product-body{padding:14px;background:#fff}
-.product-kicker{color:#8a6a18;font-size:9px;letter-spacing:.9px}
-.product h3{margin:7px 0;color:#181510;font-size:14px;line-height:1.35}
-.price{color:#665b45;font-size:12px;margin:3px 0 12px}
-.product-link{background:#c62828!important;color:#fff!important;border:0!important;border-radius:7px;padding:11px 8px;font-size:10px;letter-spacing:.35px}
-.product-link:hover,.product-link:focus-visible{background:#991b1b!important;color:#fff!important}
-.catalog-tools{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
-.catalog-tools input,.catalog-tools select{border-radius:9px}
-.catalog-status{margin-bottom:16px}
-.catalog-empty{background:#11100c;color:#e6d8b2}
-@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-top{height:180px}.hero-grid{gap:20px}}
-@media(max-width:700px){.hero{padding:30px 0 26px}.hero-grid{grid-template-columns:1fr;gap:12px}.hero-copy{order:1;text-align:center;margin:auto}.hero p{margin-left:auto;margin-right:auto}.hero-art{order:2;min-height:205px;margin:0 auto}.ambassador-stage{min-height:205px}.ambassador-portrait{width:min(82%,205px)}.ambassador-halo{width:170px}.ambassador-caption{bottom:0}h1{font-size:clamp(30px,8vw,40px);letter-spacing:-1px}.button{padding:12px 16px;font-size:10px}.catalog-tools{grid-template-columns:1fr 1fr}.catalog-tools input{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-top{height:155px}.product-body{padding:11px}.product h3{font-size:13px}.product-link{font-size:9px;padding:10px 6px}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:360px){.grid{gap:8px}.product-top{height:130px}.product-body{padding:9px}.product h3{font-size:12px}.product-link{font-size:8px}}
-</style>
-
 </head>
 <body>
   <div class="topline" aria-hidden="true"></div>
-  <header>
-    <div class="wrap nav">
-      <a class="brand" href="#inicio" aria-label="MODAVO — início">
-        <span><span class="brandname">MODAVO</span><span class="brandtag">Estilo com personalidade</span></span>
-      </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu ☰</button>
-      <nav class="navlinks" id="main-nav" aria-label="Navegação principal">
-        <a href="#categorias">Categorias</a>
-        <a href="#colecao">Coleção</a>
-        <a href="#sobre">Nossa curadoria</a>
-        <a class="navcta" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">Lista completa ↗</a>
-      </nav>
-    </div>
-  </header>
-
+  <header><div class="wrap nav"><a class="brand" href="#inicio" aria-label="MODAVO — início">MODAVO</a><a href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">Lista pública no Mercado Livre ↗</a></div></header>
   <main id="inicio">
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-art ambassador-stage" aria-label="Embaixador MODAVO">
-          <div class="ambassador-halo"></div>
-          <svg class="ambassador-portrait" viewBox="0 0 360 430" role="img" aria-labelledby="ambassador-title ambassador-desc" xmlns="http://www.w3.org/2000/svg">
-<title id="ambassador-title">Embaixador MODAVO</title><desc id="ambassador-desc">Personagem masculino em estilo cartoon, de terno azul-marinho e luvas brancas, apresentando uma corrente dourada.</desc>
-<defs>
- <linearGradient id="suit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263e63"/><stop offset=".55" stop-color="#10213b"/><stop offset="1" stop-color="#071323"/></linearGradient>
- <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd5ad"/><stop offset=".65" stop-color="#e8a879"/><stop offset="1" stop-color="#b96f4d"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".45" stop-color="#d5a83e"/><stop offset="1" stop-color="#8b611b"/></linearGradient>
- <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#75452b"/><stop offset="1" stop-color="#382319"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
-</defs>
-<ellipse cx="181" cy="404" rx="126" ry="15" fill="#000" opacity=".5" filter="url(#shadow)"/>
-<path d="M76 399Q80 311 112 281L151 263H215L253 281Q286 316 292 399Z" fill="url(#suit)" stroke="#d2ad58" stroke-opacity=".65" stroke-width="2"/>
-<path d="M145 266L181 315L216 266L199 399H162Z" fill="#f5eee0"/>
-<path d="M147 266L181 315L163 344L132 281Z M215 266L181 315L199 344L231 281Z" fill="#172d4d" stroke="#b58b3d" stroke-width="1.5"/>
-<path d="M165 344L181 316L197 344L190 399H172Z" fill="#b58b3d"/>
-<path d="M165 345L181 365L197 345L192 399H170Z" fill="#0b1728"/>
-<path d="M146 268Q181 286 216 268L210 244H152Z" fill="url(#skin)"/>
-<ellipse cx="181" cy="159" rx="83" ry="98" fill="url(#skin)" stroke="#9d5e43" stroke-width="2"/>
-<path d="M99 145Q91 68 158 54Q229 35 260 99Q270 122 258 153L245 124Q231 99 208 92Q166 112 119 102L111 153Z" fill="url(#hair)" stroke="#392318" stroke-width="3"/>
-<path d="M113 122Q130 82 175 81Q221 75 247 112" fill="none" stroke="#a46b43" stroke-width="7" stroke-linecap="round"/>
-<path d="M129 153Q146 143 160 151M202 151Q219 142 234 153" fill="none" stroke="#583a2b" stroke-width="7" stroke-linecap="round"/>
-<ellipse cx="146" cy="166" rx="8" ry="10" fill="#fff"/><ellipse cx="216" cy="166" rx="8" ry="10" fill="#fff"/>
-<circle cx="148" cy="168" r="4.5" fill="#3b3028"/><circle cx="214" cy="168" r="4.5" fill="#3b3028"/>
-<path d="M181 165L172 196Q181 204 193 196" fill="none" stroke="#b87554" stroke-width="4" stroke-linecap="round"/>
-<path d="M151 218Q181 239 212 216Q200 250 181 249Q161 247 151 218Z" fill="#fff7ed" stroke="#a85d4b" stroke-width="2"/>
-<path d="M158 222Q181 232 205 221" fill="none" stroke="#9e5544" stroke-width="2"/>
-<path d="M107 176Q100 194 116 209M255 176Q263 194 247 209" fill="none" stroke="#c17c58" stroke-width="8" stroke-linecap="round"/>
-<path d="M144 280Q181 300 218 280" fill="none" stroke="url(#gold)" stroke-width="5"/>
-<path d="M150 286Q181 318 212 286" fill="none" stroke="url(#gold)" stroke-width="4"/>
-<path d="M181 310L191 321L181 337L171 321Z" fill="url(#gold)" stroke="#fff0a8" stroke-width="2"/>
-<path d="M80 319Q54 296 41 279Q32 265 42 256Q53 248 64 261L97 291Q111 300 124 302" fill="url(#skin)" stroke="#a96b4d" stroke-width="3"/>
-<path d="M37 260Q23 246 31 237Q41 229 52 241L68 256Q77 265 68 275Q58 284 49 273Z" fill="#fff" stroke="#c8c8c8" stroke-width="2"/>
-<path d="M282 318Q302 296 319 278Q330 266 340 277Q347 288 333 302L300 335Q286 348 270 342" fill="url(#skin)" stroke="#a96b4d" stroke-width="3"/>
-<path d="M322 276Q332 259 345 267Q355 277 344 289L331 305Q320 313 312 302Q305 292 322 276Z" fill="#fff" stroke="#c8c8c8" stroke-width="2"/>
-<path d="M48 357Q91 333 119 350L136 378Q102 395 65 385Z" fill="#fff" stroke="#c8c8c8" stroke-width="2"/>
-<path d="M244 355Q276 332 310 350L295 385Q264 396 230 378Z" fill="#fff" stroke="#c8c8c8" stroke-width="2"/>
-<path d="M95 386H267" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
-</svg>
-          <span class="ambassador-caption">EMBAIXADOR MODAVO</span>
-        </div>
-        <div class="hero-copy">
-          <div class="eyebrow">Joias masculinas · Curadoria MODAVO</div>
-          <h1>Sua presença merece joias à altura.</h1>
-          <p>Descubra seu estilo. Escolha com confiança. Uma seleção masculina para expressar personalidade em cada detalhe.</p>
-          <a class="button" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">VER PRODUTOS MODAVO NO MERCADO LIVRE <span aria-hidden="true">→</span></a>
-        </div>
+    <section class="hero"><div class="wrap hero-grid">
+      <div class="hero-copy"><div class="eyebrow">Joias masculinas · MODAVO</div><h1>Presença nos detalhes.</h1><p>Uma vitrine de joias masculinas. Consulte as características, o preço e a disponibilidade diretamente no anúncio do Mercado Livre.</p><a class="hero-cta" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">EXPLORAR LISTA NO MERCADO LIVRE ↗</a></div>
+      <div class="ambassador-stage" aria-label="Área reservada ao embaixador oficial MODAVO"><div class="ambassador-halo" aria-hidden="true"></div><!-- Ativo oficial WebP local pendente de inclusão; não substituir por ilustração provisória. --><img class="ambassador-portrait" src="/assets/modavo-embaixador.webp" alt="Embaixador oficial MODAVO" width="270" height="270" loading="lazy" hidden><span class="ambassador-caption">MODAVO</span></div>
+    </div></section>
+    <section class="catalog" id="colecao"><div class="wrap">
+      <div class="section-head"><div class="eyebrow">Catálogo Mercado Livre</div><h2>Seleção MODAVO</h2><p>Somente ofertas liberadas para publicação aparecem nesta vitrine. A compra acontece no Mercado Livre.</p></div>
+      <div class="filters" role="group" aria-label="Filtrar por categoria">
+        <button class="filter" type="button" data-category="all" aria-pressed="true">Todos</button>
+        <button class="filter" type="button" data-category="Correntes e Cordões" aria-pressed="false">Correntes</button>
+        <button class="filter" type="button" data-category="Pulseiras" aria-pressed="false">Pulseiras</button>
+        <button class="filter" type="button" data-category="Braceletes" aria-pressed="false">Braceletes</button>
+        <button class="filter" type="button" data-category="Anéis" aria-pressed="false">Anéis</button>
+        <button class="filter" type="button" data-category="Pingentes e Escapulários" aria-pressed="false">Pingentes</button>
       </div>
-    </section>
-
-    <div class="trust">
-      <div class="wrap trustgrid">
-        <div><strong>CURADORIA COM CRITÉRIO</strong><span>Seleção cuidadosa de produtos</span></div>
-        <div><strong>ESCOLHAS CONSCIENTES</strong><span>Informações claras antes da compra</span></div>
-        <div><strong>TRANSPARÊNCIA</strong><span>Relação aberta com o público</span></div>
-      </div>
-    </div>
-
-    <section id="categorias">
-      <div class="wrap">
-        <div class="sectionhead">
-          <div class="eyebrow">Encontre seu estilo</div>
-          <h2>Detalhes que fazem presença.</h2>
-          <p>Peças masculinas para acompanhar seu jeito de ser, do essencial ao marcante.</p>
-        </div>
-        <div class="categories">
-          <a class="category" href="#colecao"><b>Correntes</b><span>Presença em cada detalhe</span></a>
-          <a class="category" href="#colecao"><b>Pulseiras</b><span>Estilo no pulso</span></a>
-          <a class="category" href="#colecao"><b>Braceletes</b><span>Personalidade marcante</span></a>
-          <a class="category" href="#colecao"><b>Anéis</b><span>Um toque só seu</span></a>
-          <a class="category" href="#colecao"><b>Pingentes e escapulários</b><span>Significado e expressão</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="catalog" id="colecao">
-      <div class="wrap">
-        <div class="sectionhead">
-          <div class="eyebrow">Seleção MODAVO</div>
-          <h2>Escolhas com personalidade.</h2>
-          <p>Conheça peças selecionadas. Preços, condições e disponibilidade são definidos pelo vendedor e podem mudar no Mercado Livre.</p>
-        </div>
-        <div class="catalog-tools" aria-label="Ferramentas do catálogo">
-          <label class="sr-only" for="product-search">Buscar produtos</label>
-          <input id="product-search" type="search" placeholder="Buscar corrente, pulseira, anel..." autocomplete="off">
-          <label class="sr-only" for="category-filter">Filtrar categoria</label>
-          <select id="category-filter">
-            <option value="">Todas as categorias</option>
-            <option>Correntes e Cordões</option>
-            <option>Pulseiras</option>
-            <option>Anéis</option>
-            <option>Pingentes e Escapulários</option>
-            <option>Braceletes</option>
-          </select>
-          <label class="sr-only" for="product-sort">Ordenar produtos</label>
-          <select id="product-sort" aria-label="Ordenar produtos">
-            <option value="name-asc">Nome: A a Z</option>
-            <option value="name-desc">Nome: Z a A</option>
-          </select>
-        </div>
-        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Preparando a seleção…</p>
-        <div class="grid" id="product-grid" aria-live="polite"></div>
-        <div class="catalog-empty" id="catalog-empty" hidden>Os produtos individuais estão em validação. Enquanto isso, acesse a lista pública oficial da MODAVO no Mercado Livre.<br><a class="list-cta" href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">ABRIR LISTA COMPLETA DE PRODUTOS ↗</a></div>
-      </div>
-    </section>
-
-    <section class="trust-section" id="sobre">
-      <div class="wrap">
-        <div class="sectionhead">
-          <div class="eyebrow">O jeito MODAVO</div>
-          <h2>Estilo com critério. Escolhas com confiança.</h2>
-          <p>Mais do que encontrar uma peça, queremos que você escolha sabendo o que está levando.</p>
-        </div>
-        <div class="benefits">
-          <div class="benefit"><strong>Curadoria antes da oferta</strong><p>Priorizamos produtos que passam por critérios internos de seleção e conferência.</p></div>
-          <div class="benefit"><strong>Informação transparente</strong><p>Consulte descrição, características, condições e avaliações diretamente na página do vendedor.</p></div>
-          <div class="benefit"><strong>Compra com o parceiro</strong><p>A compra é realizada no Mercado Livre, conforme as condições apresentadas na página do produto.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="closing">
-      <div class="wrap">
-        <div class="eyebrow">MODAVO</div>
-        <h2>Seu estilo. Sua escolha. Sua presença.</h2>
-        <p>Explore a seleção e encontre os detalhes que combinam com você.</p>
-      </div>
-    </section>
+      <div class="search-row"><label for="product-search" class="eyebrow">Buscar no catálogo</label><input id="product-search" type="search" placeholder="Buscar corrente, pulseira, anel..." autocomplete="off"></div>
+      <div id="catalog-loading" class="state" role="status" aria-live="polite"><p>Carregando catálogo…</p></div>
+      <div id="catalog-empty" class="state" hidden><p>O catálogo ainda não tem ofertas liberadas para publicação.</p><a href="https://meli.la/2DAvARU" target="_blank" rel="sponsored nofollow noopener">Consultar lista pública no Mercado Livre ↗</a></div>
+      <div id="catalog-error" class="state" role="alert" hidden><p>Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.</p><button class="retry" id="retry-load" type="button">Tentar novamente</button></div>
+      <div id="product-grid" class="product-grid" aria-live="polite"></div>
+    </div></section>
   </main>
-
-  <footer>
-    <div class="wrap">
-      <span class="footerbrand">MODAVO</span>
-      <div>Alguns links desta vitrine são links de afiliados. Podemos receber comissão por compras qualificadas, sem custo adicional para você.</div>
-      <div style="margin-top:8px">© <span id="year">2026</span> MODAVO. Todos os direitos reservados.</div>
-    </div>
-  </footer>
-
+  <footer><div class="wrap"><strong>MODAVO</strong><div>Alguns links desta vitrine são links de afiliados. Podemos receber comissão por compras qualificadas, sem custo adicional para você.</div><div>© <span id="year">2026</span> MODAVO.</div></div></footer>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-    const menuToggle = document.querySelector('.menu-toggle');
-    const mainNav = document.getElementById('main-nav');
-    menuToggle?.addEventListener('click', () => {
-      const opened = mainNav.classList.toggle('is-open');
-      menuToggle.setAttribute('aria-expanded', String(opened));
-    });
-    mainNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      mainNav.classList.remove('is-open');
-      menuToggle?.setAttribute('aria-expanded', 'false');
-    }));
-    (() => {
-      const INVENTORY_URL = 'catalogo-publico.json';
-      const grid = document.getElementById('product-grid');
-      const status = document.getElementById('catalog-status');
-      const empty = document.getElementById('catalog-empty');
-      const search = document.getElementById('product-search');
-      const category = document.getElementById('category-filter');
-      const sort = document.getElementById('product-sort');
-      let products = [];
-
-      function parseCSV(text) {
-        const rows = [];
-        let row = [], cell = '', quoted = false;
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i], next = text[i + 1];
-          if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
-          else if (ch === '"') quoted = !quoted;
-          else if (ch === ',' && !quoted) { row.push(cell); cell = ''; }
-          else if ((ch === '\n' || ch === '\r') && !quoted) {
-            if (ch === '\r' && next === '\n') i++;
-            row.push(cell); cell = '';
-            if (row.some(value => value.trim() !== '')) rows.push(row);
-            row = [];
-          } else cell += ch;
-        }
-        if (cell.length || row.length) { row.push(cell); rows.push(row); }
-        const headers = (rows.shift() || []).map(value => value.trim().replace(/^\uFEFF/, ''));
-        return rows.map(values => Object.fromEntries(headers.map((key, i) => [key, (values[i] || '').trim()])));
-      }
-
-      function categoryOf(title) {
-        const value = title.toLocaleLowerCase('pt-BR');
-        if (/bracelete/.test(value)) return 'Braceletes';
-        if (/pulseira/.test(value)) return 'Pulseiras';
-        if (/anel/.test(value)) return 'Anéis';
-        if (/pingente|escapulário/.test(value)) return 'Pingentes e Escapulários';
-        if (/corrente|colar|cordão|cordao/.test(value)) return 'Correntes e Cordões';
-        return '';
-      }
-
-      function money(value) {
-        const number = Number(String(value || '').replace(',', '.'));
-        return Number.isFinite(number) ? number : null;
-      }
-
-      function safe(value) {
-        return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-      }
-
-      function render() {
-        const term = search.value.trim().toLocaleLowerCase('pt-BR');
-        const visible = products.filter(product =>
-          (!category.value || product.category === category.value) &&
-          (!term || (product.title + ' ' + product.category).toLocaleLowerCase('pt-BR').includes(term))
-        );
-        visible.sort((a, b) => {
-          const comparison = a.title.localeCompare(b.title, 'pt-BR');
-          return sort.value === 'name-desc' ? -comparison : comparison;
-        });
-        grid.innerHTML = visible.map(product => `
-          <article class="product">
-            <div class="product-top"><img src="${safe(product.image)}" alt="${safe(product.title)}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:12px"></div>
-            <div class="product-body">
-              <span class="product-kicker">${safe(product.category)}</span>
-              <h3>${safe(product.title)}</h3>
-              <div class="price">Consulte preço e disponibilidade no anúncio</div>
-              <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>
-            </div>
-          </article>`).join('');
-        status.textContent = visible.length ? `${visible.length} escolha(s) na seleção MODAVO.` : 'Nenhum produto disponível com este filtro.';
-        empty.hidden = visible.length !== 0;
-      }
-
-      async function loadCatalog() {
-        try {
-          const response = await fetch(INVENTORY_URL, {cache:'no-store'});
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          const catalog = await response.json();
-          const rows = Array.isArray(catalog) ? catalog : (catalog.publicationState?.products || catalog.products || []);
-          const seen = new Set();
-          const allowedCategories = new Set(['Correntes e Cordões', 'Pulseiras', 'Anéis', 'Pingentes e Escapulários', 'Braceletes']);
-          const minimumCommission = Number(catalog.minimumCommission ?? 12);
-          products = rows.filter(row => {
-            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
-            const validProduct = Boolean(String(row.title || '').trim());
-            const itemId = String(row.item_id || row.id || '').trim().toUpperCase();
-            const commission = Number(row.commissionPercent);
-            const imageUrl = String(row.image_url || row.imageUrl || '').trim();
-            const validImage = /^https:\/\//i.test(imageUrl);
-            const duplicateKey = itemId || String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!validLink || !validProduct || !itemId ||
-                !validImage || seen.has(duplicateKey)) return false;
-            seen.add(duplicateKey);
-            return true;
-          }).map(row => {
-            const sourceTitle = String(row.title || '').trim();
-            const seoTitle = String(row.seo_title || '').trim();
-            const inferred = categoryOf(seoTitle || sourceTitle);
-            const savedCategory = String(row.category || '').trim();
-            const finalCategory = allowedCategories.has(inferred) ? inferred : savedCategory;
-            return {
-              id: String(row.item_id || row.id).trim(),
-              title: seoTitle || sourceTitle,
-              sourceTitle,
-              url: row.affiliate_url || row.url,
-              image: String(row.image_url || row.imageUrl).trim(),
-              commissionPercent: row.commissionPercent == null || row.commissionPercent === '' ? null : Number(row.commissionPercent),
-              category: finalCategory
-            };
-          }).filter(product => allowedCategories.has(product.category));
-          render();
-        } catch (error) {
-          status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
-          grid.innerHTML = '';
-          empty.hidden = false;
-          console.error('Falha ao carregar seleção MODAVO:', error);
-        }
-      }
-
-      [search, category, sort].forEach(control => {
-        control.addEventListener('input', render);
-        control.addEventListener('change', render);
-      });
-      loadCatalog();
-    })();
+    const FEED_URL='catalogo-publico.json', MARKETPLACE='Mercado Livre';
+    const grid=document.getElementById('product-grid'), loading=document.getElementById('catalog-loading'), empty=document.getElementById('catalog-empty'), error=document.getElementById('catalog-error'), search=document.getElementById('product-search');
+    const filters=[...document.querySelectorAll('[data-category]')]; let products=[], selectedCategory='all';
+    document.getElementById('year').textContent=String(new Date().getFullYear());
+    const ambassador=document.querySelector('.ambassador-portrait');
+    ambassador.addEventListener('load',()=>{ambassador.hidden=false;});
+    ambassador.addEventListener('error',()=>{ambassador.hidden=true;});
+    function safe(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+    function validAffiliateUrl(value){try{const url=new URL(value);return url.protocol==='https:'&&url.hostname==='meli.la'&&/^\/[A-Za-z0-9]+\/?$/.test(url.pathname);}catch{return false;}}
+    function categoryOf(value){const title=String(value||'').toLocaleLowerCase('pt-BR');if(/bracelete/.test(title))return 'Braceletes';if(/pulseira/.test(title))return 'Pulseiras';if(/anel/.test(title))return 'Anéis';if(/pingente|escapulário/.test(title))return 'Pingentes e Escapulários';if(/corrente|colar|cordão|cordao/.test(title))return 'Correntes e Cordões';return '';}
+    function showState(name){loading.hidden=name!=='loading';empty.hidden=name!=='empty';error.hidden=name!=='error';}
+    function render(){const term=search.value.trim().toLocaleLowerCase('pt-BR');const visible=products.filter(p=>(selectedCategory==='all'||p.category===selectedCategory)&&(!term||(p.title+' '+p.category).toLocaleLowerCase('pt-BR').includes(term)));grid.innerHTML=visible.map(p=>`<article class="product"><div class="product-image"><img src="${safe(p.image_url)}" alt="${safe(p.title)}" loading="lazy"></div><div class="product-body"><span class="product-category">${safe(p.category)}</span><h3>${safe(p.title)}</h3><a class="product-link" href="${safe(p.affiliate_url)}" target="_blank" rel="sponsored nofollow noopener">VER NO MERCADO LIVRE ↗</a></div></article>`).join('');showState(visible.length?'none':'empty');}
+    async function loadCatalog(){showState('loading');grid.replaceChildren();try{const response=await fetch(FEED_URL,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const catalog=await response.json();if(!catalog||!Array.isArray(catalog.products))throw new Error('Formato de catálogo inválido');const seen=new Set();products=catalog.products.filter(row=>{if(!row||row.publication_eligible!==true||row.product_approved!==true||row.commission_confirmed!==true||row.marketplace!==MARKETPLACE||row.affiliate_link_validated!==true||!validAffiliateUrl(row.affiliate_url)||!String(row.title||'').trim()||!/^https:\/\//i.test(String(row.image_url||'')))return false;const id=String(row.item_id||row.id||'').trim();if(!id||seen.has(id))return false;seen.add(id);return true;}).map(row=>({id:String(row.item_id||row.id),title:String(row.title).trim(),image_url:String(row.image_url).trim(),affiliate_url:row.affiliate_url,category:row.category||categoryOf(row.title)})).filter(row=>['Correntes e Cordões','Pulseiras','Braceletes','Anéis','Pingentes e Escapulários'].includes(row.category));if(!products.length){grid.replaceChildren();showState('empty');return;}render();}catch(exception){products=[];grid.replaceChildren();showState('error');console.error('Falha ao carregar catálogo MODAVO:',exception);}}
+    filters.forEach(button=>button.addEventListener('click',()=>{selectedCategory=button.dataset.category;filters.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));render();}));
+    search.addEventListener('input',render);document.getElementById('retry-load').addEventListener('click',loadCatalog);loadCatalog();
   </script>
 </body>
 </html>
