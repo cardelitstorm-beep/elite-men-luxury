@@ -242,12 +242,11 @@ body{background:var(--modavo-black);color:var(--modavo-cream)}
           <label class="sr-only" for="category-filter">Filtrar categoria</label>
           <select id="category-filter">
             <option value="">Todas as categorias</option>
-            <option>Colares e correntes</option>
+            <option>Correntes e Cordões</option>
             <option>Pulseiras</option>
             <option>Anéis</option>
-            <option>Pingentes</option>
-            <option>Kits e conjuntos</option>
-            
+            <option>Pingentes e Escapulários</option>
+            <option>Braceletes</option>
           </select>
           <label class="sr-only" for="product-sort">Ordenar produtos</label>
           <select id="product-sort" aria-label="Ordenar produtos">
@@ -337,12 +336,12 @@ body{background:var(--modavo-black);color:var(--modavo-cream)}
 
       function categoryOf(title) {
         const value = title.toLocaleLowerCase('pt-BR');
-        if (/kit|conjunto/.test(value)) return 'Kits e conjuntos';
-        if (/pulseira|bracelete/.test(value)) return 'Pulseiras';
+        if (/bracelete/.test(value)) return 'Braceletes';
+        if (/pulseira/.test(value)) return 'Pulseiras';
         if (/anel/.test(value)) return 'Anéis';
-        if (/pingente|escapulário/.test(value)) return 'Pingentes';
-        if (/corrente|colar|cordão|cordao/.test(value)) return 'Colares e correntes';
-        return 'Acessórios';
+        if (/pingente|escapulário/.test(value)) return 'Pingentes e Escapulários';
+        if (/corrente|colar|cordão|cordao/.test(value)) return 'Correntes e Cordões';
+        return '';
       }
 
       function money(value) {
@@ -366,7 +365,7 @@ body{background:var(--modavo-black);color:var(--modavo-cream)}
         });
         grid.innerHTML = visible.map(product => `
           <article class="product">
-            <div class="product-top" aria-hidden="true"><span class="product-symbol">M</span></div>
+            <div class="product-top"><img src="${safe(product.image)}" alt="${safe(product.title)}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:12px"></div>
             <div class="product-body">
               <span class="product-kicker">${safe(product.category)}</span>
               <h3>${safe(product.title)}</h3>
@@ -385,14 +384,19 @@ body{background:var(--modavo-black);color:var(--modavo-cream)}
           const catalog = await response.json();
           const rows = Array.isArray(catalog) ? catalog : (catalog.publicationState?.products || catalog.products || []);
           const seen = new Set();
-          const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
+          const allowedCategories = new Set(['Correntes e Cordões', 'Pulseiras', 'Anéis', 'Pingentes e Escapulários', 'Braceletes']);
+          const minimumCommission = Number(catalog.minimumCommission ?? 12);
           products = rows.filter(row => {
-            const price = money(row.price);
             const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
             const validProduct = Boolean(String(row.title || '').trim());
-            const itemId = String(row.item_id || '').trim().toUpperCase();
+            const itemId = String(row.item_id || row.id || '').trim().toUpperCase();
+            const commission = Number(row.commissionPercent);
+            const imageUrl = String(row.image_url || row.imageUrl || '').trim();
+            const validImage = /^https:\/\//i.test(imageUrl);
             const duplicateKey = itemId || String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+            if (!validLink || !validProduct || !itemId || row.affiliateLinkValidated !== true ||
+                !Number.isFinite(commission) || commission < minimumCommission ||
+                !validImage || seen.has(duplicateKey)) return false;
             seen.add(duplicateKey);
             return true;
           }).map(row => {
@@ -400,15 +404,17 @@ body{background:var(--modavo-black);color:var(--modavo-cream)}
             const seoTitle = String(row.seo_title || '').trim();
             const inferred = categoryOf(seoTitle || sourceTitle);
             const savedCategory = String(row.category || '').trim();
-            const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
+            const finalCategory = allowedCategories.has(inferred) ? inferred : savedCategory;
             return {
+              id: String(row.item_id || row.id).trim(),
               title: seoTitle || sourceTitle,
               sourceTitle,
               url: row.affiliate_url || row.url,
-              price: money(row.price),
+              image: String(row.image_url || row.imageUrl).trim(),
+              commissionPercent: Number(row.commissionPercent),
               category: finalCategory
             };
-          });
+          }).filter(product => allowedCategories.has(product.category));
           render();
         } catch (error) {
           status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
