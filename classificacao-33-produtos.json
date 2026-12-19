@@ -1,193 +1,371 @@
 {
-  "brand": "MODAVO",
-  "purpose": "Classificação dos 33 produtos já cadastrados no PAP para sincronização com o catálogo GitHub.",
-  "categories": [
-    "Correntes e colares",
-    "Pulseiras",
-    "Anéis",
-    "Kits",
-    "Pingentes e escapulários"
-  ],
-  "source_reference": "IDs dos registros PAP preservados apenas como referência de correspondência; não são IDs de produto do GitHub.",
-  "classification": [
+  "updatedAt": "2026-12-19",
+  "ambiente": "staging",
+  "origem": "PAP-33-produtos",
+  "politicaExibicao": "Apenas registros com exibir_no_piloto=true, status_unicidade='UNICO', id_mlb único e link_afiliado_original válido entram na vitrine.",
+  "itens": [
     {
+      "id_modavo": "MOD-PAP-098",
       "pap_reference_id": 98,
-      "title": "Kit de Joias Masculinas Cordão e Pulseira Lacraia 13mm Moeda",
-      "category": "Kits"
+      "id_mlb": null,
+      "titulo": "Kit de Joias Masculinas Cordão e Pulseira Lacraia 13mm Moeda",
+      "categoria": "Kits",
+      "categoria_origem": "Kits",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-100",
       "pap_reference_id": 100,
-      "title": "Corrente Tijolinho 1mm + Pingente Nossa Senhora Aparecida Banhado",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente Tijolinho 1mm + Pingente Nossa Senhora Aparecida Banhado",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-092",
       "pap_reference_id": 92,
-      "title": "Dedeira Comendador Ajustável Banhado Ouro 18k Masculina",
-      "category": "Anéis"
+      "id_mlb": null,
+      "titulo": "Dedeira Comendador Ajustável Banhado Ouro 18k Masculina",
+      "categoria": "Anéis",
+      "categoria_origem": "Anéis",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-093",
       "pap_reference_id": 93,
-      "title": "Corrente masculina com pingente ferradura banhada a ouro",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente masculina com pingente ferradura banhada a ouro",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-094",
       "pap_reference_id": 94,
-      "title": "Medalha São Bento Duplaface + Cordão 60cm Banhado a Ouro 18K",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Medalha São Bento Duplaface + Cordão 60cm Banhado a Ouro 18K",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-089",
       "pap_reference_id": 89,
-      "title": "Escapulário masculino São Bento Rei18K Banhado a Ouro 18K, 60 cm",
-      "category": "Pingentes e escapulários"
+      "id_mlb": null,
+      "titulo": "Escapulário masculino São Bento Rei18K Banhado a Ouro 18K, 60 cm",
+      "categoria": "Pingentes",
+      "categoria_origem": "Pingentes e escapulários",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-090",
       "pap_reference_id": 90,
-      "title": "Corrente Masculina Minimalista 1mm Cruz Banhado Ouro 18k 70cm",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente Masculina Minimalista 1mm Cruz Banhado Ouro 18k 70cm",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-091",
       "pap_reference_id": 91,
-      "title": "Corrente masculina com pingente Miguel Arcanjo banhada a ouro, 50 cm",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente masculina com pingente Miguel Arcanjo banhada a ouro, 50 cm",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-086",
       "pap_reference_id": 86,
-      "title": "Kit Completo Colar + Pulseira + Pingente 4mm Banhado a Ouro",
-      "category": "Kits"
+      "id_mlb": null,
+      "titulo": "Kit Completo Colar + Pulseira + Pingente 4mm Banhado a Ouro",
+      "categoria": "Kits",
+      "categoria_origem": "Kits",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-087",
       "pap_reference_id": 87,
-      "title": "Corrente masculina + pingente anunciada banhada a ouro 24K",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente masculina + pingente anunciada banhada a ouro 24K",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-088",
       "pap_reference_id": 88,
-      "title": "Escapulário masculino São Bento Rei18K Banhado a Ouro 18K, 50 cm",
-      "category": "Pingentes e escapulários"
+      "id_mlb": null,
+      "titulo": "Escapulário masculino São Bento Rei18K Banhado a Ouro 18K, 50 cm",
+      "categoria": "Pingentes",
+      "categoria_origem": "Pingentes e escapulários",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-083",
       "pap_reference_id": 83,
-      "title": "Medalha São Bento Duplaface + Cordão Baian 60cm Banhado a Ouro 18K",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Medalha São Bento Duplaface + Cordão Baian 60cm Banhado a Ouro 18K",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-084",
       "pap_reference_id": 84,
-      "title": "Anel Masculino Banhado Ouro 18 K Pedra Onix Natural",
-      "category": "Anéis"
+      "id_mlb": null,
+      "titulo": "Anel Masculino Banhado Ouro 18 K Pedra Onix Natural",
+      "categoria": "Anéis",
+      "categoria_origem": "Anéis",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-085",
       "pap_reference_id": 85,
-      "title": "Escapulário São Jorge Banhado a Ouro 18K, 60 cm",
-      "category": "Pingentes e escapulários"
+      "id_mlb": null,
+      "titulo": "Escapulário São Jorge Banhado a Ouro 18K, 60 cm",
+      "categoria": "Pingentes",
+      "categoria_origem": "Pingentes e escapulários",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-080",
       "pap_reference_id": 80,
-      "title": "Kit Cordão + Pulseira Tijolinho 3mm Masculino Banhados a Ouro",
-      "category": "Kits"
+      "id_mlb": null,
+      "titulo": "Kit Cordão + Pulseira Tijolinho 3mm Masculino Banhados a Ouro",
+      "categoria": "Kits",
+      "categoria_origem": "Kits",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-081",
       "pap_reference_id": 81,
-      "title": "Anel Masculino São Bento Cruz Sagrada Banhado Ouro 18k",
-      "category": "Anéis"
+      "id_mlb": null,
+      "titulo": "Anel Masculino São Bento Cruz Sagrada Banhado Ouro 18k",
+      "categoria": "Anéis",
+      "categoria_origem": "Anéis",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-082",
       "pap_reference_id": 82,
-      "title": "Kit Corrente + Pulseira + Pingente Banhado a Ouro 18K",
-      "category": "Kits"
+      "id_mlb": null,
+      "titulo": "Kit Corrente + Pulseira + Pingente Banhado a Ouro 18K",
+      "categoria": "Kits",
+      "categoria_origem": "Kits",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-077",
       "pap_reference_id": 77,
-      "title": "Pulseira Grumet 13mm Moeda Antiga",
-      "category": "Pulseiras"
+      "id_mlb": null,
+      "titulo": "Pulseira Grumet 13mm Moeda Antiga",
+      "categoria": "Pulseiras",
+      "categoria_origem": "Pulseiras",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-078",
       "pap_reference_id": 78,
-      "title": "Escapulário masculino Nossa Senhora + Jesus Banhado a Ouro 18K",
-      "category": "Pingentes e escapulários"
+      "id_mlb": null,
+      "titulo": "Escapulário masculino Nossa Senhora + Jesus Banhado a Ouro 18K",
+      "categoria": "Pingentes",
+      "categoria_origem": "Pingentes e escapulários",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-079",
       "pap_reference_id": 79,
-      "title": "Anel Masculino Banhado Ouro 18k Pedra Vermelha Granada",
-      "category": "Anéis"
+      "id_mlb": null,
+      "titulo": "Anel Masculino Banhado Ouro 18k Pedra Vermelha Granada",
+      "categoria": "Anéis",
+      "categoria_origem": "Anéis",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-074",
       "pap_reference_id": 74,
-      "title": "Kit Corrente + Pulseira Banhado a Ouro 18K + Pingente Cruz",
-      "category": "Kits"
+      "id_mlb": null,
+      "titulo": "Kit Corrente + Pulseira Banhado a Ouro 18K + Pingente Cruz",
+      "categoria": "Kits",
+      "categoria_origem": "Kits",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-075",
       "pap_reference_id": 75,
-      "title": "Pulseira Masculina Grumet Flat 4mm Banhada a Ouro 18k",
-      "category": "Pulseiras"
+      "id_mlb": null,
+      "titulo": "Pulseira Masculina Grumet Flat 4mm Banhada a Ouro 18k",
+      "categoria": "Pulseiras",
+      "categoria_origem": "Pulseiras",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-076",
       "pap_reference_id": 76,
-      "title": "Pulseira Masculina 13mm Grumet Lacraia Banhada a Ouro 18k",
-      "category": "Pulseiras"
+      "id_mlb": null,
+      "titulo": "Pulseira Masculina 13mm Grumet Lacraia Banhada a Ouro 18k",
+      "categoria": "Pulseiras",
+      "categoria_origem": "Pulseiras",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-071",
       "pap_reference_id": 71,
-      "title": "Pulseira Masculina Grumet Flat 6mm Banhada a Ouro 18K",
-      "category": "Pulseiras"
+      "id_mlb": null,
+      "titulo": "Pulseira Masculina Grumet Flat 6mm Banhada a Ouro 18K",
+      "categoria": "Pulseiras",
+      "categoria_origem": "Pulseiras",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-072",
       "pap_reference_id": 72,
-      "title": "Pulseira bracelete fechado 10 mm banhado",
-      "category": "Pulseiras"
+      "id_mlb": null,
+      "titulo": "Pulseira bracelete fechado 10 mm banhado",
+      "categoria": "Pulseiras",
+      "categoria_origem": "Pulseiras",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-073",
       "pap_reference_id": 73,
-      "title": "Pulseira Masculina Grumet Dupla 13mm + Embalagem Presente",
-      "category": "Pulseiras"
+      "id_mlb": null,
+      "titulo": "Pulseira Masculina Grumet Dupla 13mm + Embalagem Presente",
+      "categoria": "Pulseiras",
+      "categoria_origem": "Pulseiras",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-070",
       "pap_reference_id": 70,
-      "title": "Corrente Piastrine 2 mm com pingente Estrela de Davi",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente Piastrine 2 mm com pingente Estrela de Davi",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-067",
       "pap_reference_id": 67,
-      "title": "Corrente Grumet 2,5 mm — 50 cm",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente Grumet 2,5 mm — 50 cm",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-069",
       "pap_reference_id": 69,
-      "title": "Escapulário Nossa Senhora Aparecida",
-      "category": "Pingentes e escapulários"
+      "id_mlb": null,
+      "titulo": "Escapulário Nossa Senhora Aparecida",
+      "categoria": "Pingentes",
+      "categoria_origem": "Pingentes e escapulários",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-064",
       "pap_reference_id": 64,
-      "title": "Corrente Piastrine 2 mm com pingente Estrela de Davi",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente Piastrine 2 mm com pingente Estrela de Davi",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "DUPLICADO"
     },
     {
+      "id_modavo": "MOD-PAP-061",
       "pap_reference_id": 61,
-      "title": "Corrente Grumet 2,5 mm — 50 cm",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente Grumet 2,5 mm — 50 cm",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "DUPLICADO"
     },
     {
+      "id_modavo": "MOD-PAP-062",
       "pap_reference_id": 62,
-      "title": "Corrente Grumet 2,5 mm — 60 cm",
-      "category": "Correntes e colares"
+      "id_mlb": null,
+      "titulo": "Corrente Grumet 2,5 mm — 60 cm",
+      "categoria": "Correntes",
+      "categoria_origem": "Correntes e colares",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "UNICO"
     },
     {
+      "id_modavo": "MOD-PAP-063",
       "pap_reference_id": 63,
-      "title": "Escapulário Nossa Senhora Aparecida",
-      "category": "Pingentes e escapulários"
+      "id_mlb": null,
+      "titulo": "Escapulário Nossa Senhora Aparecida",
+      "categoria": "Pingentes",
+      "categoria_origem": "Pingentes e escapulários",
+      "link_afiliado_original": null,
+      "exibir_no_piloto": false,
+      "status_unicidade": "DUPLICADO"
     }
-  ],
-  "summary": {
-    "Kits": 5,
-    "Correntes e colares": 12,
-    "Anéis": 4,
-    "Pingentes e escapulários": 6,
-    "Pulseiras": 6
-  },
-  "notes": [
-    "A classificação foi feita pelo tipo principal do produto.",
-    "Corrente com pingente permanece em Correntes e colares.",
-    "Conjuntos com mais de uma peça permanecem em Kits.",
-    "Pingentes e escapulários ficam juntos na categoria Pingentes e escapulários.",
-    "Este arquivo não cria URLs de afiliado nem declara preço, comissão, avaliação ou vendas."
   ]
 }
