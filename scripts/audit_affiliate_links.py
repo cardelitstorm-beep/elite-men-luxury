@@ -124,7 +124,7 @@ def audit_one(row: dict[str, str], timeout: float = 15.0) -> AuditResult:
     except (URLError, TimeoutError, OSError, ValueError) as exc:
         error = f"{type(exc).__name__}: {exc}"
 
-    item_id = extract_item_id(final_url, canonical)
+    item_id = extract_item_id(final_url, canonical, body if "body" in locals() else "")
     expected = base["expected_item_id"]
     if expected and item_id:
         match_status = "SIM" if expected == item_id else "NAO"
@@ -163,9 +163,9 @@ def load_rows(path: Path) -> list[dict[str, str]]:
     unique: list[dict[str, str]] = []
     for row in rows:
         url = (row.get("affiliate_url") or "").strip()
-        if url.casefold() in seen:
+        if url in seen:
             continue
-        seen.add(url.casefold())
+        seen.add(url)
         unique.append(row)
     return unique
 
