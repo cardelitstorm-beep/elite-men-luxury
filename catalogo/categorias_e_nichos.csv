@@ -1,17 +1,31 @@
-categoria,subcategoria,colecao_tags,prioridade,status
-Colares e correntes,Grumet,"grumet;masculino;clássico",alta,estrutura
-Colares e correntes,Lacraia,"lacraia;robusto;masculino",alta,estrutura
-Colares e correntes,Cadeado,"cadeado;urbano;masculino",media,estrutura
-Colares e correntes,Tijolinho,"tijolinho;minimalista;masculino",alta,estrutura
-Colares e correntes,Pitbull,"pitbull;robusto;masculino",media,estrutura
-Pulseiras,Grumet,"grumet;masculino;combinações",alta,estrutura
-Pulseiras,Lacraia,"lacraia;robusto;masculino",alta,estrutura
-Pulseiras,Tijolinho,"tijolinho;minimalista;masculino",alta,estrutura
-Pulseiras,Trevo,"trevo;casual;presente",media,estrutura
-Anéis,Anéis banhados/folheados a ouro,"anel;ouro declarado;masculino",alta,estrutura
-Pingentes,Cruz e símbolos religiosos,"cruz;religioso;presente",media,estrutura
-Pingentes,Face e medalhas,"face;medalha;masculino",media,estrutura
-Pingentes,Ferradura e símbolos,"ferradura;simbolismo;masculino",media,estrutura
-Braceletes,Braceletes banhados/folheados a ouro,"bracelete;ouro declarado;masculino",media,estrutura
-Kits e conjuntos,Colar + pulseira,"kit;conjunto;presenteável",alta,estrutura
-Kits e conjuntos,Corrente + pingente,"kit;conjunto;presenteável",alta,estrutura
+{
+  "taxonomy": {
+    "status": "estrutura",
+    "categoryMapping": {
+      "Colares e correntes": "correntes",
+      "Pulseiras": "pulseiras",
+      "Anéis": "aneis",
+      "Pingentes": "pingentes",
+      "Braceletes": "braceletes",
+      "Kits e conjuntos": null
+    },
+    "items": [
+      { "category": "correntes", "sourceCategory": "Colares e correntes", "subcategory": "Grumet", "tags": ["grumet", "masculino", "clássico"], "priority": "alta", "status": "estrutura" },
+      { "category": "correntes", "sourceCategory": "Colares e correntes", "subcategory": "Lacraia", "tags": ["lacraia", "robusto", "masculino"], "priority": "alta", "status": "estrutura" },
+      { "category": "correntes", "sourceCategory": "Colares e correntes", "subcategory": "Cadeado", "tags": ["cadeado", "urbano", "masculino"], "priority": "media", "status": "estrutura" },
+      { "category": "correntes", "sourceCategory": "Colares e correntes", "subcategory": "Tijolinho", "tags": ["tijolinho", "minimalista", "masculino"], "priority": "alta", "status": "estrutura" },
+      { "category": "correntes", "sourceCategory": "Colares e correntes", "subcategory": "Pitbull", "tags": ["pitbull", "robusto", "masculino"], "priority": "media", "status": "estrutura" },
+      { "category": "pulseiras", "sourceCategory": "Pulseiras", "subcategory": "Grumet", "tags": ["grumet", "masculino", "combinações"], "priority": "alta", "status": "estrutura" },
+      { "category": "pulseiras", "sourceCategory": "Pulseiras", "subcategory": "Lacraia", "tags": ["lacraia", "robusto", "masculino"], "priority": "alta", "status": "estrutura" },
+      { "category": "pulseiras", "sourceCategory": "Pulseiras", "subcategory": "Tijolinho", "tags": ["tijolinho", "minimalista", "masculino"], "priority": "alta", "status": "estrutura" },
+      { "category": "pulseiras", "sourceCategory": "Pulseiras", "subcategory": "Trevo", "tags": ["trevo", "casual", "presente"], "priority": "media", "status": "estrutura" },
+      { "category": "aneis", "sourceCategory": "Anéis", "subcategory": "Anéis banhados/folheados a ouro", "tags": ["anel", "ouro declarado", "masculino"], "priority": "alta", "status": "estrutura" },
+      { "category": "pingentes", "sourceCategory": "Pingentes", "subcategory": "Cruz e símbolos religiosos", "tags": ["cruz", "religioso", "presente"], "priority": "media", "status": "estrutura" },
+      { "category": "pingentes", "sourceCategory": "Pingentes", "subcategory": "Face e medalhas", "tags": ["face", "medalha", "masculino"], "priority": "media", "status": "estrutura" },
+      { "category": "pingentes", "sourceCategory": "Pingentes", "subcategory": "Ferradura e símbolos", "tags": ["ferradura", "simbolismo", "masculino"], "priority": "media", "status": "estrutura" },
+      { "category": "braceletes", "sourceCategory": "Braceletes", "subcategory": "Braceletes banhados/folheados a ouro", "tags": ["bracelete", "ouro declarado", "masculino"], "priority": "media", "status": "estrutura" },
+      { "category": "kits_e_conjuntos", "sourceCategory": "Kits e conjuntos", "subcategory": "Colar + pulseira", "tags": ["kit", "conjunto", "presenteável"], "priority": "alta", "status": "estrutura", "requiresSchemaExtension": true },
+      { "category": "kits_e_conjuntos", "sourceCategory": "Kits e conjuntos", "subcategory": "Corrente + pingente", "tags": ["kit", "conjunto", "presenteável"], "priority": "alta", "status": "estrutura", "requiresSchemaExtension": true }
+    ]
+  }
+}
