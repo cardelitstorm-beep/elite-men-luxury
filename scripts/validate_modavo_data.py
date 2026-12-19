@@ -11,7 +11,7 @@ PUBLIC = ROOT / "public/catalogo-publico.json"
 ROOT_CATALOG = ROOT / "catalogo-publico.json"
 PUBLIC_HTML = ROOT / "public/index.html"
 ROOT_HTML = ROOT / "index.html"
-SHORT_URL = re.compile(r"^https://meli\\.la/[A-Za-z0-9]+$", re.I)
+SHORT_URL = re.compile(r"^https://meli\.la/[A-Za-z0-9]+$", re.I)
 
 
 def main():
