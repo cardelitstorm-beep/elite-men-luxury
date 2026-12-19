@@ -42,12 +42,29 @@ jobs:
           root_catalog = json.loads(Path("catalogo-publico.json").read_text(encoding="utf-8"))
           public_catalog = json.loads(Path("public/catalogo-publico.json").read_text(encoding="utf-8"))
           assert root_catalog == public_catalog, "Catálogo da raiz e public/ precisam estar sincronizados"
+          import math
           products = root_catalog.get("products", [])
           assert isinstance(products, list), "products precisa ser uma lista"
+          minimum = root_catalog.get("minimumCommission", 12)
+          assert isinstance(minimum, (int, float)) and not isinstance(minimum, bool) and math.isfinite(minimum) and minimum >= 12, "Comissão mínima precisa ser numérica e >= 12%"
+          seen_ids, seen_links = set(), set()
+          allowed_categories = {"Correntes e Cordões", "Pulseiras", "Anéis", "Pingentes e Escapulários", "Braceletes"}
           for index, product in enumerate(products):
               assert str(product.get("title", "")).strip(), f"Produto {index}: título ausente"
-              link = product.get("affiliate_url") or product.get("url") or ""
+              item_id = str(product.get("item_id") or product.get("id") or "").strip().upper()
+              assert item_id, f"Produto {index}: ID do anúncio ausente"
+              assert item_id not in seen_ids, f"Produto {index}: ID duplicado"
+              seen_ids.add(item_id)
+              link = str(product.get("affiliate_url") or product.get("url") or "").strip()
               assert link.startswith("https://meli.la/"), f"Produto {index}: link afiliado inválido"
+              assert link not in seen_links, f"Produto {index}: link afiliado duplicado"
+              seen_links.add(link)
+              assert product.get("affiliateLinkValidated") is True, f"Produto {index}: destino afiliado sem validação comprovada"
+              commission = product.get("commissionPercent")
+              assert isinstance(commission, (int, float)) and not isinstance(commission, bool) and math.isfinite(commission) and commission >= minimum, f"Produto {index}: comissão abaixo do mínimo ou não comprovada"
+              image = str(product.get("image_url") or product.get("imageUrl") or "").strip()
+              assert image.startswith("https://"), f"Produto {index}: imagem HTTPS ausente"
+              assert str(product.get("category") or "").strip() in allowed_categories, f"Produto {index}: categoria inválida"
 
           print(f"MODAVO HTML/catalog validated. Products available: {len(products)}")
           PY
