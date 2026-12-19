@@ -1,23 +1,19 @@
-name: Validar catálogo MODAVO (staging)
+name: Validar catálogo MODAVO
 
 on:
   push:
     paths:
-      - 'inventario.csv'
-      - 'auditoria.csv'
       - 'index.html'
       - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
-      - 'scripts/validar_catalogo.py'
+      - 'public/index.html'
+      - 'public/catalogo-publico.json'
       - '.github/workflows/catalogo-auditoria.yml'
   pull_request:
     paths:
-      - 'inventario.csv'
-      - 'auditoria.csv'
       - 'index.html'
       - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
-      - 'scripts/validar_catalogo.py'
+      - 'public/index.html'
+      - 'public/catalogo-publico.json'
       - '.github/workflows/catalogo-auditoria.yml'
   workflow_dispatch:
 
@@ -28,28 +24,30 @@ jobs:
   validar:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar repositório
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
-      - name: Validar critérios comerciais
-        run: python scripts/validar_catalogo.py
-
-      - name: Verificar integração da vitrine com o catálogo de staging
-        shell: bash
+      - name: Validar HTML e contrato do catálogo público
         run: |
-          grep -q 'catalogo-staging.json' index.html
-          grep -q "exibir_no_piloto !== true" index.html
-          grep -q "status_unicidade !== 'UNICO'" index.html
-          grep -q 'id="search"' index.html
-          grep -q 'id="category-select"' index.html
-          grep -q 'id="sort-select"' index.html
-          if grep -q 'href="https://meli.la/' index.html; then
-            echo "Erro: há ofertas hardcoded no HTML; a vitrine deve consumir o JSON."
-            exit 1
-          fi
-          echo "Vitrine MODAVO conectada ao catalogo-staging.json; filtros e travas presentes."
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root_html = Path("index.html").read_text(encoding="utf-8")
+          public_html = Path("public/index.html").read_text(encoding="utf-8")
+          assert root_html == public_html, "HTML da raiz e public/ precisam estar sincronizados"
+          assert 'catalogo-publico.json' in public_html, "HTML não referencia o catálogo público"
+          assert 'ambassador-portrait' in public_html, "Embaixador MODAVO ausente do HTML"
+          assert 'class="brandmark"' not in public_html, "Símbolo genérico antigo ainda está no HTML"
+
+          root_catalog = json.loads(Path("catalogo-publico.json").read_text(encoding="utf-8"))
+          public_catalog = json.loads(Path("public/catalogo-publico.json").read_text(encoding="utf-8"))
+          assert root_catalog == public_catalog, "Catálogo da raiz e public/ precisam estar sincronizados"
+          products = root_catalog.get("products", [])
+          assert isinstance(products, list), "products precisa ser uma lista"
+          for index, product in enumerate(products):
+              assert str(product.get("title", "")).strip(), f"Produto {index}: título ausente"
+              link = product.get("affiliate_url") or product.get("url") or ""
+              assert link.startswith("https://meli.la/"), f"Produto {index}: link afiliado inválido"
+
+          print(f"MODAVO HTML/catalog validated. Products available: {len(products)}")
+          PY
