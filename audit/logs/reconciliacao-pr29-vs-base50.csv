@@ -1,0 +1,8 @@
+catalogo_pr_id,legacy_id_seed,source_id_base50,link_afiliado,titulo_catalogo,status_reconciliacao,observacao
+001,R001,05,https://meli.la/2hyXYX7,"Pulseira Masculina Grumet Flat 4mm Banhada a Ouro 18k",CORRESPONDENCIA_EXATA_URL_TITULO,"Link e título coincidem literalmente com source_id 05 da base 50."
+012,R012,06,https://meli.la/1syQ857,"Pulseira Masculina 13mm Grumet Lacraia Banhada a Ouro 18k",CORRESPONDENCIA_EXATA_URL_TITULO,"Link e título coincidem literalmente com source_id 06 da base 50."
+015,R015,45,https://meli.la/1WdP6kT,"Kit Corrente Cadeado 8mm 60cm + Pingente Face Cristo + Pulseira",CORRESPONDENCIA_EXATA_URL_TITULO,"Link e título coincidem literalmente com source_id 45 da base 50."
+028,R028,16,https://meli.la/2TrCCn1,"Kit Completo Colar + Pulseira + Pingente 4mm Banhado a Ouro",CORRESPONDENCIA_EXATA_URL_TITULO,"Link e título coincidem literalmente com source_id 16 da base 50."
+029,R029,10,https://meli.la/2bpvuD3,"Kit Cordão + Pulseira Tijolinho 3mm Masculino Banhados a Ouro",CORRESPONDENCIA_EXATA_URL_TITULO,"Link e título coincidem literalmente com source_id 10 da base 50."
+030,R030,,https://meli.la/275crba,"Corrente Colar Masculino + Cruz Banhada a Ouro 18k",PENDENTE_NAO_CONSTA_BASE50,"Está no inventário e seed legados da main, mas não aparece nos 50 links recebidos."
+035,R035,,https://meli.la/1AsohAs,"Corrente Tijolinho 6mm 70cm + Pingente Pepita Banhado a Ouro Dourado",PENDENTE_NAO_CONSTA_BASE50,"Está no inventário e seed legados da main, mas não aparece nos 50 links recebidos."

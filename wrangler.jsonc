@@ -3,7 +3,9 @@
   "name": "elite-men-luxury",
   "compatibility_date": "2026-12-14",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   },
-  "previews": {}
+  "previews": {},
+  "main": "./workers/modavo-reader.js"
 }
