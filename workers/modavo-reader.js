@@ -63,6 +63,15 @@ async function resolveAffiliateLink(original) {
   }
   return { status: "FALHA", reason: "LIMITE_DE_REDIRECTS_EXCEDIDO" };
 }
+async function saveResult(record, result, env) {
+  if (env.RESULTS_KV) {
+    await env.RESULTS_KV.put(`read:${record.source_id || record.affiliate_link}`, JSON.stringify(result));
+    result.persistido_kv = true;
+  } else {
+    result.persistido_kv = false;
+  }
+  return result;
+}
 async function readOne(record, env) {
   const resolved = await resolveAffiliateLink(record.affiliate_link);
   const result = {
@@ -77,12 +86,12 @@ async function readOne(record, env) {
     reason: resolved.reason || null,
     http_status: resolved.http_status || null
   };
-  if (resolved.status !== "RESOLVIDO") return result;
+  if (resolved.status !== "RESOLVIDO") return saveResult(record, result, env);
   const mlb = extractMlb(resolved.final_url);
   if (!mlb) {
     result.status_resolucao = "FALHA";
     result.reason = "MLB_NAO_ENCONTRADO_NA_URL_FINAL";
-    return result;
+    return saveResult(record, result, env);
   }
   result.mlb_confirmado = mlb;
   let apiResponse;
@@ -95,19 +104,19 @@ async function readOne(record, env) {
     result.status_resolucao = "FALHA";
     result.reason = "ERRO_API_PUBLICA";
     result.api_error = String(error).slice(0, 240);
-    return result;
+    return saveResult(record, result, env);
   }
   if ([403, 429, 451].includes(apiResponse.status)) {
     result.status_resolucao = "BLOQUEIO";
     result.http_status = apiResponse.status;
     result.reason = "API_PUBLICA_BLOQUEOU";
-    return result;
+    return saveResult(record, result, env);
   }
   if (!apiResponse.ok) {
     result.status_resolucao = "FALHA";
     result.http_status = apiResponse.status;
     result.reason = "API_PUBLICA_RETORNOU_ERRO";
-    return result;
+    return saveResult(record, result, env);
   }
   const item = await apiResponse.json();
   result.dados_api = {
@@ -124,13 +133,7 @@ async function readOne(record, env) {
     last_updated: item.last_updated || null
   };
   result.status_resolucao = "SUCESSO";
-  if (env.RESULTS_KV) {
-    await env.RESULTS_KV.put(`read:${record.source_id || record.affiliate_link}`, JSON.stringify(result));
-    result.persistido_kv = true;
-  } else {
-    result.persistido_kv = false;
-  }
-  return result;
+  return saveResult(record, result, env);
 }
 
 export default {
