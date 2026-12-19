@@ -1,9 +1,17 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const response = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
-const cors = (res) => {
+const cors = (request, env, res) => {
+  const origin = request.headers.get("Origin");
+  const allowedOrigins = (env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean);
   const h = new Headers(res.headers);
-  h.set("access-control-allow-origin", "*");
-  h.set("access-control-allow-methods", "GET,POST,PUT,DELETE,OPTIONS");
+  if (origin && allowedOrigins.includes(origin)) {
+    h.set("access-control-allow-origin", origin);
+    h.set("vary", "Origin");
+  }
+  h.set("access-control-allow-methods", "GET,POST,PUT,OPTIONS");
   h.set("access-control-allow-headers", "content-type,authorization");
   return new Response(res.body, { status: res.status, headers: h });
 };
@@ -16,11 +24,11 @@ const MARKETPLACES = new Set(["mercado_livre", "shopee", "amazon"]);
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+    if (request.method === "OPTIONS") return cors(request, env, new Response(null, { status: 204 }));
     try {
       if (url.pathname === "/api/health" && request.method === "GET") {
         const result = await env.MODAVO_DB.prepare("SELECT 1 AS ok").first();
-        return cors(response({ status: result?.ok === 1 ? "ok" : "error", database: "D1" }, result?.ok === 1 ? 200 : 503));
+        return cors(request, env, response({ status: result?.ok === 1 ? "ok" : "error", database: "D1" }, result?.ok === 1 ? 200 : 503));
       }
 
       if (url.pathname === "/api/products" && request.method === "GET") {
