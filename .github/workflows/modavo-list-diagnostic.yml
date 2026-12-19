@@ -24,7 +24,7 @@ jobs:
           python - <<'PY'
           import os, json, csv, re
           from urllib.parse import urlparse, urljoin
-          from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
           from urllib.error import HTTPError, URLError
           from html.parser import HTMLParser
 
@@ -56,6 +56,19 @@ jobs:
                   return None
               match = MLB_URL_PATTERN.search(str(url_value))
               return f'MLB{match.group(1)}' if match else None
+
+          def extract_image_url(image_value):
+              if isinstance(image_value, str):
+                  return image_value or None
+              if isinstance(image_value, list):
+                  for item in image_value:
+                      found = extract_image_url(item)
+                      if found:
+                          return found
+                  return None
+              if isinstance(image_value, dict):
+                  return image_value.get("url") or image_value.get("contentUrl") or None
+              return None
 
           class PageParser(HTMLParser):
               def __init__(self):
@@ -195,7 +208,7 @@ jobs:
                   report["notes"].append("Nenhum objeto Product JSON-LD foi encontrado no HTML recebido.")
           except HTTPError as e:
               report["http_status"] = e.code
-              report["final_url"] = e.geturl()
+              report["final_url"] = e.filename or e.geturl() or report["final_url"]
               msg = "HTTPError: " + str(e)
               report["error"] = msg
               report["errors"].append(msg)
@@ -218,9 +231,7 @@ jobs:
               if report['product_candidates']:
                   for i, p in enumerate(report['product_candidates'], 1):
                       preco = extract_price(p.get('offers'))
-                      img = p.get('image')
-                      if isinstance(img, list):
-                          img = img[0] if img else None
+                      img = extract_image_url(p.get('image'))
                       mlb_id = p.get('id_mlb') or extract_conservative_mlb(p.get('url'))
                       w.writerow({
                           'item_lista': i,
