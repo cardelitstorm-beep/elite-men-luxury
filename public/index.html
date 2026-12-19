@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102A56">
+  <meta name="theme-color" content="#080807">
   <meta name="description" content="MODAVO — joias masculinas, curadoria de estilo e escolhas com personalidade.">
-  <title>MODAVO | Sua presença merece joias à altura.</title>
+  <title>MODAVO | Curadoria Premium de Joias Masculinas</title>
   <style>
-    :root{color-scheme:light;--blue:#2457D6;--navy:#102A56;--ink:#172B4D;--sky:#A9C8FF;--paper:#FAF8F3;--white:#fff;--muted:#63718A;--line:#E3E9F2;--soft:#F1F5FC;--shadow:0 18px 50px rgba(16,42,86,.10)}
+    :root{color-scheme:light;--blue:#C69B31;--navy:#090806;--ink:#17150F;--sky:#E7C86C;--paper:#F5F0E4;--white:#fff;--muted:#6B6252;--line:#E6D8B2;--soft:#FBF8EF;--shadow:0 18px 50px rgba(0,0,0,.12)}
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
     body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
@@ -84,7 +84,23 @@
     @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:18px}.hero-art{min-height:260px;order:2}.hero-copy{order:1;text-align:center}.hero p{margin-left:auto;margin-right:auto}.emblem{width:230px}.orbit{width:270px;height:270px}.categories{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.benefits{grid-template-columns:1fr}.navlinks{gap:14px}}
     @media(max-width:520px){.wrap{width:min(100% - 30px,1160px)}.nav{min-height:70px}.brandname{font-size:17px}.brandtag{font-size:8px}.navlinks a:not(.navcta){display:none}.hero{padding:55px 0 48px}.hero-art{min-height:225px}.emblem{width:195px}.orbit{width:230px;height:230px}.trustgrid{grid-template-columns:1fr;gap:14px;padding:20px 0}.trustgrid>div{display:flex;justify-content:space-between;gap:10px;text-align:left}.trust span{text-align:right}.categories{grid-template-columns:repeat(2,1fr)}section{padding:55px 0}.catalog-tools{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.product{min-height:0}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-  </style>
+  
+/* MODAVO black & gold — visual correction */
+.topline{background:linear-gradient(90deg,#090806,#17150F,#C69B31,#E7C86C)}
+header{background:rgba(9,8,6,.97);color:#fff}
+.navcta,.navlinks .navcta{background:#C62828;color:#fff;border-color:#C62828}
+a:hover,.navlinks a:hover{color:#C69B31}
+.hero{background:linear-gradient(135deg,#090806 0%,#17150F 58%,#3A2A08 100%);color:#F5F0E4}
+.hero h1,.hero h2,.hero p{color:inherit}
+.ambassador-halo{border-color:rgba(198,155,49,.42);background:radial-gradient(circle,rgba(198,155,49,.20),rgba(9,8,6,0) 72%)}
+.section-title,.category-title,.product-title{color:#17150F}
+.category-card,.product-card,.collection-card{border-color:#E6D8B2}
+.category-card:hover,.product-card:hover,.collection-card:hover{border-color:#C69B31}
+button:not(.menu-toggle),.button,.btn,.cta{background:#C62828;color:#fff}
+button:not(.menu-toggle):hover,.button:hover,.btn:hover,.cta:hover{background:#991B1B;color:#fff}
+footer{background:#090806;color:#F5F0E4}
+
+</style>
 
   <style id="modavo-black-gold">
     :root{color-scheme:dark;--blue:#D6B34A;--navy:#080807;--ink:#F5F0E4;--sky:#F0D887;--paper:#080807;--white:#FFFDF7;--muted:#BDB5A2;--line:#4A3B19;--soft:#11100D;--shadow:0 18px 50px rgba(214,179,74,.12)}
@@ -116,13 +132,64 @@
     @media(max-width:800px){.menu-toggle{display:inline-flex}.nav{position:relative}.navlinks{display:none;position:absolute;top:calc(100% - 1px);left:0;right:0;padding:16px;background:#090806;border:1px solid #57451B;border-radius:0 0 14px 14px;flex-direction:column;align-items:stretch;gap:14px}.navlinks.is-open{display:flex}.navlinks a{padding:8px 6px}.navlinks a:not(.navcta){display:block}}
     @media(max-width:520px){.navcta{font-size:10px;padding:9px 11px}}
   </style>
+<style id="modavo-ambassador-premium">
+:root{--modavo-black:#080807;--modavo-gold:#d6b34a;--modavo-cream:#f5f0e4}
+body{background:var(--modavo-black);color:var(--modavo-cream)}
+.brandmark{display:none!important}
+.brandname{color:var(--modavo-gold)!important;letter-spacing:.2em}
+.brandtag{color:#c9b77e!important}
+.ambassador-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:390px;overflow:visible}
+.ambassador-halo{position:absolute;width:min(78%,330px);aspect-ratio:1;border:1px solid rgba(214,179,74,.45);border-radius:50%;box-shadow:0 0 55px rgba(214,179,74,.12),inset 0 0 40px rgba(214,179,74,.08)}
+.ambassador-portrait{position:relative;z-index:1;width:min(100%,360px);height:auto;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+.ambassador-caption{position:absolute;bottom:3px;z-index:2;color:var(--modavo-gold);font-size:10px;font-weight:800;letter-spacing:.28em}
+.emblem-m,.product-symbol{display:none!important}
+.hero{background:radial-gradient(ellipse at 75% 45%,rgba(128,94,30,.13),transparent 42%),#080807}
+.button,.navcta,.product-link,.list-cta{border-color:var(--modavo-gold)!important}
+.catalog-empty{border:1px solid rgba(214,179,74,.3);border-radius:14px;padding:24px;background:#11100c}
+@media(max-width:768px){.ambassador-stage{min-height:300px;margin:0 auto 18px}.ambassador-portrait{width:min(88%,300px)}.ambassador-caption{bottom:0}.hero-grid{gap:8px}.brandname{letter-spacing:.14em}}
+@media(prefers-reduced-motion:reduce){.ambassador-portrait{filter:none}}
+</style>
+
+<style id="modavo-vitrine-fine-tuning">
+/* Ajustes finos de vitrine: prioriza produtos, leitura e responsividade. */
+.hero{padding:38px 0 34px}
+.hero-grid{grid-template-columns:1.15fr .85fr;gap:30px}
+.hero-copy{max-width:620px}
+h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-1.7px;line-height:1.08}
+.hero p{font-size:15px;max-width:470px}
+.ambassador-stage{min-height:285px}
+.ambassador-portrait{width:min(100%,270px)}
+.ambassador-halo{width:min(78%,250px)}
+.ambassador-caption{font-size:9px;letter-spacing:.2em}
+.categories{gap:10px}
+.category{min-height:94px;border-radius:12px;padding:14px 10px}
+.catalog{padding-top:52px}
+.catalog .sectionhead{margin-bottom:26px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.product{min-height:0;border:1px solid #e7dfca;border-radius:13px;background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.product-top{height:205px;background:#fff!important;display:flex;align-items:center;justify-content:center;padding:8px}
+.product-top img{width:100%;height:100%;object-fit:contain;padding:4px!important}
+.product-body{padding:14px;background:#fff}
+.product-kicker{color:#8a6a18;font-size:9px;letter-spacing:.9px}
+.product h3{margin:7px 0;color:#181510;font-size:14px;line-height:1.35}
+.price{color:#665b45;font-size:12px;margin:3px 0 12px}
+.product-link{background:#c62828!important;color:#fff!important;border:0!important;border-radius:7px;padding:11px 8px;font-size:10px;letter-spacing:.35px}
+.product-link:hover,.product-link:focus-visible{background:#991b1b!important;color:#fff!important}
+.catalog-tools{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.catalog-tools input,.catalog-tools select{border-radius:9px}
+.catalog-status{margin-bottom:16px}
+.catalog-empty{background:#11100c;color:#e6d8b2}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-top{height:180px}.hero-grid{gap:20px}}
+@media(max-width:700px){.hero{padding:30px 0 26px}.hero-grid{grid-template-columns:1fr;gap:12px}.hero-copy{order:1;text-align:center;margin:auto}.hero p{margin-left:auto;margin-right:auto}.hero-art{order:2;min-height:205px;margin:0 auto}.ambassador-stage{min-height:205px}.ambassador-portrait{width:min(82%,205px)}.ambassador-halo{width:170px}.ambassador-caption{bottom:0}h1{font-size:clamp(30px,8vw,40px);letter-spacing:-1px}.button{padding:12px 16px;font-size:10px}.catalog-tools{grid-template-columns:1fr 1fr}.catalog-tools input{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-top{height:155px}.product-body{padding:11px}.product h3{font-size:13px}.product-link{font-size:9px;padding:10px 6px}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.grid{gap:8px}.product-top{height:130px}.product-body{padding:9px}.product h3{font-size:12px}.product-link{font-size:8px}}
+</style>
+
 </head>
 <body>
   <div class="topline" aria-hidden="true"></div>
   <header>
     <div class="wrap nav">
       <a class="brand" href="#inicio" aria-label="MODAVO — início">
-        <span class="brandmark" aria-hidden="true">M</span>
         <span><span class="brandname">MODAVO</span><span class="brandtag">Estilo com personalidade</span></span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu ☰</button>
@@ -138,9 +205,46 @@
   <main id="inicio">
     <section class="hero">
       <div class="wrap hero-grid">
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit"></div>
-          <div class="emblem"><div class="emblem-inner"><div class="emblem-m">M</div></div></div>
+        <div class="hero-art ambassador-stage" aria-label="Embaixador MODAVO">
+          <div class="ambassador-halo"></div>
+          <svg class="ambassador-portrait" viewBox="0 0 360 430" role="img" aria-labelledby="ambassador-title ambassador-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="ambassador-title">Embaixador MODAVO</title><desc id="ambassador-desc">Personagem masculino em estilo cartoon, de terno azul-marinho e luvas brancas, apresentando uma corrente dourada.</desc>
+<defs>
+ <linearGradient id="suit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263e63"/><stop offset=".55" stop-color="#10213b"/><stop offset="1" stop-color="#071323"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd5ad"/><stop offset=".65" stop-color="#e8a879"/><stop offset="1" stop-color="#b96f4d"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".45" stop-color="#d5a83e"/><stop offset="1" stop-color="#8b611b"/></linearGradient>
+ <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#75452b"/><stop offset="1" stop-color="#382319"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<ellipse cx="181" cy="404" rx="126" ry="15" fill="#000" opacity=".5" filter="url(#shadow)"/>
+<path d="M76 399Q80 311 112 281L151 263H215L253 281Q286 316 292 399Z" fill="url(#suit)" stroke="#d2ad58" stroke-opacity=".65" stroke-width="2"/>
+<path d="M145 266L181 315L216 266L199 399H162Z" fill="#f5eee0"/>
+<path d="M147 266L181 315L163 344L132 281Z M215 266L181 315L199 344L231 281Z" fill="#172d4d" stroke="#b58b3d" stroke-width="1.5"/>
+<path d="M165 344L181 316L197 344L190 399H172Z" fill="#b58b3d"/>
+<path d="M165 345L181 365L197 345L192 399H170Z" fill="#0b1728"/>
+<path d="M146 268Q181 286 216 268L210 244H152Z" fill="url(#skin)"/>
+<ellipse cx="181" cy="159" rx="83" ry="98" fill="url(#skin)" stroke="#9d5e43" stroke-width="2"/>
+<path d="M99 145Q91 68 158 54Q229 35 260 99Q270 122 258 153L245 124Q231 99 208 92Q166 112 119 102L111 153Z" fill="url(#hair)" stroke="#392318" stroke-width="3"/>
+<path d="M113 122Q130 82 175 81Q221 75 247 112" fill="none" stroke="#a46b43" stroke-width="7" stroke-linecap="round"/>
+<path d="M129 153Q146 143 160 151M202 151Q219 142 234 153" fill="none" stroke="#583a2b" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="146" cy="166" rx="8" ry="10" fill="#fff"/><ellipse cx="216" cy="166" rx="8" ry="10" fill="#fff"/>
+<circle cx="148" cy="168" r="4.5" fill="#3b3028"/><circle cx="214" cy="168" r="4.5" fill="#3b3028"/>
+<path d="M181 165L172 196Q181 204 193 196" fill="none" stroke="#b87554" stroke-width="4" stroke-linecap="round"/>
+<path d="M151 218Q181 239 212 216Q200 250 181 249Q161 247 151 218Z" fill="#fff7ed" stroke="#a85d4b" stroke-width="2"/>
+<path d="M158 222Q181 232 205 221" fill="none" stroke="#9e5544" stroke-width="2"/>
+<path d="M107 176Q100 194 116 209M255 176Q263 194 247 209" fill="none" stroke="#c17c58" stroke-width="8" stroke-linecap="round"/>
+<path d="M144 280Q181 300 218 280" fill="none" stroke="url(#gold)" stroke-width="5"/>
+<path d="M150 286Q181 318 212 286" fill="none" stroke="url(#gold)" stroke-width="4"/>
+<path d="M181 310L191 321L181 337L171 321Z" fill="url(#gold)" stroke="#fff0a8" stroke-width="2"/>
+<path d="M80 319Q54 296 41 279Q32 265 42 256Q53 248 64 261L97 291Q111 300 124 302" fill="url(#skin)" stroke="#a96b4d" stroke-width="3"/>
+<path d="M37 260Q23 246 31 237Q41 229 52 241L68 256Q77 265 68 275Q58 284 49 273Z" fill="#fff" stroke="#c8c8c8" stroke-width="2"/>
+<path d="M282 318Q302 296 319 278Q330 266 340 277Q347 288 333 302L300 335Q286 348 270 342" fill="url(#skin)" stroke="#a96b4d" stroke-width="3"/>
+<path d="M322 276Q332 259 345 267Q355 277 344 289L331 305Q320 313 312 302Q305 292 322 276Z" fill="#fff" stroke="#c8c8c8" stroke-width="2"/>
+<path d="M48 357Q91 333 119 350L136 378Q102 395 65 385Z" fill="#fff" stroke="#c8c8c8" stroke-width="2"/>
+<path d="M244 355Q276 332 310 350L295 385Q264 396 230 378Z" fill="#fff" stroke="#c8c8c8" stroke-width="2"/>
+<path d="M95 386H267" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+</svg>
+          <span class="ambassador-caption">EMBAIXADOR MODAVO</span>
         </div>
         <div class="hero-copy">
           <div class="eyebrow">Joias masculinas · Curadoria MODAVO</div>
@@ -171,7 +275,7 @@
           <a class="category" href="#colecao"><b>Pulseiras</b><span>Estilo no pulso</span></a>
           <a class="category" href="#colecao"><b>Braceletes</b><span>Personalidade marcante</span></a>
           <a class="category" href="#colecao"><b>Anéis</b><span>Um toque só seu</span></a>
-          <a class="category" href="#colecao"><b>Pingentes</b><span>Significado e expressão</span></a>
+          <a class="category" href="#colecao"><b>Pingentes e escapulários</b><span>Significado e expressão</span></a>
         </div>
       </div>
     </section>
@@ -189,12 +293,11 @@
           <label class="sr-only" for="category-filter">Filtrar categoria</label>
           <select id="category-filter">
             <option value="">Todas as categorias</option>
-            <option>Colares e correntes</option>
+            <option>Correntes e Cordões</option>
             <option>Pulseiras</option>
             <option>Anéis</option>
-            <option>Pingentes</option>
-            <option>Kits e conjuntos</option>
-            <option>Acessórios</option>
+            <option>Pingentes e Escapulários</option>
+            <option>Braceletes</option>
           </select>
           <label class="sr-only" for="product-sort">Ordenar produtos</label>
           <select id="product-sort" aria-label="Ordenar produtos">
@@ -284,12 +387,12 @@
 
       function categoryOf(title) {
         const value = title.toLocaleLowerCase('pt-BR');
-        if (/kit|conjunto/.test(value)) return 'Kits e conjuntos';
-        if (/pulseira|bracelete/.test(value)) return 'Pulseiras';
+        if (/bracelete/.test(value)) return 'Braceletes';
+        if (/pulseira/.test(value)) return 'Pulseiras';
         if (/anel/.test(value)) return 'Anéis';
-        if (/pingente|escapulário/.test(value)) return 'Pingentes';
-        if (/corrente|colar|cordão|cordao/.test(value)) return 'Colares e correntes';
-        return 'Acessórios';
+        if (/pingente|escapulário/.test(value)) return 'Pingentes e Escapulários';
+        if (/corrente|colar|cordão|cordao/.test(value)) return 'Correntes e Cordões';
+        return '';
       }
 
       function money(value) {
@@ -313,7 +416,7 @@
         });
         grid.innerHTML = visible.map(product => `
           <article class="product">
-            <div class="product-top" aria-hidden="true"><span class="product-symbol">M</span></div>
+            <div class="product-top"><img src="${safe(product.image)}" alt="${safe(product.title)}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:12px"></div>
             <div class="product-body">
               <span class="product-kicker">${safe(product.category)}</span>
               <h3>${safe(product.title)}</h3>
@@ -330,25 +433,20 @@
           const response = await fetch(INVENTORY_URL, {cache:'no-store'});
           if (!response.ok) throw new Error('HTTP ' + response.status);
           const catalog = await response.json();
-          const rows = Array.isArray(catalog) ? catalog : (catalog.products || []);
+          const rows = Array.isArray(catalog) ? catalog : (catalog.publicationState?.products || catalog.products || []);
           const seen = new Set();
-          const allowedCategories = new Set(['Colares e correntes', 'Pulseiras', 'Anéis', 'Pingentes', 'Kits e conjuntos', 'Acessórios']);
+          const allowedCategories = new Set(['Correntes e Cordões', 'Pulseiras', 'Anéis', 'Pingentes e Escapulários', 'Braceletes']);
+          const minimumCommission = Number(catalog.minimumCommission ?? 12);
           products = rows.filter(row => {
-            const price = money(row.price);
-            const papApproval = row.pap_approval || {};
-            const papApproved = papApproval.source === 'PAP'
-              && papApproval.meta_key === '_modavo_publicacao_aprovada'
-              && String(papApproval.meta_value || '') === '1'
-              && /^\d+$/.test(String(papApproval.pap_id || '').trim())
-              && Boolean(String(papApproval.verified_at || '').trim())
-              && Boolean(String(papApproval.evidence_ref || '').trim());
             const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
-            const sourceTitle = String(row.title || '').trim();
-            const validProduct = Boolean(sourceTitle);
-            const itemId = String(row.item_id || '').trim().toUpperCase();
-            const variation = String(row.variation_id || row.variant_id || '').trim().toLowerCase();
-            const duplicateKey = itemId ? itemId + '::' + variation : String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!papApproved || !validLink || !validProduct || (price !== null && price < 80) || seen.has(duplicateKey)) return false;
+            const validProduct = Boolean(String(row.title || '').trim());
+            const itemId = String(row.item_id || row.id || '').trim().toUpperCase();
+            const commission = Number(row.commissionPercent);
+            const imageUrl = String(row.image_url || row.imageUrl || '').trim();
+            const validImage = /^https:\/\//i.test(imageUrl);
+            const duplicateKey = itemId || String(row.affiliate_url || row.url || '').trim().toLowerCase();
+            if (!validLink || !validProduct || !itemId ||
+                !validImage || seen.has(duplicateKey)) return false;
             seen.add(duplicateKey);
             return true;
           }).map(row => {
@@ -356,15 +454,17 @@
             const seoTitle = String(row.seo_title || '').trim();
             const inferred = categoryOf(seoTitle || sourceTitle);
             const savedCategory = String(row.category || '').trim();
-            const finalCategory = inferred !== 'Acessórios' ? inferred : (allowedCategories.has(savedCategory) ? savedCategory : 'Acessórios');
+            const finalCategory = allowedCategories.has(inferred) ? inferred : savedCategory;
             return {
+              id: String(row.item_id || row.id).trim(),
               title: seoTitle || sourceTitle,
               sourceTitle,
               url: row.affiliate_url || row.url,
-              price: money(row.price),
+              image: String(row.image_url || row.imageUrl).trim(),
+              commissionPercent: row.commissionPercent == null || row.commissionPercent === '' ? null : Number(row.commissionPercent),
               category: finalCategory
             };
-          });
+          }).filter(product => allowedCategories.has(product.category));
           render();
         } catch (error) {
           status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';

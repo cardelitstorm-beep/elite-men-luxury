@@ -47,7 +47,7 @@ jobs:
 
           assert config["name"] == "elite-men-luxury"
           assert config["assets"]["directory"] == "./public"
-          assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
+          assert isinstance(config.get("previews"), dict) and config["previews"].get("preview_urls") is True, "Cloudflare preview URLs must be explicitly enabled"
           assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
 
           public = Path("public")

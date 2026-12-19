@@ -1,0 +1,86 @@
+name: Validate MODAVO D1 schema
+on:
+  pull_request:
+    paths:
+      - 'db/migrations/**'
+      - 'db/README.md'
+      - '.github/workflows/validate-d1-schema.yml'
+  push:
+    branches:
+      - main
+      - fix/modavo-premium-ambassador-html
+    paths:
+      - 'db/migrations/**'
+      - 'db/README.md'
+      - '.github/workflows/validate-d1-schema.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite-migration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Apply migration and verify schema using SQLite
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          sql = Path("db/migrations/0001_core_multi_marketplace.sql").read_text(encoding="utf-8")
+          db = sqlite3.connect(":memory:")
+          db.executescript(sql)
+
+          expected_tables = {
+              "marketplaces", "categories", "products", "offers",
+              "offer_media", "affiliate_click_events", "marketplace_sales_reports"
+          }
+          actual_tables = {
+              row[0] for row in db.execute(
+                  "SELECT name FROM sqlite_master WHERE type='table'"
+              )
+          }
+          missing = expected_tables - actual_tables
+          assert not missing, f"Missing tables: {sorted(missing)}"
+
+          channels = dict(db.execute(
+              "SELECT marketplace_id, enabled FROM marketplaces"
+          ))
+          assert channels == {"mercadolivre": 1, "shopee": 0, "amazon": 0}, channels
+
+          # Check the release gate starts closed for a pending/unconfirmed offer.
+          db.execute("""
+              INSERT INTO products (product_id,title,category_id)
+              VALUES ('test-product','Test jewelry','pulseiras')
+          """)
+          db.execute("""
+              INSERT INTO offers (offer_id,product_id,marketplace_id,marketplace_item_id,
+                                  affiliate_url,affiliate_link_status,commission_percent,
+                                  commission_status,offer_status)
+              VALUES ('test-offer','test-product','mercadolivre','TEST-ITEM',
+                      'https://meli.la/test','pending',15,'pending','eligible')
+          """)
+          assert db.execute("SELECT COUNT(*) FROM publishable_offers").fetchone()[0] == 0
+
+          db.execute("""
+              UPDATE offers SET affiliate_link_status='user_confirmed',
+                                commission_status='confirmed'
+              WHERE offer_id='test-offer'
+          """)
+          assert db.execute("SELECT COUNT(*) FROM publishable_offers").fetchone()[0] == 1
+
+          # Same marketplace/item cannot be registered twice.
+          try:
+              db.execute("""
+                  INSERT INTO offers (offer_id,product_id,marketplace_id,marketplace_item_id)
+                  VALUES ('duplicate','test-product','mercadolivre','TEST-ITEM')
+              """)
+          except sqlite3.IntegrityError:
+              pass
+          else:
+              raise AssertionError("Duplicate marketplace item was accepted")
+
+          print("D1 schema migration and release-gate checks passed.")
+          PY

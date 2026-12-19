@@ -1,7 +1,8 @@
 {
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-19",
   "minimumCommission": 12,
+  "commissionConfirmed": false,
   "pricePolicy": "Consulte preço e disponibilidade diretamente no anúncio do Mercado Livre. Preços não são armazenados na vitrine porque podem mudar.",
-  "products": [],
-  "publicationPolicy": "A vitrine só exibe registros com aprovação PAP verificada; ausência de evidência mantém o produto fora do catálogo."
+  "publicationPolicy": "Somente ofertas com título, link afiliado confirmado e dados mínimos conferidos podem ser exibidas. Registros sem evidência permanecem fora da vitrine.",
+  "products": []
 }
