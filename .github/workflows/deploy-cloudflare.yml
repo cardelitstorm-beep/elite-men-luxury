@@ -1,13 +1,7 @@
 name: Deploy MODAVO to Cloudflare Workers
 
+# Publicação somente por acionamento manual; nenhum push publica produção.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "public/**"
-      - "wrangler.jsonc"
-      - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
 permissions:
