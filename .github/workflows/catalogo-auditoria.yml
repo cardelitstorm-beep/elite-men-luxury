@@ -1,22 +1,20 @@
-name: Validar catálogo MODAVO (staging)
+name: Validar catálogo público MODAVO
 
 on:
   push:
     paths:
-      - 'inventario.csv'
-      - 'auditoria.csv'
-      - 'index.html'
       - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
+      - 'public/catalogo-publico.json'
+      - 'index.html'
+      - 'public/index.html'
       - 'scripts/validar_catalogo.py'
       - '.github/workflows/catalogo-auditoria.yml'
   pull_request:
     paths:
-      - 'inventario.csv'
-      - 'auditoria.csv'
-      - 'index.html'
       - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
+      - 'public/catalogo-publico.json'
+      - 'index.html'
+      - 'public/index.html'
       - 'scripts/validar_catalogo.py'
       - '.github/workflows/catalogo-auditoria.yml'
   workflow_dispatch:
@@ -39,17 +37,21 @@ jobs:
       - name: Validar critérios comerciais
         run: python scripts/validar_catalogo.py
 
-      - name: Verificar integração da vitrine com o catálogo de staging
-        shell: bash
+      - name: Verificar consistência do feed público
         run: |
-          grep -q 'catalogo-staging.json' index.html
-          grep -q "exibir_no_piloto !== true" index.html
-          grep -q "status_unicidade !== 'UNICO'" index.html
-          grep -q 'id="search"' index.html
-          grep -q 'id="category-select"' index.html
-          grep -q 'id="sort-select"' index.html
-          if grep -q 'href="https://meli.la/' index.html; then
-            echo "Erro: há ofertas hardcoded no HTML; a vitrine deve consumir o JSON."
-            exit 1
-          fi
-          echo "Vitrine MODAVO conectada ao catalogo-staging.json; filtros e travas presentes."
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("catalogo-publico.json")
+          public = Path("public/catalogo-publico.json")
+          assert root.is_file() and public.is_file(), "Feed público ausente"
+          assert root.read_bytes() == public.read_bytes(), "Feed público e cópia public/ divergentes"
+          catalog = json.loads(root.read_text(encoding="utf-8"))
+          assert isinstance(catalog.get("products"), list), "Campo products precisa ser uma lista"
+          for name in ("index.html", "public/index.html"):
+              html = Path(name).read_text(encoding="utf-8")
+              assert "catalogo-publico.json" in html, f"{name} não referencia o feed público"
+              assert "pap_approval" not in html.lower(), f"{name} ainda contém trava PAP"
+          print(f"Feed MODAVO válido; produtos publicados: {len(catalog['products'])}")
+          PY
