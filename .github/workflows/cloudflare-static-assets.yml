@@ -38,7 +38,8 @@ jobs:
           assert config["name"] == "elite-men-luxury"
           assert config["assets"]["directory"] == "./public"
           assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
-          assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
+          assert config["main"] == "./workers/modavo-reader.js", "Cloudflare Worker entrypoint is incorrect"
+          assert config["assets"].get("binding") == "ASSETS", "Static asset binding must match the Worker fetch handler"
 
           public = Path("public")
           expected = {"index.html", "catalogo-publico.json"}
@@ -56,7 +57,7 @@ jobs:
           assert "papApproval.meta_key === '_modavo_publicacao_aprovada'" in html
           assert "String(papApproval.meta_value || '') === '1'" in html
 
-          print("Cloudflare static bundle is isolated, synchronized, and PAP-gated.")
+          print("Cloudflare Worker entrypoint and static asset bundle are synchronized.")
           PY
       - name: Validate Wrangler deployment bundle (dry run)
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
