@@ -21,6 +21,16 @@ No GitHub, abrir **Actions → Auditar redirecionamentos de links afiliados MODA
 - `RESPOSTA_HTTP_NAO_CONFIRMADA`: resposta fora dos casos confirmáveis.
 - `URL_CURTA_INVALIDA`: entrada não segue o formato meli.la esperado.
 
+## Evidência manual do usuário
+
+A fila também aceita confirmação manual documentada: `user_confirmed_destination=true` registra que o usuário confirmou o anúncio de destino; `user_confirmed_product` registra o produto informado/identificado; `reference_product_url` guarda uma URL de referência original quando fornecida; `notes` preserva o tipo e o conteúdo da evidência, inclusive captura de tela e taxa de ganhos exibida. Esses campos são copiados para o relatório para não perder evidências quando o resolvedor automático for bloqueado.
+
+Estados conceituais separados:
+- `LINK_AFILIADO_CONFIRMADO`: origem gerada pelo fluxo de afiliados, confirmada por evidência da plataforma ou declaração explícita do usuário; não equivale a comissão recebida.
+- `DESTINO_CONFIRMADO_PELO_USUARIO`: anúncio confirmado pelo usuário por abertura/captura de tela.
+- `TAXA_EXIBIDA`: percentual de ganhos visível na tela; registrar em `notes`, sem tratar como comissão creditada.
+- `COMISSAO_RECEBIDA`: só registrar com evidência de lançamento/relatório de comissão efetivamente creditada.
+
 ## Limite fundamental
 
 Um redirecionamento até um anúncio confirma o destino observado naquela execução, mas **não comprova que a atribuição de comissão pertence à conta do usuário**. Essa confirmação exige evidência do ambiente autenticado/painel de afiliados do Mercado Livre. O relatório sempre mantém essa distinção.
