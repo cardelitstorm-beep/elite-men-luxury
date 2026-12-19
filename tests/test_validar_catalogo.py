@@ -12,6 +12,7 @@ def valid_product(**overrides):
         "price_brl": 120.00,
         "affiliate_url": "https://meli.la/abc123",
         "affiliate_link_validated": True,
+        "image_url": "https://http2.mlstatic.com/D_NQ_NP_123456-MLA1234567890.jpg",
         "category": "Correntes e Cordões",
         "commission_percent": 12,
         "commission_confirmed": True,
@@ -56,10 +57,22 @@ class CatalogContractTests(unittest.TestCase):
         errors = validate_product(valid_product(marketplace="Shopee"))
         self.assertTrue(any("exclusivamente Mercado Livre" in error for error in errors))
 
-    def test_commission_does_not_approve_or_release_product(self):
-        errors = validate_product(valid_product(product_approved=False, publication_eligible=False))
+    def test_commission_confirmation_is_independent(self):
+        errors = validate_product(valid_product(commission_confirmed=False))
+        self.assertTrue(any("commission_confirmed" in error for error in errors))
+
+    def test_product_approval_is_independent(self):
+        errors = validate_product(valid_product(product_approved=False, publication_eligible=True))
         self.assertTrue(any("product_approved" in error for error in errors))
+        self.assertFalse(any("publication_eligible" in error for error in errors))
+
+    def test_publication_eligibility_is_independent(self):
+        errors = validate_product(valid_product(product_approved=True, publication_eligible=False))
         self.assertTrue(any("publication_eligible" in error for error in errors))
+
+    def test_https_product_image_is_required(self):
+        errors = validate_product(valid_product(image_url="http://images.example.test/item.jpg"))
+        self.assertTrue(any("imagem HTTPS" in error for error in errors))
 
 
 if __name__ == "__main__":
