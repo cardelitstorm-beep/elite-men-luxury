@@ -40,7 +40,7 @@ jobs:
           python-version: '3.x'
       - name: Check Python syntax and GitHub Actions YAML
         run: |
-          python -m py_compile scripts/*.py tests/*.mjs
+          python -m py_compile scripts/*.py
           ruby -e 'require "yaml"; Dir[".github/workflows/*.yml"].each { |path| YAML.load_file(path, aliases: true); puts "YAML OK: #{path}" }'
       - name: Validate Pages configuration, Worker source and migration contract
         run: |
