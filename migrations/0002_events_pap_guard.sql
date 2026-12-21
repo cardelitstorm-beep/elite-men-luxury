@@ -49,7 +49,7 @@ BEGIN
            THEN 1 ELSE 0 END,
          publish_status = CASE
            WHEN (SELECT pap_status FROM pap_approvals
-                  WHERE item_id = NEW.item_id ORDER BY id DESC LIMIT 1) <> 'approved'
+                  WHERE item_id = NEW.item_id ORDER BY id DESC LIMIT 1), '') <> 'approved'
                 AND publish_status = 'approved'
            THEN 'frozen' ELSE publish_status END,
          updated_at = datetime('now')
@@ -66,7 +66,7 @@ BEGIN
            THEN 1 ELSE 0 END,
          publish_status = CASE
            WHEN (SELECT pap_status FROM pap_approvals
-                  WHERE item_id = NEW.item_id ORDER BY id DESC LIMIT 1) <> 'approved'
+                  WHERE item_id = NEW.item_id ORDER BY id DESC LIMIT 1), '') <> 'approved'
                 AND publish_status = 'approved'
            THEN 'frozen' ELSE publish_status END,
          updated_at = datetime('now')
@@ -79,7 +79,7 @@ BEGIN
            THEN 1 ELSE 0 END,
          publish_status = CASE
            WHEN (SELECT pap_status FROM pap_approvals
-                  WHERE item_id = OLD.item_id ORDER BY id DESC LIMIT 1) <> 'approved'
+                  WHERE item_id = OLD.item_id ORDER BY id DESC LIMIT 1), '') <> 'approved'
                 AND publish_status = 'approved'
            THEN 'frozen' ELSE publish_status END,
          updated_at = datetime('now')
@@ -96,7 +96,7 @@ BEGIN
            THEN 1 ELSE 0 END,
          publish_status = CASE
            WHEN (SELECT pap_status FROM pap_approvals
-                  WHERE item_id = OLD.item_id ORDER BY id DESC LIMIT 1) <> 'approved'
+                  WHERE item_id = OLD.item_id ORDER BY id DESC LIMIT 1), '') <> 'approved'
                 AND publish_status = 'approved'
            THEN 'frozen' ELSE publish_status END,
          updated_at = datetime('now')
