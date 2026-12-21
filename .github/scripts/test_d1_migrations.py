@@ -24,7 +24,16 @@ item_id = db.execute(
     "SELECT id FROM catalog_items WHERE seq_code = 'RTEST'"
 ).fetchone()["id"]
 
-# No PAP decision means publication must be rejected.
+# Neither the denormalized approval flag nor publication may bypass PAP records.
+try:
+    db.execute(
+        "UPDATE catalog_items SET has_valid_pap_approval = 1 WHERE id = ?",
+        (item_id,),
+    )
+    raise AssertionError("PAP flag was accepted without an approval record")
+except sqlite3.IntegrityError as exc:
+    assert "PAP approval required" in str(exc)
+
 try:
     db.execute(
         "UPDATE catalog_items SET publish_status = 'approved' WHERE id = ?",
