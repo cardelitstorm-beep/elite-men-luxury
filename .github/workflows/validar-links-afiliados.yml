@@ -1,15 +1,6 @@
-name: Validate MODAVO Catalog
+name: Auditoria manual de links afiliados MODAVO
 
 on:
-  pull_request:
-    paths:
-      - "data/modavo-catalog.json"
-      - "schemas/catalog.schema.json"
-      - "scripts/validate-catalog.mjs"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/validate-catalog.yml"
-
   workflow_dispatch:
 
 permissions:
@@ -17,24 +8,26 @@ permissions:
 
 jobs:
   validate:
-    name: Catalog validation
+    name: Validar destinos dos links meli.la
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          node-version: "22"
-          cache: "npm"
+          python-version: "3.x"
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Auditar links sem alterar o inventário
+        run: python scripts/validar_links_afiliados.py
 
-      - name: Validate catalog JSON and governance rules
-        env:
-          MODAVO_CATALOG_PATH: data/modavo-catalog.json
-          MODAVO_SCHEMA_PATH: schemas/catalog.schema.json
-        run: node scripts/validate-catalog.mjs
+      - name: Publicar relatórios da auditoria como artefatos
+        uses: actions/upload-artifact@v4
+        with:
+          name: modavo-auditoria-links
+          path: |
+            relatorio-validacao-links.csv
+            resumo-validacao-links.json
+          if-no-files-found: error
+          retention-days: 14

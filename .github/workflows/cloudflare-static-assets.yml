@@ -10,6 +10,9 @@ on:
       - 'public/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
+      - '.github/workflows/validar-links-afiliados.yml'
+      - 'scripts/**'
+      - 'tests/**'
   pull_request:
     paths:
       - 'index.html'
@@ -19,6 +22,9 @@ on:
       - 'public/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
+      - '.github/workflows/validar-links-afiliados.yml'
+      - 'scripts/**'
+      - 'tests/**'
   workflow_dispatch:
 
 permissions:
@@ -32,6 +38,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - name: Check Python syntax and GitHub Actions YAML
+        run: |
+          python -m py_compile scripts/*.py tests/*.py
+          python -m unittest discover -s tests -p 'test_*.py' -v
+          python scripts/validar_catalogo.py
+          ruby -e 'require "yaml"; Dir[".github/workflows/*.yml"].each { |path| YAML.load_file(path, aliases: true); puts "YAML OK: #{path}" }'
       - name: Validate Pages configuration, Worker source and migration contract
         run: |
           python - <<'PY'
@@ -46,6 +58,7 @@ jobs:
           assert config["pages_build_output_dir"] == "./public"
           assert "main" not in config, "Pages Functions config must not use the Workers-only main field"
           assert "assets" not in config, "Pages config must not be converted to Workers Static Assets"
+          assert not Path(".github/workflows/deploy-cloudflare.yml").exists(), "Legacy Workers deploy workflow must stay removed; production deploy is managed by Cloudflare Pages Git integration"
           assert config["d1_databases"][0]["binding"] == "DB"
           assert config["d1_databases"][0]["database_id"] == "a7985daf-018d-491c-80f4-2cbac18ed628"
           assert config["d1_databases"][0]["migrations_dir"] == "migrations"
@@ -75,6 +88,8 @@ jobs:
           assert "https://meli.la/2DAvARU" in html
           print("MODAVO Pages configuration, Worker, D1 migrations and assets validated.")
           PY
+      - name: Run Worker request validation tests
+        run: node --test tests/worker.test.mjs
       - name: Apply D1 migrations to local SQLite only
         run: npx --yes wrangler@4 d1 migrations apply modavo-db --local
       - name: Smoke test Pages Functions locally (no remote deploy)

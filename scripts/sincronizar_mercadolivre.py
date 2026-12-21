@@ -15,6 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 CATALOG = "catalogo-publico.json"
+PUBLIC_CATALOG = "public/catalogo-publico.json"
 API = "https://api.mercadolibre.com/items/"
 
 
@@ -40,6 +41,7 @@ def main():
         )
 
     requested_id = os.environ.get("ML_ITEM_ID", "").strip()
+    dry_run = os.environ.get("ML_DRY_RUN", "true").strip().lower() not in {"0", "false", "no", "off"}
     allow_batch = os.environ.get("ALLOW_BATCH_SYNC", "").strip() == "1"
     if not requested_id and not allow_batch:
         raise SystemExit(
@@ -49,6 +51,8 @@ def main():
 
     with open(CATALOG, "r", encoding="utf-8") as file:
         catalog = json.load(file)
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("products", []), list):
+        raise SystemExit("Catálogo inválido; nenhuma alteração foi gravada.")
 
     products = catalog.get("products", [])
     if requested_id:
@@ -102,7 +106,8 @@ def main():
             errors.append(f"{item_id}: {type(exc).__name__}: {exc}")
         time.sleep(0.2)
 
-    if synced and (requested_id or not errors):
+    should_save = synced and (requested_id or not errors) and not dry_run
+    if should_save:
         catalog["last_api_sync"] = now
         catalog["api_sync_summary"] = {
             "checked": len(products),
@@ -110,9 +115,11 @@ def main():
             "errors": len(errors),
             "scope": "single_item" if requested_id else "all_items",
         }
-        with open(CATALOG, "w", encoding="utf-8") as file:
-            json.dump(catalog, file, ensure_ascii=False, indent=2)
-            file.write("\n")
+        serialized = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
+        for destination in (CATALOG, PUBLIC_CATALOG):
+            os.makedirs(os.path.dirname(destination) or ".", exist_ok=True)
+            with open(destination, "w", encoding="utf-8") as file:
+                file.write(serialized)
 
     for error in errors:
         print("ERRO:", error, file=sys.stderr)
@@ -121,7 +128,8 @@ def main():
         "responded": synced,
         "errors": len(errors),
         "scope": "single_item" if requested_id else "all_items",
-        "saved": bool(synced and (requested_id or not errors)),
+        "dry_run": dry_run,
+        "saved": bool(should_save),
     }, ensure_ascii=False))
     if synced == 0 or (not requested_id and errors):
         raise SystemExit("Sincronização incompleta ou sem sucesso; catálogo preservado.")
