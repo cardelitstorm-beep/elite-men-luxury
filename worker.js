@@ -73,12 +73,12 @@ function publicGateSql() {
     AND ci.affiliate_url LIKE 'https://meli.la/%'
     AND ci.image_url LIKE 'https://%'
     AND ci.price_brl IS NOT NULL
-    AND (ci.price_brl >= ? OR ci.price_exception_ref IS NOT NULL)
+    AND (ci.price_brl >= ? OR TRIM(COALESCE(ci.price_exception_ref, '')) <> '')
     AND ci.rating >= 4
     AND ci.stock > 0
     AND ci.commission_pct >= ?
     AND ci.commission_confirmed = 1
-    AND ci.commission_evidence_ref IS NOT NULL
+    AND TRIM(COALESCE(ci.commission_evidence_ref, '')) <> ''
     AND ci.has_valid_pap_approval = 1
     AND (SELECT pa.pap_status FROM pap_approvals pa
          WHERE pa.item_id = ci.id
