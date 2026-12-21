@@ -103,6 +103,25 @@ BEGIN
    WHERE id = OLD.item_id;
 END;
 
+-- The denormalized flag is not an independent approval source.
+CREATE TRIGGER IF NOT EXISTS trg_catalog_require_pap_flag_on_insert
+BEFORE INSERT ON catalog_items
+WHEN NEW.has_valid_pap_approval = 1
+BEGIN
+  SELECT RAISE(ABORT, 'PAP approval required for has_valid_pap_approval');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_catalog_require_pap_flag_on_update
+BEFORE UPDATE OF has_valid_pap_approval ON catalog_items
+WHEN NEW.has_valid_pap_approval = 1
+ AND COALESCE((
+   SELECT pap_status FROM pap_approvals
+    WHERE item_id = NEW.id ORDER BY id DESC LIMIT 1
+ ), '') <> 'approved'
+BEGIN
+  SELECT RAISE(ABORT, 'PAP approval required for has_valid_pap_approval');
+END;
+
 -- Defense in depth: publication status cannot be set without a latest approved PAP record.
 CREATE TRIGGER IF NOT EXISTS trg_catalog_require_pap_before_approve
 BEFORE UPDATE OF publish_status ON catalog_items
