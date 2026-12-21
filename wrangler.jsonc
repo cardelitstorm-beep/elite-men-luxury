@@ -1,13 +1,8 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "elite-men-luxury",
-  "main": "./worker.js",
+  "pages_build_output_dir": "./public",
   "compatibility_date": "2026-12-14",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
-  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -16,6 +11,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  "observability": { "enabled": true },
-  "previews": {}
+  "observability": {
+    "enabled": true
+  }
 }
