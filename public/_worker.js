@@ -36,6 +36,14 @@ function isAdmin(request, env) {
   const supplied = request.headers.get("authorization") || "";
   return Boolean(configured && supplied === `Bearer ${configured}`);
 }
+async function readJsonObject(request) {
+  try {
+    const body = await request.json();
+    return body && typeof body === "object" && !Array.isArray(body) ? body : null;
+  } catch {
+    return null;
+  }
+}
 function validAffiliateUrl(value) {
   if (typeof value !== "string") return false;
   try {
@@ -168,7 +176,8 @@ export default {
       }
 
       if (url.pathname === "/api/events/click" && request.method === "POST") {
-        const body = await request.json();
+        const body = await readJsonObject(request);
+        if (!body) return withCors(request, env, json({ error: "Corpo JSON inválido." }, 400));
         const id = typeof body.id === "string" ? body.id.trim() : "";
         if (!id) return withCors(request, env, json({ error: "id obrigatório" }, 400));
         const sql = `
@@ -210,7 +219,8 @@ export default {
 
       if (url.pathname === "/api/admin/conversions" && request.method === "POST") {
         if (!isAdmin(request, env)) return withCors(request, env, json({ error: "Unauthorized" }, 401));
-        const body = await request.json();
+        const body = await readJsonObject(request);
+        if (!body) return withCors(request, env, json({ error: "Corpo JSON inválido." }, 400));
         const itemId = Number(body.item_id);
         const confirmed = body.confirmed === true;
         const commission = body.commission_brl == null ? null : Number(body.commission_brl);
