@@ -54,7 +54,7 @@ jobs:
           runtime = Path("public/_worker.js").read_bytes()
           assert source == runtime, "public/_worker.js must match worker.js"
           worker = source.decode("utf-8")
-          for route in ("/api/health", "/api/products", "/api/events/click", "/api/admin/metrics"):
+          for route in ("/api/health", "/api/products", "/api/events/click", "/api/admin/metrics", "/go/"):
               assert route in worker, f"Missing Pages route: {route}"
           assert "commission_evidence_ref" in worker
           assert "pap_approvals" in worker and "link_audits" in worker
@@ -72,6 +72,7 @@ jobs:
               assert Path(name).read_bytes() == (public / name).read_bytes(), f"public/{name} is stale"
           html = (public / "index.html").read_text(encoding="utf-8")
           assert "/api/products?marketplace=mercado_livre" in html
+          assert "buy.href='/go/'+encodeURIComponent(p.id)" in html, "Storefront must use tracked redirects"
           assert "https://meli.la/2DAvARU" in html
           print("MODAVO Pages configuration, Worker, D1 migrations and assets validated.")
           PY
