@@ -23,8 +23,6 @@ jobs:
     steps:
       - name: Obter código da versão selecionada
         uses: actions/checkout@v4
-        with:
-
       - name: Diagnosticar ou sincronizar anúncios
         env:
           MERCADOLIBRE_ACCESS_TOKEN: ${{ secrets.MERCADOLIBRE_ACCESS_TOKEN }}
