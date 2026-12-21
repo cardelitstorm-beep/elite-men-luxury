@@ -5,7 +5,7 @@ Vitrine independente de curadoria afiliada de joias masculinas. A MODAVO não po
 ## Arquitetura
 
 - **GitHub:** código, histórico, inventário, auditorias e validações.
-- **Cloudflare Pages/Workers:** site estático e API da vitrine.
+- **Cloudflare Pages:** hospedagem do site e Pages Functions em advanced mode; D1 fica vinculado ao projeto Pages.
 - **Cloudflare D1:** catálogo operacional, evidências PAP, auditoria de links e métricas.
 - **Mercado Livre:** fonte atual de anúncios e links afiliados.
 - **ChatGPT/Codex:** apoio técnico, auditoria e execução autorizada.
