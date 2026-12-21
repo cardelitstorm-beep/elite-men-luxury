@@ -301,8 +301,8 @@ function render(){
     const formatted=formatPrice(p.price_brl);
     if(formatted){const strong=document.createElement('strong');strong.textContent=formatted;price.appendChild(strong);}
     else{const unknown=document.createElement('span');unknown.className='unknown';unknown.textContent='Consulte o preço no anúncio';price.appendChild(unknown);}
-    const buy=document.createElement('a');buy.className='product-buy';buy.href=p.affiliate_url;
-    buy.target='_blank';buy.rel='sponsored nofollow noopener';buy.textContent='VER OFERTA ↗';buy.addEventListener('click',function(){fetch('/api/events/click',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:p.id}),keepalive:true}).catch(function(){});});
+    const buy=document.createElement('a');buy.className='product-buy';buy.href='/go/'+encodeURIComponent(p.id);
+    buy.target='_blank';buy.rel='sponsored nofollow noopener';buy.textContent='VER OFERTA ↗';
     info.append(category,title,price,buy);card.append(media,info);root.appendChild(card);
   });
   status.textContent=rows.length+' de '+products.length+' ofertas disponíveis na vitrine.';
