@@ -3,13 +3,6 @@ name: Sincronizar catálogo MODAVO com Mercado Livre
 on:
   workflow_dispatch:
     inputs:
-      codigo_branch:
-        description: "Versão do código para executar"
-        required: true
-        default: "fix/ml-api-diagnostics-safe-sync"
-        type: choice
-        options:
-          - fix/ml-api-diagnostics-safe-sync
       item_id:
         description: "ID de um único anúncio para validar"
         required: true
@@ -31,7 +24,6 @@ jobs:
       - name: Obter código da versão selecionada
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.codigo_branch }}
 
       - name: Diagnosticar ou sincronizar anúncios
         env:
@@ -50,5 +42,5 @@ jobs:
             echo "Catálogo já está atualizado."
           else
             git commit -m "Sincroniza catálogo MODAVO com API do Mercado Livre"
-            git push origin "HEAD:${{ inputs.codigo_branch }}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
