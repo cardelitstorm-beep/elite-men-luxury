@@ -79,7 +79,7 @@ jobs:
         run: npx --yes wrangler@4 d1 migrations apply modavo-db --local
       - name: Smoke test Pages Functions locally (no remote deploy)
         run: |
-          npx --yes wrangler@4 pages dev ./public --ip 127.0.0.1 --port 8788 --persist-to=/tmp/modavo-pages-state --show-interactive-dev-session=false > /tmp/modavo-pages.log 2>&1 &
+          npx --yes wrangler@4 pages dev ./public --ip 127.0.0.1 --port 8788 --show-interactive-dev-session=false > /tmp/modavo-pages.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
