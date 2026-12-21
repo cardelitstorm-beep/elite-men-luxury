@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "../worker.js";
+import { readFile } from "node:fs/promises";
+
+const workerSource = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+const { default: worker } = await import(
+  `data:text/javascript;base64,${Buffer.from(workerSource).toString("base64")}`
+);
 
 function makeEnv({ dbFails = false, allowedOrigins = "", adminToken = "" } = {}) {
   return {
