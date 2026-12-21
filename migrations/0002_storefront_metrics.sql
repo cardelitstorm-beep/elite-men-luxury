@@ -33,3 +33,6 @@ CREATE TABLE IF NOT EXISTS conversion_events (
 );
 CREATE INDEX IF NOT EXISTS idx_conversion_events_item_date ON conversion_events(item_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_conversion_events_date ON conversion_events(created_at);
+
+CREATE INDEX IF NOT EXISTS idx_link_audits_latest_source ON link_audits(item_id, source_url, checked_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_pap_approvals_latest ON pap_approvals(item_id, reviewed_at DESC, id DESC);
