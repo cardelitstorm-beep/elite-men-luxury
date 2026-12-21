@@ -6,7 +6,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "modavo-db",
+      "database_name": "modavodb",
       "database_id": "a7985daf-018d-491c-80f4-2cbac18ed628",
       "migrations_dir": "migrations"
     }
