@@ -75,6 +75,8 @@ jobs:
           assert "https://meli.la/2DAvARU" in html
           print("MODAVO Pages configuration, Worker, D1 migrations and assets validated.")
           PY
+      - name: Run Worker request validation tests
+        run: node --experimental-default-type=module --test tests/worker.test.mjs
       - name: Apply D1 migrations to local SQLite only
         run: npx --yes wrangler@4 d1 migrations apply modavo-db --local
       - name: Smoke test Pages Functions locally (no remote deploy)
