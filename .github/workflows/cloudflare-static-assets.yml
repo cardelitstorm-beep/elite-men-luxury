@@ -1,19 +1,21 @@
-name: Validate Cloudflare static assets
+name: Validate MODAVO Cloudflare Worker and static assets
 
 on:
   push:
     paths:
       - 'index.html'
+      - 'worker.js'
+      - 'migrations/**'
       - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
       - 'public/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
   pull_request:
     paths:
       - 'index.html'
+      - 'worker.js'
+      - 'migrations/**'
       - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
       - 'public/**'
       - 'wrangler.jsonc'
       - '.github/workflows/cloudflare-static-assets.yml'
@@ -23,60 +25,55 @@ permissions:
   contents: read
 
 jobs:
-  validate-static-assets:
+  validate-worker-and-assets:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-
-      - name: Verify Cloudflare config and public bundle
+      - name: Validate Wrangler configuration, schema and synchronized assets
         run: |
           python - <<'PY'
-          import json
-          import re
+          import json, re, sqlite3
           from pathlib import Path
 
-          raw_config = Path("wrangler.jsonc").read_text(encoding="utf-8")
-          # Remove comentários // e /* */ simples para validar JSONC com segurança
-          no_block = re.sub(r"/\*.*?\*/", "", raw_config, flags=re.S)
-          no_line = re.sub(r"(^|\s)//.*?$", "", no_block, flags=re.M)
-          config = json.loads(no_line)
-
+          raw = Path("wrangler.jsonc").read_text(encoding="utf-8")
+          raw = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
+          raw = re.sub(r"(^|\s)//.*?$", "", raw, flags=re.M)
+          config = json.loads(raw)
           assert config["name"] == "elite-men-luxury"
+          assert config["main"] == "./worker.js"
           assert config["assets"]["directory"] == "./public"
-          assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
-          assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
+          assert config["assets"]["binding"] == "ASSETS"
+          assert config["d1_databases"][0]["binding"] == "DB"
+          assert config["d1_databases"][0]["database_id"] == "a7985daf-018d-491c-80f4-2cbac18ed628"
+          assert config["d1_databases"][0]["migrations_dir"] == "migrations"
+          assert config.get("previews") == {}
+
+          assert Path("worker.js").is_file()
+          worker = Path("worker.js").read_text(encoding="utf-8")
+          for route in ("/api/health", "/api/products", "/api/events/click", "/api/admin/metrics"):
+              assert route in worker, f"Missing Worker route: {route}"
+          assert "commission_evidence_ref" in worker
+          assert "pap_approvals" in worker and "link_audits" in worker
+
+          db = sqlite3.connect(":memory:")
+          for migration in sorted(Path("migrations").glob("*.sql")):
+              db.executescript(migration.read_text(encoding="utf-8"))
+          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          required = {"catalog_items", "link_audits", "pap_approvals", "deploy_events", "click_events", "conversion_events"}
+          assert required <= tables, f"Missing tables: {required - tables}"
 
           public = Path("public")
-          assert public.is_dir(), "Missing public/ directory"
-
-          expected = {"index.html", "catalogo-publico.json", "catalogo-staging.json"}
-          actual = {p.name for p in public.iterdir() if p.is_file()}
-          missing = {"index.html", "catalogo-publico.json"} - actual
-          assert not missing, f"Public bundle missing required files: {missing}"
-          extra = actual - expected
-          assert not extra, f"Public bundle has unexpected files: {extra}"
-
-          for name in actual:
-              root_file = Path(name)
-              assert root_file.exists(), f"Missing root file {name} for sync check"
-              assert (public / name).read_bytes() == root_file.read_bytes(), f"public/{name} is stale"
-
-          catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
-          assert isinstance(catalog.get("products"), list), "Catalog products must be a list"
-
-          if (public / "catalogo-staging.json").exists():
-              staging = json.loads((public / "catalogo-staging.json").read_text(encoding="utf-8"))
-              assert isinstance(staging.get("itens"), list), "Staging itens must be a list"
-
+          assert public.is_dir()
+          for name in ("index.html", "catalogo-publico.json"):
+              assert (public / name).is_file(), f"Missing public/{name}"
+              assert Path(name).read_bytes() == (public / name).read_bytes(), f"public/{name} is stale"
           html = (public / "index.html").read_text(encoding="utf-8")
-          assert "catalogo-staging.json" in html or "catalogo-publico.json" in html
-
-          print("Cloudflare static bundle validated for staging/homologation.")
+          assert "/api/products?marketplace=mercado_livre" in html
+          assert "https://meli.la/2DAvARU" in html
+          print("MODAVO Worker, D1 migrations and public assets validated.")
           PY
-
-      - name: Validate Wrangler deployment bundle (dry run)
-        run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
+      - name: Validate Wrangler bundle (dry run only)
+        run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/modavo-worker-output
