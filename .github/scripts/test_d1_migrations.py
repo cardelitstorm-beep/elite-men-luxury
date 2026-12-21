@@ -12,7 +12,7 @@ db.execute("PRAGMA foreign_keys = ON")
 
 for migration in (
     "0001_init.sql",
-    "0002_events_pap_guard.sql",
+    "0002_events_and_metrics.sql",
     "0003_retire_legacy_approval.sql",
 ):
     db.executescript((MIGRATIONS / migration).read_text(encoding="utf-8"))
