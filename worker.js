@@ -167,6 +167,30 @@ export default {
         return withCors(request, env, json({ products }));
       }
 
+      if (url.pathname.startsWith("/go/") && request.method === "GET") {
+        let id = "";
+        try { id = decodeURIComponent(url.pathname.slice(4)).trim(); } catch {}
+        if (!id) return json({ error: "Oferta indisponível" }, 404);
+        const sql = `
+          SELECT ci.id, ci.affiliate_url
+          FROM catalog_items ci
+          WHERE ci.seq_code = ? AND ${publicGateSql()}
+          LIMIT 1
+        `;
+        const product = await env.DB.prepare(sql)
+          .bind(id, MIN_PRICE_BRL, MIN_COMMISSION).first();
+        if (!product || !validAffiliateUrl(product.affiliate_url)) {
+          return json({ error: "Oferta indisponível" }, 404);
+        }
+        await env.DB.prepare(
+          "INSERT INTO click_events (item_id, referrer) VALUES (?, ?)"
+        ).bind(product.id, request.headers.get("referer") || null).run();
+        return new Response(null, {
+          status: 302,
+          headers: { "location": product.affiliate_url, "cache-control": "no-store" }
+        });
+      }
+
       if (url.pathname === "/api/events/click" && request.method === "POST") {
         const body = await request.json();
         const id = typeof body.id === "string" ? body.id.trim() : "";
