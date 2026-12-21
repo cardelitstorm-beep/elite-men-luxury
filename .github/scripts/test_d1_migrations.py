@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the complete MODAVO D1 schema against SQLite without remote access."""
+"""Exercise the MODAVO D1 schema against SQLite without remote access."""
 from pathlib import Path
 import sqlite3
 
@@ -10,64 +10,46 @@ db = sqlite3.connect(":memory:")
 db.row_factory = sqlite3.Row
 db.execute("PRAGMA foreign_keys = ON")
 
-for migration in ("0001_init.sql", "0002_events_pap_guard.sql"):
+for migration in (
+    "0001_init.sql",
+    "0002_events_pap_guard.sql",
+    "0003_retire_legacy_approval.sql",
+):
     db.executescript((MIGRATIONS / migration).read_text(encoding="utf-8"))
 
-# The original catalog model remains authoritative.
+# Legacy approval machinery must not remain in the active catalog schema.
+tables = {
+    row["name"]
+    for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+}
+assert "pap_approvals" not in tables
+columns = {
+    row["name"] for row in db.execute("PRAGMA table_info(catalog_items)")
+}
+assert "has_valid_pap_approval" not in columns
+triggers = {
+    row["name"]
+    for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'")
+}
+assert not any("pap" in name.lower() for name in triggers)
+
+# Publication status is no longer coupled to a legacy approval record.
 db.execute(
     """INSERT INTO catalog_items
-       (seq_code, title, category, affiliate_url, commission_pct)
-       VALUES (?, ?, ?, ?, ?)""",
+       (seq_code, title, category, affiliate_url, commission_pct, publish_status)
+       VALUES (?, ?, ?, ?, ?, 'approved')""",
     ("RTEST", "Item de teste", "pulseiras", "https://meli.la/teste", 12.0),
 )
 item_id = db.execute(
     "SELECT id FROM catalog_items WHERE seq_code = 'RTEST'"
 ).fetchone()["id"]
 
-# Neither the denormalized approval flag nor publication may bypass PAP records.
-try:
-    db.execute(
-        "UPDATE catalog_items SET has_valid_pap_approval = 1 WHERE id = ?",
-        (item_id,),
-    )
-    raise AssertionError("PAP flag was accepted without an approval record")
-except sqlite3.IntegrityError as exc:
-    assert "PAP approval required" in str(exc)
-
-try:
-    db.execute(
-        "UPDATE catalog_items SET publish_status = 'approved' WHERE id = ?",
-        (item_id,),
-    )
-    raise AssertionError("Publication without PAP approval was accepted")
-except sqlite3.IntegrityError as exc:
-    assert "PAP approval required" in str(exc)
-
-# The latest PAP decision controls the denormalized flag and freezes publication
-# when an approval is subsequently revoked.
 db.execute(
-    "INSERT INTO pap_approvals (item_id, pap_status) VALUES (?, 'approved')",
-    (item_id,),
-)
-row = db.execute(
-    "SELECT has_valid_pap_approval FROM catalog_items WHERE id = ?", (item_id,)
-).fetchone()
-assert row["has_valid_pap_approval"] == 1
-
-db.execute(
-    "UPDATE catalog_items SET publish_status = 'approved' WHERE id = ?",
-    (item_id,),
+    "UPDATE catalog_items SET publish_status = 'frozen' WHERE id = ?", (item_id,)
 )
 db.execute(
-    "INSERT INTO pap_approvals (item_id, pap_status) VALUES (?, 'expired')",
-    (item_id,),
+    "UPDATE catalog_items SET publish_status = 'approved' WHERE id = ?", (item_id,)
 )
-row = db.execute(
-    "SELECT has_valid_pap_approval, publish_status FROM catalog_items WHERE id = ?",
-    (item_id,),
-).fetchone()
-assert row["has_valid_pap_approval"] == 0
-assert row["publish_status"] == "frozen"
 
 # Clicks and conversions persist and aggregate independently (no join multiplication).
 db.execute(
@@ -108,31 +90,4 @@ assert metrics["conversions"] == 1
 assert metrics["confirmed_conversions"] == 1
 assert abs(metrics["confirmed_commission_brl"] - 18.50) < 1e-9
 
-# Moving a PAP record must recalculate both the old and new catalog items.
-db.execute(
-    """INSERT INTO catalog_items
-       (seq_code, title, category, affiliate_url, commission_pct)
-       VALUES ('RTEST2', 'Segundo item', 'aneis', 'https://meli.la/teste2', 12.0)"""
-)
-second_id = db.execute(
-    "SELECT id FROM catalog_items WHERE seq_code = 'RTEST2'"
-).fetchone()["id"]
-db.execute(
-    "INSERT INTO pap_approvals (item_id, pap_status) VALUES (?, 'approved')",
-    (second_id,),
-)
-pap_id = db.execute(
-    "SELECT id FROM pap_approvals WHERE item_id = ?", (item_id,)
-).fetchone()["id"]
-db.execute(
-    "UPDATE pap_approvals SET item_id = ? WHERE id = ?", (second_id, pap_id)
-)
-old_flag = db.execute(
-    "SELECT has_valid_pap_approval FROM catalog_items WHERE id = ?", (item_id,)
-).fetchone()[0]
-new_flag = db.execute(
-    "SELECT has_valid_pap_approval FROM catalog_items WHERE id = ?", (second_id,)
-).fetchone()[0]
-assert old_flag == 0 and new_flag == 1
-
-print("D1 migrations 0001 + 0002: PASS (schema, PAP guards, events, uniqueness, metrics, reassignment).")
+print("D1 migrations 0001 + 0002 + 0003: PASS (legacy approval retired, events, uniqueness, metrics).")
