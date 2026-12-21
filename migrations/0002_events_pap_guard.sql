@@ -48,7 +48,7 @@ BEGIN
                   WHERE item_id = NEW.item_id ORDER BY id DESC LIMIT 1) = 'approved'
            THEN 1 ELSE 0 END,
          publish_status = CASE
-           WHEN (SELECT pap_status FROM pap_approvals
+           WHEN COALESCE((SELECT pap_status FROM pap_approvals
                   WHERE item_id = NEW.item_id ORDER BY id DESC LIMIT 1), '') <> 'approved'
                 AND publish_status = 'approved'
            THEN 'frozen' ELSE publish_status END,
@@ -65,7 +65,7 @@ BEGIN
                   WHERE item_id = NEW.item_id ORDER BY id DESC LIMIT 1) = 'approved'
            THEN 1 ELSE 0 END,
          publish_status = CASE
-           WHEN (SELECT pap_status FROM pap_approvals
+           WHEN COALESCE((SELECT pap_status FROM pap_approvals
                   WHERE item_id = NEW.item_id ORDER BY id DESC LIMIT 1), '') <> 'approved'
                 AND publish_status = 'approved'
            THEN 'frozen' ELSE publish_status END,
@@ -78,7 +78,7 @@ BEGIN
                   WHERE item_id = OLD.item_id ORDER BY id DESC LIMIT 1) = 'approved'
            THEN 1 ELSE 0 END,
          publish_status = CASE
-           WHEN (SELECT pap_status FROM pap_approvals
+           WHEN COALESCE((SELECT pap_status FROM pap_approvals
                   WHERE item_id = OLD.item_id ORDER BY id DESC LIMIT 1), '') <> 'approved'
                 AND publish_status = 'approved'
            THEN 'frozen' ELSE publish_status END,
@@ -95,7 +95,7 @@ BEGIN
                   WHERE item_id = OLD.item_id ORDER BY id DESC LIMIT 1) = 'approved'
            THEN 1 ELSE 0 END,
          publish_status = CASE
-           WHEN (SELECT pap_status FROM pap_approvals
+           WHEN COALESCE((SELECT pap_status FROM pap_approvals
                   WHERE item_id = OLD.item_id ORDER BY id DESC LIMIT 1), '') <> 'approved'
                 AND publish_status = 'approved'
            THEN 'frozen' ELSE publish_status END,
