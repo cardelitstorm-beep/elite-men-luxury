@@ -1,49 +1,52 @@
 name: Inspect and apply MODAVO D1 migrations
-
 on:
   workflow_dispatch:
     inputs:
       confirm_remote_apply:
-        description: Keep NO for a read-only inspection. Choose APPLY only after reviewing the migration list.
+        description: Keep NO for read-only inspection. APPLY is a separate explicit remote database change.
         required: true
         type: choice
-        options:
-          - NO
-          - APPLY
+        options: [NO, APPLY]
         default: NO
-
 permissions:
   contents: read
-
 jobs:
   inspect-d1:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Inspect remote database
-        uses: cloudflare/wrangler-action@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: d1 info modavo-db --json
-          wranglerVersion: "4"
-
+          node-version: '22'
+      - name: Install Wrangler
+        run: npm install --global wrangler@4
+      - name: Check Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret."; exit 1; }
+      - name: Inspect remote database (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          DB_NAME=$(python -c 'import json; print(json.load(open("wrangler.jsonc"))["d1_databases"][0]["database_name"])')
+          wrangler d1 info "$DB_NAME" --json
       - name: List remote migration status (read-only)
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: d1 migrations list modavo-db --remote
-          wranglerVersion: "4"
-
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          DB_NAME=$(python -c 'import json; print(json.load(open("wrangler.jsonc"))["d1_databases"][0]["database_name"])')
+          wrangler d1 migrations list "$DB_NAME" --remote
       - name: Apply pending remote migrations
         if: inputs.confirm_remote_apply == 'APPLY'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: d1 migrations apply modavo-db --remote
-          wranglerVersion: "4"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          DB_NAME=$(python -c 'import json; print(json.load(open("wrangler.jsonc"))["d1_databases"][0]["database_name"])')
+          wrangler d1 migrations apply "$DB_NAME" --remote

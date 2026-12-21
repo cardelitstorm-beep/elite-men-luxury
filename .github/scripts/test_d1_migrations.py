@@ -14,6 +14,7 @@ for migration in (
     "0001_init.sql",
     "0002_events_and_metrics.sql",
     "0003_retire_legacy_approval.sql",
+    "0004_storefront_fields.sql",
 ):
     db.executescript((MIGRATIONS / migration).read_text(encoding="utf-8"))
 
@@ -27,6 +28,12 @@ columns = {
     row["name"] for row in db.execute("PRAGMA table_info(catalog_items)")
 }
 assert "has_valid_pap_approval" not in columns
+required_storefront_columns = {
+    "listing_url", "price_brl", "rating", "review_count", "sales_text",
+    "stock", "image_url", "marketplace", "commission_confirmed",
+    "commission_evidence_ref", "price_exception_ref",
+}
+assert required_storefront_columns <= columns, required_storefront_columns - columns
 triggers = {
     row["name"]
     for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'")
@@ -90,4 +97,4 @@ assert metrics["conversions"] == 1
 assert metrics["confirmed_conversions"] == 1
 assert abs(metrics["confirmed_commission_brl"] - 18.50) < 1e-9
 
-print("D1 migrations 0001 + 0002 + 0003: PASS (legacy approval retired, events, uniqueness, metrics).")
+print("D1 migrations 0001 + 0002 + 0003 + 0004: PASS (approval retired, storefront fields, events, uniqueness, metrics).")

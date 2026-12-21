@@ -1,92 +1,78 @@
-name: Validate Cloudflare static assets
-
+name: Validate MODAVO Cloudflare Pages and D1
 on:
   push:
-    paths:
-      - 'index.html'
-      - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
-      - 'public/**'
-      - 'wrangler.jsonc'
-      - 'migrations/**'
-      - '.github/scripts/test_d1_migrations.py'
-      - '.github/workflows/cloudflare-static-assets.yml'
-      - '.github/workflows/apply-d1-migrations.yml'
+    paths: ['index.html','worker.js','migrations/**','catalogo-publico.json','public/**','wrangler.jsonc','.github/scripts/test_d1_migrations.py','.github/workflows/cloudflare-static-assets.yml','.github/workflows/apply-d1-migrations.yml','tests/**']
   pull_request:
-    paths:
-      - 'index.html'
-      - 'catalogo-publico.json'
-      - 'catalogo-staging.json'
-      - 'public/**'
-      - 'wrangler.jsonc'
-      - 'migrations/**'
-      - '.github/scripts/test_d1_migrations.py'
-      - '.github/workflows/cloudflare-static-assets.yml'
-      - '.github/workflows/apply-d1-migrations.yml'
+    paths: ['index.html','worker.js','migrations/**','catalogo-publico.json','public/**','wrangler.jsonc','.github/scripts/test_d1_migrations.py','.github/workflows/cloudflare-static-assets.yml','.github/workflows/apply-d1-migrations.yml','tests/**']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  validate-static-assets:
+  validate-pages-and-d1:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-
-      - name: Verify Cloudflare config and public bundle
+      - name: Validate schema and migration invariants
+        run: python .github/scripts/test_d1_migrations.py
+      - name: Validate Worker request handling
+        run: node --test tests/worker.test.mjs
+      - name: Validate Pages configuration and synchronized assets
         run: |
           python - <<'PY'
           import json
-          import re
           from pathlib import Path
-
-          raw_config = Path("wrangler.jsonc").read_text(encoding="utf-8")
-          no_block = re.sub(r"/\*.*?\*/", "", raw_config, flags=re.S)
-          no_line = re.sub(r"(^|\s)//.*?$", "", no_block, flags=re.M)
-          config = json.loads(no_line)
-
-          assert config["name"] == "elite-men-luxury"
-          assert config["assets"]["directory"] == "./public"
-          assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
-          assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
-          assert "migrations_dir" not in config, "D1 migrations_dir belongs inside its d1_databases binding"
-          d1 = [entry for entry in config["d1_databases"] if entry["database_name"] == "modavo-db"]
-          assert len(d1) == 1, "Expected exactly one modavo-db D1 binding"
-          assert d1[0]["binding"] == "DB"
-          assert d1[0]["migrations_dir"] == "migrations"
-
-          public = Path("public")
-          assert public.is_dir(), "Missing public/ directory"
-          expected = {"index.html", "catalogo-publico.json", "catalogo-staging.json"}
-          actual = {p.name for p in public.iterdir() if p.is_file()}
-          missing = {"index.html", "catalogo-publico.json"} - actual
-          assert not missing, f"Public bundle missing required files: {missing}"
-          extra = actual - expected
-          assert not extra, f"Public bundle has unexpected files: {extra}"
-
-          for name in actual:
-              root_file = Path(name)
-              assert root_file.exists(), f"Missing root file {name} for sync check"
-              assert (public / name).read_bytes() == root_file.read_bytes(), f"public/{name} is stale"
-
-          catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
-          assert isinstance(catalog.get("products"), list), "Catalog products must be a list"
-          if (public / "catalogo-staging.json").exists():
-              staging = json.loads((public / "catalogo-staging.json").read_text(encoding="utf-8"))
-              assert isinstance(staging.get("itens"), list), "Staging itens must be a list"
-
-          html = (public / "index.html").read_text(encoding="utf-8")
-          assert "catalogo-staging.json" in html or "catalogo-publico.json" in html
-          print("Cloudflare static bundle and D1 Wrangler configuration validated.")
+          config = json.loads(Path("wrangler.jsonc").read_text())
+          assert config["pages_build_output_dir"] == "./public"
+          assert "main" not in config and "assets" not in config
+          assert config["d1_databases"][0]["binding"] == "DB"
+          assert config["d1_databases"][0]["database_id"] == "a7985daf-018d-491c-80f4-2cbac18ed628"
+          assert config["d1_databases"][0]["migrations_dir"] == "migrations"
+          assert not Path(".github/workflows/deploy-cloudflare.yml").exists()
+          worker = Path("worker.js").read_bytes()
+          assert worker == Path("public/_worker.js").read_bytes()
+          source = worker.decode()
+          for route in ("/api/health","/api/products","/api/events/click","/api/admin/metrics","/api/admin/conversions","/go/"):
+              assert route in source
+          assert "pap_approvals" not in source and "has_valid_pap_approval" not in source
+          assert "commission_evidence_ref" in source and "link_audits" in source
+          assert Path("index.html").read_bytes() == Path("public/index.html").read_bytes()
+          html = Path("public/index.html").read_text()
+          assert "/api/products?marketplace=mercado_livre" in html
+          assert "buy.href='/go/'+encodeURIComponent(p.id)" in html
+          assert "grid-template-columns:repeat(2,minmax(0,1fr))" in html
+          assert "https://meli.la/2DAvARU" in html
+          assert Path("public/admin.html").is_file()
+          print("Pages, Worker, mobile storefront and dashboard contracts validated.")
           PY
-
-      - name: Test D1 migrations, events and metrics
-        run: python .github/scripts/test_d1_migrations.py
-
-      - name: Validate Wrangler deployment bundle (dry run)
-        run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
+      - name: Apply D1 migrations to local SQLite only
+        run: |
+          DB_NAME=$(python -c 'import json; print(json.load(open("wrangler.jsonc"))["d1_databases"][0]["database_name"])')
+          npx --yes wrangler@4 d1 migrations apply "$DB_NAME" --local
+      - name: Smoke test Pages Functions locally (no remote deploy)
+        run: |
+          npx --yes wrangler@4 pages dev ./public --ip 127.0.0.1 --port 8788 --show-interactive-dev-session=false > /tmp/modavo-pages.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8788/api/health > /tmp/modavo-health.json; then break; fi
+            sleep 2
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          health = json.loads(Path("/tmp/modavo-health.json").read_text())
+          assert health.get("status") == "ok", health
+          PY
+          curl -fsS 'http://127.0.0.1:8788/api/products?marketplace=mercado_livre' > /tmp/modavo-products.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          assert json.loads(Path("/tmp/modavo-products.json").read_text()).get("products") == []
+          PY
+          curl -fsS http://127.0.0.1:8788/admin.html > /dev/null
