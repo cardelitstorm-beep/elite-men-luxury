@@ -1,10 +1,10 @@
-name: Apply MODAVO D1 migrations
+name: Inspect and apply MODAVO D1 migrations
 
 on:
   workflow_dispatch:
     inputs:
       confirm_remote_apply:
-        description: Type APPLY to apply pending migrations to the remote modavo-db database
+        description: Keep NO for a read-only inspection. Choose APPLY only after reviewing the migration list.
         required: true
         type: choice
         options:
@@ -16,14 +16,22 @@ permissions:
   contents: read
 
 jobs:
-  apply-d1-migrations:
-    if: github.ref == 'refs/heads/main' && inputs.confirm_remote_apply == 'APPLY'
+  inspect-d1:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: List remote migration status
+      - name: Inspect remote database
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: d1 info modavo-db --json
+          wranglerVersion: "4"
+
+      - name: List remote migration status (read-only)
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -32,9 +40,10 @@ jobs:
           wranglerVersion: "4"
 
       - name: Apply pending remote migrations
+        if: inputs.confirm_remote_apply == 'APPLY'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: d1 migrations apply modavo-db --remote --force
+          command: d1 migrations apply modavo-db --remote
           wranglerVersion: "4"
