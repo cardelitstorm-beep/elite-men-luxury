@@ -1,4 +1,4 @@
-name: Validate MODAVO Cloudflare Worker and static assets
+name: Validate MODAVO Cloudflare Pages and D1
 
 on:
   push:
@@ -25,14 +25,14 @@ permissions:
   contents: read
 
 jobs:
-  validate-worker-and-assets:
+  validate-pages-and-d1:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Validate Wrangler configuration, schema and synchronized assets
+      - name: Validate Pages configuration, Worker source and migration contract
         run: |
           python - <<'PY'
           import json, re, sqlite3
@@ -43,18 +43,19 @@ jobs:
           raw = re.sub(r"(^|\s)//.*?$", "", raw, flags=re.M)
           config = json.loads(raw)
           assert config["name"] == "elite-men-luxury"
-          assert config["main"] == "./worker.js"
-          assert config["assets"]["directory"] == "./public"
-          assert config["assets"]["binding"] == "ASSETS"
+          assert config["pages_build_output_dir"] == "./public"
+          assert "main" not in config, "Pages Functions config must not use the Workers-only main field"
+          assert "assets" not in config, "Pages config must not be converted to Workers Static Assets"
           assert config["d1_databases"][0]["binding"] == "DB"
           assert config["d1_databases"][0]["database_id"] == "a7985daf-018d-491c-80f4-2cbac18ed628"
           assert config["d1_databases"][0]["migrations_dir"] == "migrations"
-          assert config.get("previews") == {}
 
-          assert Path("worker.js").is_file()
-          worker = Path("worker.js").read_text(encoding="utf-8")
+          source = Path("worker.js").read_bytes()
+          runtime = Path("public/_worker.js").read_bytes()
+          assert source == runtime, "public/_worker.js must match worker.js"
+          worker = source.decode("utf-8")
           for route in ("/api/health", "/api/products", "/api/events/click", "/api/admin/metrics"):
-              assert route in worker, f"Missing Worker route: {route}"
+              assert route in worker, f"Missing Pages route: {route}"
           assert "commission_evidence_ref" in worker
           assert "pap_approvals" in worker and "link_audits" in worker
 
@@ -66,14 +67,39 @@ jobs:
           assert required <= tables, f"Missing tables: {required - tables}"
 
           public = Path("public")
-          assert public.is_dir()
           for name in ("index.html", "catalogo-publico.json"):
               assert (public / name).is_file(), f"Missing public/{name}"
               assert Path(name).read_bytes() == (public / name).read_bytes(), f"public/{name} is stale"
           html = (public / "index.html").read_text(encoding="utf-8")
           assert "/api/products?marketplace=mercado_livre" in html
           assert "https://meli.la/2DAvARU" in html
-          print("MODAVO Worker, D1 migrations and public assets validated.")
+          print("MODAVO Pages configuration, Worker, D1 migrations and assets validated.")
           PY
-      - name: Validate Wrangler bundle (dry run only)
-        run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/modavo-worker-output
+      - name: Apply D1 migrations to local SQLite only
+        run: npx --yes wrangler@4 d1 migrations apply modavo-db --local
+      - name: Smoke test Pages Functions locally (no remote deploy)
+        run: |
+          npx --yes wrangler@4 pages dev ./public --ip 127.0.0.1 --port 8788 --persist-to=/tmp/modavo-pages-state --show-interactive-dev-session=false > /tmp/modavo-pages.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8788/api/health > /tmp/modavo-health.json; then
+              break
+            fi
+            sleep 2
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/modavo-health.json").read_text())
+          assert data.get("status") == "ok", data
+          print("Pages /api/health local smoke test passed.")
+          PY
+          curl -fsS 'http://127.0.0.1:8788/api/products?marketplace=mercado_livre' > /tmp/modavo-products.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/modavo-products.json").read_text())
+          assert data.get("products") == [], data
+          print("Public API returned an empty catalog as expected; no unverified offers were published.")
+          PY
