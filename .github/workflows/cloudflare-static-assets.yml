@@ -8,7 +8,10 @@ on:
       - 'catalogo-staging.json'
       - 'public/**'
       - 'wrangler.jsonc'
+      - 'migrations/**'
+      - '.github/scripts/test_d1_migrations.py'
       - '.github/workflows/cloudflare-static-assets.yml'
+      - '.github/workflows/apply-d1-migrations.yml'
   pull_request:
     paths:
       - 'index.html'
@@ -16,7 +19,10 @@ on:
       - 'catalogo-staging.json'
       - 'public/**'
       - 'wrangler.jsonc'
+      - 'migrations/**'
+      - '.github/scripts/test_d1_migrations.py'
       - '.github/workflows/cloudflare-static-assets.yml'
+      - '.github/workflows/apply-d1-migrations.yml'
   workflow_dispatch:
 
 permissions:
@@ -40,7 +46,6 @@ jobs:
           from pathlib import Path
 
           raw_config = Path("wrangler.jsonc").read_text(encoding="utf-8")
-          # Remove comentários // e /* */ simples para validar JSONC com segurança
           no_block = re.sub(r"/\*.*?\*/", "", raw_config, flags=re.S)
           no_line = re.sub(r"(^|\s)//.*?$", "", no_block, flags=re.M)
           config = json.loads(no_line)
@@ -49,10 +54,14 @@ jobs:
           assert config["assets"]["directory"] == "./public"
           assert config.get("previews") == {}, "Cloudflare preview builds require an explicit previews block"
           assert "binding" not in config["assets"], "Assets-only Worker must not declare an asset binding"
+          assert "migrations_dir" not in config, "D1 migrations_dir belongs inside its d1_databases binding"
+          d1 = [entry for entry in config["d1_databases"] if entry["database_name"] == "modavo-db"]
+          assert len(d1) == 1, "Expected exactly one modavo-db D1 binding"
+          assert d1[0]["binding"] == "DB"
+          assert d1[0]["migrations_dir"] == "migrations"
 
           public = Path("public")
           assert public.is_dir(), "Missing public/ directory"
-
           expected = {"index.html", "catalogo-publico.json", "catalogo-staging.json"}
           actual = {p.name for p in public.iterdir() if p.is_file()}
           missing = {"index.html", "catalogo-publico.json"} - actual
@@ -67,16 +76,17 @@ jobs:
 
           catalog = json.loads((public / "catalogo-publico.json").read_text(encoding="utf-8"))
           assert isinstance(catalog.get("products"), list), "Catalog products must be a list"
-
           if (public / "catalogo-staging.json").exists():
               staging = json.loads((public / "catalogo-staging.json").read_text(encoding="utf-8"))
               assert isinstance(staging.get("itens"), list), "Staging itens must be a list"
 
           html = (public / "index.html").read_text(encoding="utf-8")
           assert "catalogo-staging.json" in html or "catalogo-publico.json" in html
-
-          print("Cloudflare static bundle validated for staging/homologation.")
+          print("Cloudflare static bundle and D1 Wrangler configuration validated.")
           PY
+
+      - name: Test D1 migrations and PAP publication guards
+        run: python .github/scripts/test_d1_migrations.py
 
       - name: Validate Wrangler deployment bundle (dry run)
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/worker-output
