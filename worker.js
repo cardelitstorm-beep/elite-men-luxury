@@ -83,17 +83,21 @@ function publicGateSql() {
     AND (SELECT pa.pap_status FROM pap_approvals pa
          WHERE pa.item_id = ci.id
          ORDER BY pa.reviewed_at DESC, pa.id DESC LIMIT 1) = 'approved'
-    AND EXISTS (
-      SELECT 1 FROM link_audits la
-      WHERE la.item_id = ci.id
-        AND la.source_url = ci.affiliate_url
-        AND la.is_verified = 1
-        AND la.destination_type = 'product'
-        AND la.resolved_url IS NOT NULL
-        AND la.checked_at = (
-          SELECT MAX(la2.checked_at) FROM link_audits la2
-          WHERE la2.item_id = ci.id AND la2.source_url = ci.affiliate_url
-        )
+    AND (SELECT la.is_verified FROM link_audits la
+         WHERE la.item_id = ci.id AND la.source_url = ci.affiliate_url
+         ORDER BY la.checked_at DESC, la.id DESC LIMIT 1) = 1
+    AND (SELECT la.destination_type FROM link_audits la
+         WHERE la.item_id = ci.id AND la.source_url = ci.affiliate_url
+         ORDER BY la.checked_at DESC, la.id DESC LIMIT 1) = 'product'
+    AND (SELECT la.resolved_url FROM link_audits la
+         WHERE la.item_id = ci.id AND la.source_url = ci.affiliate_url
+         ORDER BY la.checked_at DESC, la.id DESC LIMIT 1)
+         LIKE 'https://%.mercadolivre.com.br/%'
+    AND NOT EXISTS (
+      SELECT 1 FROM catalog_items duplicate
+      WHERE duplicate.ml_item_id = ci.ml_item_id
+        AND duplicate.id <> ci.id
+        AND duplicate.publish_status = 'approved'
     )
     AND ci.category IN ('Correntes e cordões','Pulseiras','Anéis','Pingentes e escapulários','Braceletes')
   `;
@@ -130,7 +134,8 @@ export default {
         }
         let sql = `
           SELECT ci.seq_code AS id, ci.title, ci.category, ci.price_brl,
-                 ci.rating, ci.review_count, ci.image_url, ci.affiliate_url
+                 ci.rating, ci.review_count, ci.image_url, ci.affiliate_url,
+                 ci.marketplace, ci.listing_url, ci.ml_item_id
           FROM catalog_items ci
           WHERE ${publicGateSql()}
         `;
@@ -138,12 +143,27 @@ export default {
         if (category) { sql += " AND ci.category = ?"; values.push(category); }
         sql += " ORDER BY ci.sales_rank ASC, ci.updated_at DESC LIMIT 200";
         const result = await env.DB.prepare(sql).bind(...values).all();
-        const products = (result.results || []).filter(p =>
-          validAffiliateUrl(p.affiliate_url) &&
-          validImageUrl(p.image_url) &&
-          CATEGORIES.has(p.category) &&
-          typeof p.title === "string" && p.title.trim()
-        );
+        const products = (result.results || [])
+          .filter(p =>
+            validAffiliateUrl(p.affiliate_url) &&
+            validImageUrl(p.image_url) &&
+            validListingUrl(p.listing_url) &&
+            typeof p.ml_item_id === "string" && p.ml_item_id.trim() &&
+            CATEGORIES.has(p.category) &&
+            p.marketplace === "mercado_livre" &&
+            typeof p.title === "string" && p.title.trim()
+          )
+          .map(p => ({
+            id: p.id,
+            title: p.title,
+            category: p.category,
+            price_brl: p.price_brl,
+            rating: p.rating,
+            review_count: p.review_count,
+            image_url: p.image_url,
+            affiliate_url: p.affiliate_url,
+            marketplace: p.marketplace
+          }));
         return withCors(request, env, json({ products }));
       }
 
