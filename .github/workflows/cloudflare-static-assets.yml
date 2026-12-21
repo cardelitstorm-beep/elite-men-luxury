@@ -85,7 +85,7 @@ jobs:
           print("Cloudflare static bundle and D1 Wrangler configuration validated.")
           PY
 
-      - name: Test D1 migrations and PAP publication guards
+      - name: Test D1 migrations, events and metrics
         run: python .github/scripts/test_d1_migrations.py
 
       - name: Validate Wrangler deployment bundle (dry run)
