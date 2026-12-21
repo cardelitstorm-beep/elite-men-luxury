@@ -1,4 +1,4 @@
-name: Validar catálogo público MODAVO
+name: Validate MODAVO public catalog contract
 
 on:
   push:
@@ -26,31 +26,26 @@ jobs:
   validar:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar repositório
-        uses: actions/checkout@v4
-
-      - name: Configurar Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-
-      - name: Validar critérios comerciais
+      - name: Validate the public catalog data
         run: python scripts/validar_catalogo.py
-
-      - name: Verificar consistência do feed público
+      - name: Verify feed sync and API-driven storefront contract
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-
           root = Path("catalogo-publico.json")
           public = Path("public/catalogo-publico.json")
-          assert root.is_file() and public.is_file(), "Feed público ausente"
-          assert root.read_bytes() == public.read_bytes(), "Feed público e cópia public/ divergentes"
+          assert root.is_file() and public.is_file()
+          assert root.read_bytes() == public.read_bytes(), "Public feed copies differ"
           catalog = json.loads(root.read_text(encoding="utf-8"))
-          assert isinstance(catalog.get("products"), list), "Campo products precisa ser uma lista"
+          assert isinstance(catalog.get("products"), list)
           for name in ("index.html", "public/index.html"):
               html = Path(name).read_text(encoding="utf-8")
-              assert "catalogo-publico.json" in html, f"{name} não referencia o feed público"
-          print(f"Feed MODAVO válido; produtos publicados: {len(catalog['products'])}")
+              assert "/api/products?marketplace=mercado_livre" in html
+              assert "https://meli.la/2DAvARU" in html
+          print(f"Catalog contract valid; approved D1 products are served by Worker.")
           PY

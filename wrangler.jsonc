@@ -1,20 +1,17 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "elite-men-luxury",
+  "pages_build_output_dir": "./public",
   "compatibility_date": "2026-12-14",
-  "assets": {
-    "directory": "./public",
-    "not_found_handling": "single-page-application"
-  },
-  "observability": {
-    "enabled": true
-  },
-  "previews": {},
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "modavo-db",
-      "database_id": "a7985daf-018d-491c-80f4-2cbac18ed628"
+      "database_id": "a7985daf-018d-491c-80f4-2cbac18ed628",
+      "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "observability": {
+    "enabled": true
+  }
 }

@@ -1,57 +1,61 @@
 # MODAVO
 
-Vitrine digital de curadoria afiliada de joias masculinas.
+Vitrine independente de curadoria afiliada de joias masculinas. A MODAVO não possui checkout próprio nem estoque próprio; a compra é concluída no ambiente do vendedor.
 
-## Arquitetura vigente
+## Arquitetura
 
-- **GitHub:** código-fonte, histórico, inventário operacional e validações.
-- **Cloudflare Pages/Workers:** hospedagem e serviços da aplicação.
-- **Mercado Livre:** origem atual dos anúncios e links afiliados.
-- **ChatGPT:** apoio à auditoria, organização de dados e manutenção do projeto.
+- **GitHub:** código, histórico, inventário, auditorias e validações.
+- **Cloudflare Pages:** hospedagem do site e Pages Functions em advanced mode; D1 fica vinculado ao projeto Pages.
+- **Cloudflare D1:** catálogo operacional, evidências PAP, auditoria de links e métricas.
+- **Mercado Livre:** fonte atual de anúncios e links afiliados.
+- **ChatGPT/Codex:** apoio técnico, auditoria e execução autorizada.
 
-Não há dependência de CMS, construtor de sites ou plataforma de loja. A operação deve permanecer dentro das opções gratuitas disponíveis; nenhum serviço pago deve ser contratado sem autorização explícita.
+A operação deve permanecer nas opções gratuitas disponíveis. Não contratar serviços pagos sem autorização expressa.
 
-## Fonte de dados e publicação
+## Publicação comercial
 
-- `catalogo-publico.json` é o único feed de produtos consumido pela vitrine.
-- `public/catalogo-publico.json` deve permanecer sincronizado com o arquivo raiz.
-- `data/staging/` guarda registros recebidos que ainda precisam de conferência; arquivos de staging não são publicados.
-- Não existe aprovação automática por sistema externo. Um produto só entra no feed público após validação comercial explícita.
-- Preservar IDs e URLs originais/afiliadas exatamente como recebidos. Nunca reconstruir ou adivinhar links.
-- Comissão mínima para publicação: 12%, com confirmação específica do anúncio/link. Comissão não confirmada mantém o produto fora da vitrine.
-- Validar destino afiliado, anúncio correspondente, disponibilidade, preço e dados essenciais antes da liberação.
-- Preços e disponibilidade podem mudar; consultar o anúncio do Mercado Livre.
+A API pública expõe somente registros que atendam simultaneamente aos critérios do Worker:
+- anúncio e link afiliado individual identificados;
+- URL afiliada HTTPS do domínio `meli.la`;
+- auditoria mais recente do link confirmando destino do tipo produto;
+- aprovação PAP vigente;
+- comissão confirmada de pelo menos 12%, com referência de evidência;
+- avaliação mínima de 4 estrelas, estoque positivo e imagem HTTPS;
+- preço de referência a partir de R$ 80, salvo exceção documentada;
+- categoria masculina permitida e status de publicação aprovado.
+
+A lista pública MODAVO do Mercado Livre permanece acessível como alternativa: https://meli.la/2DAvARU.
+
+**Nenhum produto é publicado por possuir apenas título, preço ou fotografia.** Dados pendentes podem ser organizados fora da vitrine; não devem ser promovidos automaticamente.
 
 ## Categorias
 
-- Correntes e colares
-- Pulseiras e braceletes
+- Correntes e cordões
+- Pulseiras
 - Anéis
 - Pingentes e escapulários
-- Kits e conjuntos
+- Braceletes
 
-A categoria deve refletir o tipo real do produto. A vitrine é masculina.
+Relógios podem ser avaliados futuramente. Brincos não fazem parte das categorias prioritárias.
 
-## Operação e arquivos
+## Dados e governança
 
-- `catalogo-publico.json`: feed aprovado para publicação.
-- `data/staging/`: dados pendentes, preservados sem publicação.
-- `auditoria.csv`: histórico e evidências de auditoria.
-- `metricas.csv`: indicadores operacionais.
-- `vendedores.csv`: cadastro e acompanhamento de vendedores.
-- `catalogo/`: candidatos, categorias e pendências de recuperação.
-- `scripts/validar_catalogo.py`: validação dos critérios comerciais.
-- `scripts/validar_links_afiliados.py`: auditoria dos links afiliados.
-- `scripts/sincronizar_mercadolivre.py`: consulta metadados do anúncio pela API oficial, sem aprovar ou publicar produtos automaticamente.
+- `catalog_items`: itens catalogados e seu estado de publicação.
+- `link_audits`: histórico de verificação do destino dos links.
+- `pap_approvals`: trilha de aprovação PAP.
+- `deploy_events`: histórico de eventos de implantação.
+- `click_events` e `conversion_events`: métricas de cliques e conversões registradas.
 
-## Transparência
-
-A MODAVO é uma vitrine de curadoria afiliada, sem estoque próprio ou revenda. Links afiliados podem gerar comissão sem custo adicional ao comprador.
+O feed `catalogo-publico.json` é mantido como artefato de contrato e validação; a vitrine não lê dados pendentes diretamente. A API D1 é a única fonte dos cartões publicados.
 
 ## Segurança
 
-Não colocar tokens, chaves privadas, cookies ou credenciais em arquivos públicos. Segredos de API devem permanecer nos ambientes seguros da plataforma e nos secrets do GitHub Actions. A vitrine pública não deve expor comissões internas, auditorias ou pendências.
+- Tokens e segredos ficam apenas em secrets/bindings seguros.
+- O endpoint administrativo exige `ADMIN_TOKEN`.
+- A API pública não retorna comissão, referências de auditoria ou notas internas.
+- As rotas de clique consultam novamente os critérios de publicação antes de registrar o evento e devolver o link.
+- Migrações são aditivas; nenhuma migração remota ou publicação é executada pelo CI. O workflow faz apenas validação e dry-run.
 
 ## Identidade visual
 
-A direção visual da MODAVO é premium, com base preta e dourada, destaques comerciais em vermelho, cartões de produto claros e o embaixador joalheiro cartoon 3D aprovado. Não substituir a referência aprovada por personagem genérico ou imagem provisória apresentada como final.
+Direção premium masculina: preto e dourado, cartões claros, CTA vermelho, fotografias reais dos produtos e prioridade visual para a vitrine. O embaixador cartoon 3D aprovado deve ser inserido a partir do arquivo original; a marcação tipográfica temporária não é apresentada como a arte oficial.
