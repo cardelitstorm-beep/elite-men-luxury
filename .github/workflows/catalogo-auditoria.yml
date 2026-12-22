@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'public/index.html'
       - 'scripts/validar_catalogo.py'
+      - 'tests/**'
       - '.github/workflows/catalogo-auditoria.yml'
   pull_request:
     paths:
