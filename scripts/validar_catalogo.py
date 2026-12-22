@@ -2,6 +2,7 @@
 """Valida os requisitos comerciais e as evidências do feed público MODAVO."""
 import json
 import math
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -66,7 +67,7 @@ def validate_catalog(catalog):
             seen_ids.add(item_id)
         if not title:
             errors.append(f"{prefix}: título original ausente.")
-        if not affiliate_url.lower().startswith("https://meli.la/"):
+        if not re.fullmatch(r"https://meli\\.la/[a-z0-9]+", affiliate_url, re.IGNORECASE):
             errors.append(f"{prefix}: link afiliado meli.la ausente ou inválido.")
         if first(product, "affiliate_link_validated", "affiliateLinkValidated", "link_afiliado_validado") is not True:
             errors.append(f"{prefix}: destino afiliado não está confirmado.")
