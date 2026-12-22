@@ -27,6 +27,14 @@ class CatalogValidationTests(unittest.TestCase):
         p = dict(VALID_PRODUCT, affiliate_link_validated=False)
         self.assertTrue(any("destino afiliado" in e for e in validate_catalog(self.catalog(p))))
 
+    def test_rejects_lookalike_affiliate_domain(self):
+        p = dict(VALID_PRODUCT, affiliate_url="https://meli.la.evil/abc123")
+        self.assertTrue(any("link afiliado" in e for e in validate_catalog(self.catalog(p))))
+
+    def test_rejects_affiliate_url_with_extra_path(self):
+        p = dict(VALID_PRODUCT, affiliate_url="https://meli.la/abc123/redirect")
+        self.assertTrue(any("link afiliado" in e for e in validate_catalog(self.catalog(p))))
+
     def test_rejects_affiliate_destination_id_mismatch(self):
         p = dict(VALID_PRODUCT, affiliate_destination_item_id="MLB999")
         self.assertTrue(any("ID de destino" in e for e in validate_catalog(self.catalog(p))))
