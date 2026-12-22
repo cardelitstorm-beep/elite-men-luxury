@@ -34,6 +34,9 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Testar regras comerciais (casos válidos e inválidos)
+        run: python -m unittest discover -s tests -v
+
       - name: Validar critérios comerciais
         run: python scripts/validar_catalogo.py
 
