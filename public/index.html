@@ -420,7 +420,7 @@ h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-1.7px;line-height:1.08}
             <div class="product-body">
               <span class="product-kicker">${safe(product.category)}</span>
               <h3>${safe(product.title)}</h3>
-              <div class="price">Consulte preço e disponibilidade no anúncio</div>
+              <div class="price">${new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'}).format(product.price)} · consulte disponibilidade no anúncio</div>
               <a class="product-link" href="${safe(product.url)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver ${safe(product.title)} no Mercado Livre">VER NO MERCADO LIVRE ↗</a>
             </div>
           </article>`).join('');
@@ -436,35 +436,56 @@ h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-1.7px;line-height:1.08}
           const rows = Array.isArray(catalog) ? catalog : (catalog.publicationState?.products || catalog.products || []);
           const seen = new Set();
           const allowedCategories = new Set(['Correntes e Cordões', 'Pulseiras', 'Anéis', 'Pingentes e Escapulários', 'Braceletes']);
-          const minimumCommission = Number(catalog.minimumCommission ?? 12);
+          const minimumCommission = Math.max(12, Number(catalog.minimumCommission ?? 12));
+          const minimumPrice = Math.max(80, Number(catalog.minimumPriceBRL ?? 80));
+          const isTimestamp = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
           products = rows.filter(row => {
-            const validLink = /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(row.affiliate_url || row.url || '');
-            const validProduct = Boolean(String(row.title || '').trim());
-            const itemId = String(row.item_id || row.id || '').trim().toUpperCase();
-            const commission = Number(row.commissionPercent);
+            if (!row || typeof row !== 'object' || Array.isArray(row)) return false;
+            const itemId = String(row.item_id || row.itemId || row.id || '').trim().toUpperCase();
+            const title = String(row.title || row.titulo || '').trim();
+            const affiliateUrl = String(row.affiliate_url || row.affiliateUrl || row.link_afiliado || '').trim();
+            const listingUrl = String(row.listing_url || row.listingUrl || '').trim();
             const imageUrl = String(row.image_url || row.imageUrl || '').trim();
-            const validImage = /^https:\/\//i.test(imageUrl);
-            const duplicateKey = itemId || String(row.affiliate_url || row.url || '').trim().toLowerCase();
-            if (!validLink || !validProduct || !itemId ||
-                !validImage || seen.has(duplicateKey)) return false;
-            seen.add(duplicateKey);
+            const categoryValue = String(row.category || '').trim();
+            const commission = row.commission_percent ?? row.commissionPercent;
+            const price = row.price_brl ?? row.priceBRL;
+            const stock = row.stock_quantity ?? row.stockQuantity;
+            const valid = Boolean(
+              itemId && title &&
+              /^https:\/\/meli\.la\/[a-z0-9]+$/i.test(affiliateUrl) &&
+              row.affiliate_link_validated === true &&
+              String(row.affiliate_destination_item_id || '').trim().toUpperCase() === itemId &&
+              isTimestamp(row.affiliate_verified_at) &&
+              /^https:\/\//i.test(listingUrl) &&
+              String(row.listing_item_id || '').trim().toUpperCase() === itemId &&
+              row.commission_confirmed === true &&
+              typeof commission === 'number' && Number.isFinite(commission) && commission >= minimumCommission &&
+              isTimestamp(row.commission_verified_at) &&
+              typeof price === 'number' && Number.isFinite(price) && price >= minimumPrice &&
+              isTimestamp(row.price_checked_at) &&
+              Number.isInteger(stock) && stock > 0 &&
+              isTimestamp(row.stock_checked_at) &&
+              /^https:\/\//i.test(imageUrl) &&
+              row.image_verified === true &&
+              String(row.image_source_item_id || '').trim().toUpperCase() === itemId &&
+              isTimestamp(row.image_verified_at) &&
+              row.details_verified === true &&
+              String(row.details_source_item_id || '').trim().toUpperCase() === itemId &&
+              isTimestamp(row.details_verified_at) &&
+              allowedCategories.has(categoryValue) &&
+              !seen.has(itemId)
+            );
+            if (!valid) return false;
+            seen.add(itemId);
             return true;
-          }).map(row => {
-            const sourceTitle = String(row.title || '').trim();
-            const seoTitle = String(row.seo_title || '').trim();
-            const inferred = categoryOf(seoTitle || sourceTitle);
-            const savedCategory = String(row.category || '').trim();
-            const finalCategory = allowedCategories.has(inferred) ? inferred : savedCategory;
-            return {
-              id: String(row.item_id || row.id).trim(),
-              title: seoTitle || sourceTitle,
-              sourceTitle,
-              url: row.affiliate_url || row.url,
-              image: String(row.image_url || row.imageUrl).trim(),
-              commissionPercent: row.commissionPercent == null || row.commissionPercent === '' ? null : Number(row.commissionPercent),
-              category: finalCategory
-            };
-          }).filter(product => allowedCategories.has(product.category));
+          }).map(row => ({
+            id: String(row.item_id || row.itemId || row.id).trim(),
+            title: String(row.title || row.titulo).trim(),
+            url: String(row.affiliate_url || row.affiliateUrl || row.link_afiliado).trim(),
+            image: String(row.image_url || row.imageUrl).trim(),
+            price: Number(row.price_brl ?? row.priceBRL),
+            category: String(row.category).trim()
+          }));
           render();
         } catch (error) {
           status.textContent = 'Não foi possível atualizar a seleção agora. Tente novamente em instantes.';
